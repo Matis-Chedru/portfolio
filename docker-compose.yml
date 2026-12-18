@@ -4,4 +4,9 @@ services:
     container_name: portfolio-app
     restart: unless-stopped
     ports:
-      - "3000:80"
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-change-me-on-pi}
+    volumes:
+      - ./data:/app/data

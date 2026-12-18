@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 .git
+/_import/
+/data/
+.env
 
 # Editor directories and files
 .vscode/*

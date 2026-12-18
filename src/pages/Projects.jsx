@@ -1,69 +1,150 @@
+import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ExternalLink, Wrench } from 'lucide-react';
 import ProjectCard from '../components/ProjectCard';
+import { otherProjects, projectsData } from '../data/projects';
 
-const projectsData = [
-  {
-    id: 1,
-    title: "Dominion Seaside",
-    category: "SAÉ 2.01 - IUT",
-    description: "Moteur de jeu de plateau et architecture distribuée client-serveur communiquant par WebSockets avec interface riche en JavaFX.",
-    tags: ["Java 21", "JavaFX", "MVC", "Tyrus"]
-  },
-  {
-    id: 2,
-    title: "Blackjack Engine",
-    category: "Projet Algorithmique",
-    description: "Moteur de casino complet intégrant une intelligence artificielle probabiliste basée sur le calcul rigoureux de 100 000 simulations Monte-Carlo.",
-    tags: ["Java 17", "OOP", "IA", "Monte-Carlo"]
-  },
-  {
-    id: 3,
-    title: "Le Village",
-    category: "Nuit de l'Info 2025",
-    description: "Application web gamifiée développée en équipe de nuit sous forte contrainte de temps.",
-    tags: ["Next.js", "Docker", "UI/UX"]
-  },
-  {
-    id: 4,
-    title: "Horror DJ Manager",
-    category: "Code Game Jam 2026",
-    description: "Jeu 2D de gestion horrifique développé au sein d'une équipe de 8 personnes avec le moteur Godot.",
-    tags: ["Godot", "GDScript", "Game Design"]
-  }
-];
+const CATEGORIES = ['Tous', 'Académique', 'Hackathon', 'Personnel'];
 
 export default function Projects() {
-  return (
-      <div className="w-full max-w-6xl mt-32 pb-32">
-        <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="mb-16 border-l-4 border-accentGreen pl-6"
-        >
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">Projets</h1>
-          <p className="text-gray-400 font-mono text-sm md:text-base">
-            ~/portfolio/dev/projets $ ls -la
-          </p>
-        </motion.div>
+  const [activeCategory, setActiveCategory] = useState('Tous');
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {projectsData.map((project, index) => (
-              <motion.div
-                  key={project.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.15 }}
-              >
-                <ProjectCard
-                    title={project.title}
-                    category={project.category}
-                    description={project.description}
-                    tags={project.tags}
-                />
-              </motion.div>
+  const counts = useMemo(() => {
+    const map = { Tous: projectsData.length };
+    for (const cat of CATEGORIES.slice(1)) {
+      map[cat] = projectsData.filter((p) => p.category === cat).length;
+    }
+    return map;
+  }, []);
+
+  const filtered = useMemo(() => {
+    if (activeCategory === 'Tous') return projectsData;
+    return projectsData.filter((p) => p.category === activeCategory);
+  }, [activeCategory]);
+
+  return (
+    <div className="w-full max-w-6xl pt-28 md:pt-36 pb-24 flex flex-col gap-14">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="space-y-4 border-l-2 border-accentGreen pl-5 sm:pl-6"
+      >
+        <p className="font-mono text-xs uppercase tracking-widest text-accentGreen">
+          Réalisations · BUT 1 & BUT 2
+        </p>
+        <h1 className="font-display text-4xl sm:text-5xl font-bold text-inkPrimary">
+          Projets détaillés
+        </h1>
+        <p className="max-w-2xl text-inkSecondary text-sm sm:text-base leading-relaxed">
+          Chaque projet a sa fiche : le contexte, ce que j’ai codé moi-même, les choix techniques, ce que j’en ai retenu et les compétences du BUT qui y correspondent.
+        </p>
+      </motion.div>
+
+      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filtrer les projets par catégorie">
+        {CATEGORIES.map((category) => {
+          const active = activeCategory === category;
+          return (
+            <button
+              key={category}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveCategory(category)}
+              className={`px-4 py-2 rounded-xl text-sm font-medium border transition-colors cursor-pointer ${
+                active
+                  ? 'bg-inkPrimary text-bgBase border-inkPrimary'
+                  : 'surface-card text-inkSecondary hover:text-inkPrimary hover:border-borderStrong'
+              }`}
+            >
+              {category}{' '}
+              <span className={`font-mono text-xs ml-1 ${active ? 'opacity-80' : 'text-inkMuted'}`}>
+                ({counts[category]})
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {filtered.map((project, index) => (
+          <motion.div
+            key={project.slug}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: index * 0.06 }}
+          >
+            <ProjectCard project={project} />
+          </motion.div>
+        ))}
+      </div>
+
+      <section className="pt-8 border-t border-borderSubtle space-y-6">
+        <div className="space-y-1.5">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-inkPrimary flex items-center gap-2.5">
+            <Wrench size={22} className="text-accentPink" />
+            Outils & autres réalisations
+          </h2>
+          <p className="text-sm text-inkSecondary">
+            Quelques scripts, ébauches et projets faits avant l’IUT.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {otherProjects.map((item) => (
+            <div key={item.title} className="surface-card p-6 flex flex-col gap-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-inkMuted">
+                    {item.category}
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-inkPrimary mt-0.5">
+                    {item.title}
+                  </h3>
+                </div>
+                {item.github && (
+                  <a
+                    href={item.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Voir ${item.title} sur GitHub`}
+                    className="p-1.5 rounded-lg border border-borderSubtle bg-bgElevated text-inkSecondary hover:text-inkPrimary transition-colors"
+                  >
+                    <ExternalLink size={15} />
+                  </a>
+                )}
+              </div>
+
+              <p className="text-sm text-inkSecondary leading-relaxed flex-grow">
+                {item.description}
+              </p>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {item.stack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="px-2 py-0.5 rounded-md bg-bgElevated border border-borderSubtle font-mono text-[11px] text-inkSecondary"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+
+                {item.internalLink && (
+                  <Link
+                    to={item.internalLink}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-accentGreen hover:underline"
+                  >
+                    Ouvrir <ArrowRight size={13} />
+                  </Link>
+                )}
+              </div>
+            </div>
           ))}
         </div>
-      </div>
+      </section>
+    </div>
   );
 }

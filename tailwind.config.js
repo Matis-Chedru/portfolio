@@ -1,4 +1,6 @@
+/** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,jsx}",
@@ -6,12 +8,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: "#0b0b0e",
-        accentPink: "#eb77ba",
-        accentGreen: "#6be140",
+        background: "var(--bg-base)",
+        bgBase: "var(--bg-base)",
+        bgSurface: "var(--bg-surface)",
+        bgElevated: "var(--bg-elevated)",
+        inkPrimary: "var(--text-primary)",
+        inkSecondary: "var(--text-secondary)",
+        inkMuted: "var(--text-muted)",
+        borderSubtle: "var(--border-subtle)",
+        borderStrong: "var(--border-strong)",
+        accentPink: "var(--accent-pink)",
+        accentGreen: "var(--accent-green)",
       },
       fontFamily: {
-        mono: ['monospace'],
+        display: ['"Bricolage Grotesque"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
     },
   },

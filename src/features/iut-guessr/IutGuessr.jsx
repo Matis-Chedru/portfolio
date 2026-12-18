@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Map as MapIcon, Crosshair } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker, useMapEvents, Polyline } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Polyline } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 import PanoramaViewer from './components/PanoramaViewer';
+import MapController from './components/MapController';
 import { allLocations } from './data/locations';
 
 let DefaultIcon = L.icon({
@@ -49,7 +50,9 @@ const shuffleArray = (array) => {
 
 export default function IutGuessr() {
     const [gameState, setGameState] = useState('MENU');
-    const [pseudo, setPseudo] = useState('');
+    const [pseudo, setPseudo] = useState(() => localStorage.getItem('iut_guessr_pseudo') || '');
+    const [bestScore, setBestScore] = useState(() => parseInt(localStorage.getItem('iut_guessr_best') || '0', 10));
+
     const [round, setRound] = useState(1);
     const [score, setScore] = useState(0);
     const [timeLeft, setTimeLeft] = useState(30);
@@ -59,23 +62,15 @@ export default function IutGuessr() {
     const [roundScore, setRoundScore] = useState(0);
     const [gameLocations, setGameLocations] = useState([]);
 
-    function LocationMarker() {
-        useMapEvents({
-            click(e) {
-                if (!hasGuessed && gameState === 'PLAYING') {
-                    setGuessPosition(e.latlng);
-                }
-            },
-        });
-        return guessPosition === null ? null : <Marker position={guessPosition}></Marker>;
-    }
+    const [isSatellite, setIsSatellite] = useState(false);
 
     const startSolo = () => {
-        if (!pseudo) setPseudo('Joueur');
+        const currentPseudo = pseudo.trim() || 'Joueur';
+        setPseudo(currentPseudo);
+        localStorage.setItem('iut_guessr_pseudo', currentPseudo);
 
         const randomizedLocations = shuffleArray(allLocations);
         setGameLocations(randomizedLocations.slice(0, ROUNDS_PER_GAME));
-
         setGameState('PLAYING');
         setRound(1);
         setScore(0);
@@ -120,7 +115,17 @@ export default function IutGuessr() {
         }
 
         setRoundScore(pts);
-        setScore(prev => prev + pts);
+
+        const newTotalScore = score + pts;
+        setScore(newTotalScore);
+
+        if (round === gameLocations.length) {
+            if (newTotalScore > bestScore) {
+                setBestScore(newTotalScore);
+                localStorage.setItem('iut_guessr_best', newTotalScore.toString());
+            }
+        }
+
         setGameState('RESULT');
     };
 
@@ -154,14 +159,20 @@ export default function IutGuessr() {
                             <span className="text-gray-300 font-mono text-xs uppercase tracking-widest">Campus Montpellier</span>
                         </div>
                         <h1 className="text-6xl font-bold tracking-tighter mb-2 text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-accentPink">IUT Guessr</h1>
-                        <p className="text-gray-400 mb-12 text-center">Un portage React / Leaflet optimisé.</p>
+                        <p className="text-gray-400 mb-8 text-center">Saurez-vous retrouver chaque salle de l'IUT ?</p>
+
+                        {bestScore > 0 && (
+                            <div className="mb-6 font-mono text-xs text-accentGreen bg-accentGreen/10 border border-accentGreen/30 px-4 py-2 rounded-full">
+                                Meilleur score enregistré : {bestScore} pts
+                            </div>
+                        )}
 
                         <div className="glass-card w-full p-8 flex flex-col gap-6">
                             <div>
                                 <label className="block text-xs font-mono text-gray-500 uppercase tracking-wider mb-2">Identifiant</label>
                                 <input
                                     type="text"
-                                    placeholder="Entrez votre pseudo"
+                                    placeholder="Ex: Matis_"
                                     maxLength="12"
                                     value={pseudo}
                                     onChange={(e) => setPseudo(e.target.value)}
@@ -170,7 +181,7 @@ export default function IutGuessr() {
                             </div>
                             <button
                                 onClick={startSolo}
-                                className="w-full p-4 rounded-lg bg-white text-black font-bold uppercase tracking-wider hover:bg-purple-400 hover:text-white transition-all flex items-center justify-center gap-2 group"
+                                className="w-full p-4 rounded-lg bg-white text-black font-bold uppercase tracking-wider hover:bg-purple-400 hover:text-white transition-all flex items-center justify-center gap-2 group cursor-pointer"
                             >
                                 <Crosshair size={18} className="group-hover:scale-110 transition-transform" /> Jouer en Solo
                             </button>
@@ -202,17 +213,35 @@ export default function IutGuessr() {
                         </div>
 
                         <div className="absolute bottom-6 right-6 z-40 w-[320px] h-[240px] hover:w-[600px] hover:h-[450px] transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] glass-card p-2 rounded-2xl overflow-hidden flex flex-col group">
+                            <button
+                                onClick={() => setIsSatellite(!isSatellite)}
+                                className="absolute top-4 right-4 z-[1000] bg-[#161b22]/80 hover:bg-[#30363d] border border-[#30363d] px-3 py-1.5 rounded-lg font-mono text-xs backdrop-blur-md transition-colors cursor-pointer"
+                                title="Changer le type de carte"
+                            >
+                                {isSatellite ? '🗺️ Plan' : '🛰️ Satellite'}
+                            </button>
+
                             <div className="w-full flex-grow rounded-xl overflow-hidden relative">
                                 <MapContainer center={[43.6360, 3.8520]} zoom={17} zoomControl={false} style={{ height: '100%', width: '100%' }}>
-                                    <TileLayer attribution='&copy; OSM' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-                                    <LocationMarker />
+                                    <TileLayer
+                                        attribution={isSatellite ? '&copy; Esri &mdash; Esri, DeLorme, NAVTEQ' : '&copy; OpenStreetMap contributors'}
+                                        url={isSatellite
+                                            ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+                                            : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+                                        }
+                                    />
+                                    <MapController
+                                        guessPosition={guessPosition}
+                                        setGuessPosition={setGuessPosition}
+                                        canGuess={!hasGuessed}
+                                    />
                                 </MapContainer>
                             </div>
                             <div className="h-0 group-hover:h-auto overflow-hidden transition-all duration-300">
                                 <button
                                     onClick={handleValidation}
                                     disabled={!guessPosition || hasGuessed}
-                                    className={`w-full mt-2 p-3 rounded-xl font-bold uppercase tracking-wider transition-colors ${guessPosition && !hasGuessed ? 'bg-accentGreen text-black hover:bg-emerald-400' : 'bg-[#161b22] text-gray-500 cursor-not-allowed'}`}
+                                    className={`w-full mt-2 p-3 rounded-xl font-bold uppercase tracking-wider transition-colors cursor-pointer ${guessPosition && !hasGuessed ? 'bg-accentGreen text-black hover:bg-emerald-400' : 'bg-[#161b22] text-gray-500 cursor-not-allowed'}`}
                                 >
                                     Valider le point
                                 </button>
@@ -230,19 +259,23 @@ export default function IutGuessr() {
                             <MapContainer center={[43.6360, 3.8520]} zoom={16} zoomControl={false} style={{ height: '100%', width: '100%' }}>
                                 <TileLayer attribution='&copy; OSM' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                                 <Marker position={[gameLocations[round - 1].lat, gameLocations[round - 1].lng]} icon={targetIcon} />
+                                {guessPosition && <Marker position={guessPosition} />}
                                 {guessPosition && (
-                                    <>
-                                        <Marker position={guessPosition} />
-                                        <Polyline
-                                            positions={[[gameLocations[round - 1].lat, gameLocations[round - 1].lng], guessPosition]}
-                                            pathOptions={{ color: '#eb77ba', dashArray: '5, 10', weight: 3 }}
-                                        />
-                                    </>
+                                    <Polyline
+                                        positions={[[gameLocations[round - 1].lat, gameLocations[round - 1].lng], guessPosition]}
+                                        pathOptions={{ color: '#eb77ba', dashArray: '5, 10', weight: 3 }}
+                                    />
                                 )}
+                                <MapController
+                                    fitLocations={[
+                                        [gameLocations[round - 1].lat, gameLocations[round - 1].lng],
+                                        ...(guessPosition ? [[guessPosition.lat, guessPosition.lng]] : [])
+                                    ]}
+                                />
                             </MapContainer>
                         </div>
 
-                        <button onClick={handleNext} className="px-8 py-4 rounded-lg bg-white text-black font-bold uppercase tracking-wider hover:bg-accentGreen transition-all">
+                        <button onClick={handleNext} className="px-8 py-4 rounded-lg bg-white text-black font-bold uppercase tracking-wider hover:bg-accentGreen transition-all cursor-pointer">
                             {round < gameLocations.length ? 'Manche suivante' : 'Voir les résultats'}
                         </button>
                     </motion.div>
@@ -251,12 +284,24 @@ export default function IutGuessr() {
                 {gameState === 'END' && (
                     <motion.div key="end" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center z-10 w-full max-w-md px-4 glass-card py-12">
                         <h2 className="text-5xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-accentGreen to-emerald-400">Terminé !</h2>
-                        <p className="text-gray-400 font-mono mb-8">Score final de {pseudo}</p>
+                        <p className="text-gray-400 font-mono mb-2">Score final de {pseudo}</p>
+
+                        {score >= bestScore && score > 0 && (
+                            <span className="mb-6 font-mono text-xs text-accentPink bg-accentPink/10 border border-accentPink/30 px-3 py-1 rounded-full animate-pulse">
+                                🏆 Nouveau Record !
+                            </span>
+                        )}
+
                         <div className="text-6xl font-bold text-white mb-12">{score} <span className="text-xl text-gray-500">/ {gameLocations.length * 5000}</span></div>
 
-                        <button onClick={() => setGameState('MENU')} className="w-full p-4 rounded-lg bg-[#161b22] border border-[#30363d] text-white font-bold uppercase tracking-wider hover:border-accentPink transition-colors">
-                            Rejouer
-                        </button>
+                        <div className="flex flex-col gap-4 w-full">
+                            <button onClick={startSolo} className="w-full p-4 rounded-lg bg-white text-black font-bold uppercase tracking-wider hover:bg-accentGreen transition-all cursor-pointer">
+                                Rejouer
+                            </button>
+                            <Link to="/jeux" className="w-full p-4 rounded-lg bg-[#161b22] border border-[#30363d] text-white font-bold uppercase tracking-wider hover:border-accentPink transition-colors text-center">
+                                Retour au Bac à sable
+                            </Link>
+                        </div>
                     </motion.div>
                 )}
             </AnimatePresence>

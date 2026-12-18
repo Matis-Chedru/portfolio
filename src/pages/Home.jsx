@@ -1,72 +1,322 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Terminal, Camera, Gamepad2, ArrowRight } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Briefcase,
+  Camera,
+  FileText,
+  Gamepad2,
+  GraduationCap,
+  MapPin,
+  Server,
+} from 'lucide-react';
+import { profileData } from '../data/profile';
+import { projectsData } from '../data/projects';
+import ProjectCard from '../components/ProjectCard';
 
 export default function Home() {
-    return (
-        <div className="w-full max-w-6xl mt-20 md:mt-32 pb-32 flex flex-col gap-24">
+  const featuredProjects = projectsData.filter((p) => p.featured);
 
-            <motion.section
-                initial={{ opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
-                className="flex flex-col gap-8 relative z-10"
-            >
-                <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-[#161b22] border border-[#30363d] w-fit shadow-lg shadow-accentGreen/5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-accentGreen animate-pulse"></span>
-                    <span className="text-gray-300 font-mono text-xs uppercase tracking-widest">
-            Recherche Stage / Alternance (2026-2027)
+  return (
+    <div className="w-full max-w-6xl pt-28 md:pt-36 pb-24 flex flex-col gap-24 md:gap-28">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: 'easeOut' }}
+        className="flex flex-col gap-7"
+      >
+        <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-borderStrong bg-bgElevated/80 w-fit">
+          <span className="w-2 h-2 rounded-full bg-accentGreen" aria-hidden="true" />
+          <span className="font-mono text-xs text-inkSecondary tracking-wide">
+            {profileData.identity.availability}
           </span>
-                </div>
-
-                <h1 className="text-6xl md:text-8xl font-bold tracking-tighter text-white leading-tight">
-                    Matis Chedru.<br />
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-accentPink to-purple-500">
-            Développeur Logiciel.
-          </span>
-                </h1>
-
-                <p className="max-w-2xl text-gray-400 text-lg md:text-xl leading-relaxed mt-2">
-                    Étudiant en informatique à Montpellier. Curieux de nature, passionné par la photo, les jeux vidéo et l'apprentissage sous toutes ses formes. J'aime farfouiller, comprendre et découvrir de nouveaux sujets.
-                </p>
-
-                <div className="flex flex-wrap gap-4 mt-4">
-                    <Link to="/projets" className="px-7 py-3.5 bg-white text-black font-semibold rounded-full hover:scale-105 transition-transform duration-300 flex items-center gap-2">
-                        Explorer les projets <ArrowRight size={18} />
-                    </Link>
-                    <a href="https://github.com/Matis-Chedru" target="_blank" rel="noreferrer" className="px-7 py-3.5 bg-[#161b22] text-white font-semibold rounded-full hover:bg-[#30363d] border border-[#30363d] transition-colors duration-300 flex items-center gap-2">
-                        GitHub
-                    </a>
-                </div>
-            </motion.section>
-
-            <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.5 }}>
-                    <Link to="/projets" className="glass-card p-8 flex flex-col h-full group cursor-pointer hover:border-accentGreen/50 transition-colors">
-                        <Terminal className="text-accentGreen mb-6" size={32} />
-                        <h2 className="text-2xl font-bold text-white mb-2">Code</h2>
-                        <p className="text-gray-400 text-sm">Architecture logicielle, scripts bash, et environnements de développement.</p>
-                    </Link>
-                </motion.div>
-
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.5 }}>
-                    <Link to="/photographie" className="glass-card p-8 flex flex-col h-full group cursor-pointer hover:border-accentPink/50 transition-colors">
-                        <Camera className="text-accentPink mb-6" size={32} />
-                        <h2 className="text-2xl font-bold text-white mb-2">Photographie</h2>
-                        <p className="text-gray-400 text-sm">Argentique 35mm, développement et expérimentations visuelles.</p>
-                    </Link>
-                </motion.div>
-
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.5 }}>
-                    <Link to="/jeux" className="glass-card p-8 flex flex-col h-full group cursor-pointer hover:border-purple-500/50 transition-colors">
-                        <Gamepad2 className="text-purple-500 mb-6" size={32} />
-                        <h2 className="text-2xl font-bold text-white mb-2">Sandbox</h2>
-                        <p className="text-gray-400 text-sm">Bac à sable interactif, IUT Guessr et mini-jeux expérimentaux.</p>
-                    </Link>
-                </motion.div>
-
-            </section>
         </div>
-    );
+
+        <div className="space-y-4">
+          <h1 className="font-display text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.04] text-inkPrimary">
+            Matis Chedru.
+            <br />
+            <span className="text-accentPink">Développeur</span>{' '}
+            <span className="text-inkPrimary">en formation.</span>
+          </h1>
+          <p className="max-w-2xl text-inkSecondary text-base sm:text-lg leading-relaxed">
+            {profileData.intro}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <Link
+            to="/projets"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm bg-inkPrimary text-bgBase hover:opacity-90 transition-opacity"
+          >
+            Voir mes projets <ArrowRight size={16} />
+          </Link>
+          <Link
+            to="/cv"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm surface-card text-inkPrimary hover:border-accentGreen/60 transition-colors"
+          >
+            <FileText size={16} className="text-accentGreen" />
+            CV & Export PDF
+          </Link>
+          <Link
+            to="/portfolio-apprentissage"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm surface-card text-inkPrimary hover:border-accentPink/60 transition-colors"
+          >
+            <BookOpen size={16} className="text-accentPink" />
+            Portfolio d’apprentissage
+          </Link>
+        </div>
+      </motion.section>
+
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5 }}
+          className="lg:col-span-8 surface-card p-7 sm:p-9 space-y-6"
+        >
+          <div className="space-y-1.5">
+            <p className="font-mono text-xs uppercase tracking-widest text-accentPink">
+              À propos
+            </p>
+            <h2 className="font-display text-3xl font-bold text-inkPrimary">
+              Qui je suis
+            </h2>
+          </div>
+
+          <div className="space-y-4 text-inkSecondary leading-relaxed text-[15px] sm:text-base">
+            {profileData.story.map((paragraph, idx) => (
+              <p key={idx}>{paragraph}</p>
+            ))}
+          </div>
+
+          <div className="pt-4 border-t border-borderSubtle space-y-2">
+            <h3 className="font-display text-lg font-bold text-inkPrimary">
+              Après le BUT
+            </h3>
+            <p className="text-sm sm:text-[15px] text-inkSecondary leading-relaxed">
+              {profileData.postButGoal}
+            </p>
+          </div>
+        </motion.div>
+
+        <motion.aside
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5, delay: 0.08 }}
+          className="lg:col-span-4 flex flex-col gap-6"
+        >
+          <div className="surface-card p-6 space-y-5">
+            <div className="space-y-1">
+              <p className="font-mono text-xs uppercase tracking-widest text-accentGreen">
+                Repères
+              </p>
+              <h3 className="font-display text-xl font-bold text-inkPrimary">
+                En bref
+              </h3>
+            </div>
+
+            <dl className="space-y-3 text-sm">
+              <div className="flex items-start gap-2.5">
+                <MapPin size={16} className="text-accentPink mt-0.5 shrink-0" />
+                <div>
+                  <dt className="text-xs text-inkMuted font-mono uppercase">Localisation</dt>
+                  <dd className="text-inkPrimary font-medium">{profileData.identity.location} · {profileData.identity.license}</dd>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <GraduationCap size={16} className="text-accentGreen mt-0.5 shrink-0" />
+                <div>
+                  <dt className="text-xs text-inkMuted font-mono uppercase">Formation</dt>
+                  <dd className="text-inkPrimary font-medium">BUT 2 Informatique - RACDV<br /><span className="text-inkSecondary font-normal">IUT de Montpellier-Sète</span></dd>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <Server size={16} className="text-accentPink mt-0.5 shrink-0" />
+                <div>
+                  <dt className="text-xs text-inkMuted font-mono uppercase">Infrastructure</dt>
+                  <dd className="text-inkPrimary font-medium">Raspberry Pi + Docker + GitHub Actions</dd>
+                </div>
+              </div>
+            </dl>
+
+            <div className="pt-4 border-t border-borderSubtle space-y-2.5">
+              <p className="text-xs font-mono uppercase tracking-wider text-inkMuted">Langues</p>
+              <ul className="space-y-1 text-sm text-inkSecondary">
+                {profileData.languages.map((lang) => (
+                  <li key={lang.name}>
+                    <span className="font-semibold text-inkPrimary">{lang.name} :</span> {lang.level}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="pt-4 border-t border-borderSubtle space-y-2.5">
+              <p className="text-xs font-mono uppercase tracking-wider text-inkMuted">Stack principale</p>
+              <div className="flex flex-wrap gap-1.5">
+                {['Java', 'JavaFX', 'PHP 8.4', 'PostgreSQL', 'React', 'Docker', 'Linux', 'Git'].map((tech) => (
+                  <span
+                    key={tech}
+                    className="px-2.5 py-1 rounded-md bg-bgElevated border border-borderSubtle font-mono text-xs text-inkSecondary"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </motion.aside>
+      </section>
+
+      <section className="space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <p className="font-mono text-xs uppercase tracking-widest text-accentGreen">
+              Parcours
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-inkPrimary">
+              Formations & expériences
+            </h2>
+          </div>
+          <Link
+            to="/cv"
+            className="text-sm font-medium text-inkSecondary hover:text-inkPrimary inline-flex items-center gap-1.5 transition-colors"
+          >
+            Voir le CV complet <ArrowRight size={15} />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="surface-card p-6 sm:p-7 space-y-6">
+            <h3 className="font-display text-xl font-bold text-inkPrimary flex items-center gap-2.5">
+              <GraduationCap size={20} className="text-accentGreen" />
+              Formation
+            </h3>
+            <ol className="relative border-l border-borderStrong ml-2 space-y-6">
+              {profileData.education.map((edu, idx) => (
+                <li key={idx} className="pl-6 relative">
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full absolute -left-[5.5px] top-1.5 ${
+                      idx === 0 ? 'bg-accentGreen' : 'bg-borderStrong'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="font-mono text-xs text-inkMuted">{edu.period}</span>
+                  <h4 className="font-display font-bold text-base text-inkPrimary mt-0.5">
+                    {edu.degree}
+                  </h4>
+                  <p className="text-sm text-accentPink font-medium">{edu.school}</p>
+                  <p className="text-sm text-inkSecondary mt-1 leading-relaxed">{edu.details}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="surface-card p-6 sm:p-7 space-y-6">
+            <h3 className="font-display text-xl font-bold text-inkPrimary flex items-center gap-2.5">
+              <Briefcase size={20} className="text-accentPink" />
+              Expériences professionnelles
+            </h3>
+            <ol className="relative border-l border-borderStrong ml-2 space-y-6">
+              {profileData.experiences.map((exp, idx) => (
+                <li key={idx} className="pl-6 relative">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full absolute -left-[5.5px] top-1.5 bg-accentPink"
+                    aria-hidden="true"
+                  />
+                  <span className="font-mono text-xs text-inkMuted">{exp.period}</span>
+                  <h4 className="font-display font-bold text-base text-inkPrimary mt-0.5">
+                    {exp.role}
+                  </h4>
+                  <p className="text-sm text-accentGreen font-medium">{exp.company}</p>
+                  <p className="text-sm text-inkSecondary mt-1 leading-relaxed">{exp.summary}</p>
+                </li>
+              ))}
+            </ol>
+
+            <div className="pt-4 border-t border-borderSubtle space-y-2">
+              <p className="text-xs font-mono uppercase tracking-wider text-inkMuted">
+                Ce que j’en retiens
+              </p>
+              <p className="text-sm text-inkSecondary leading-relaxed">
+                Ces boulots m’ont habitué à m’adapter vite dans un pays que je ne connaissais pas, à tenir la cadence pendant les rushs et à rester fiable pour l’équipe. Ça sert tout autant en projet info.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <p className="font-mono text-xs uppercase tracking-widest text-accentPink">
+              Sélection
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-inkPrimary">
+              Projets phares
+            </h2>
+          </div>
+          <Link
+            to="/projets"
+            className="text-sm font-medium text-inkSecondary hover:text-inkPrimary inline-flex items-center gap-1.5 transition-colors"
+          >
+            Tous les projets ({projectsData.length}) <ArrowRight size={15} />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {featuredProjects.map((project) => (
+            <ProjectCard key={project.slug} project={project} compact />
+          ))}
+        </div>
+      </section>
+
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Link
+          to="/photographie"
+          className="surface-card p-7 flex flex-col gap-4 group hover:border-accentPink/60"
+        >
+          <div className="flex items-center justify-between">
+            <div className="p-2.5 rounded-xl bg-bgElevated border border-borderSubtle text-accentPink">
+              <Camera size={22} />
+            </div>
+            <ArrowRight
+              size={18}
+              className="text-inkMuted group-hover:text-accentPink group-hover:translate-x-1 transition-all"
+            />
+          </div>
+          <div>
+            <h3 className="font-display text-2xl font-bold text-inkPrimary">Chambre Noire</h3>
+            <p className="text-sm text-inkSecondary mt-1.5 leading-relaxed">
+              Mes photos prises au Nikon D5300 entre La Réunion et Montpellier, avec leurs réglages EXIF.
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          to="/jeux"
+          className="surface-card p-7 flex flex-col gap-4 group hover:border-accentGreen/60"
+        >
+          <div className="flex items-center justify-between">
+            <div className="p-2.5 rounded-xl bg-bgElevated border border-borderSubtle text-accentGreen">
+              <Gamepad2 size={22} />
+            </div>
+            <ArrowRight
+              size={18}
+              className="text-inkMuted group-hover:text-accentGreen group-hover:translate-x-1 transition-all"
+            />
+          </div>
+          <div>
+            <h3 className="font-display text-2xl font-bold text-inkPrimary">Bac à sable</h3>
+            <p className="text-sm text-inkSecondary mt-1.5 leading-relaxed">
+              IUT Guessr (34 panoramas 360° du campus) et CV Studio pour générer mon CV en PDF A4.
+            </p>
+          </div>
+        </Link>
+      </section>
+    </div>
+  );
 }

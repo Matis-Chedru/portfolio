@@ -1,24 +1,82 @@
-export default function ProjectCard({ title, category, description, tags }) {
-    return (
-        <div className="glass-card p-8 flex flex-col h-full relative overflow-hidden group cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:border-accentPink/50 hover:shadow-[0_0_30px_rgba(235,119,186,0.15)]">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-accentGreen to-accentPink opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Users } from 'lucide-react';
 
-            <div className="mb-6">
-                <span className="text-accentGreen font-mono text-xs uppercase tracking-widest">{category}</span>
-                <h3 className="text-2xl font-bold text-white mt-2 group-hover:text-accentPink transition-colors">{title}</h3>
-            </div>
+export default function ProjectCard({ project, compact = false }) {
+  const categoryColor =
+    project.category === 'Académique'
+      ? 'text-accentGreen border-accentGreen/35 bg-bgElevated/90'
+      : project.category === 'Hackathon'
+        ? 'text-accentPink border-accentPink/35 bg-bgElevated/90'
+        : 'text-inkPrimary border-borderStrong bg-bgElevated/90';
 
-            <p className="text-gray-400 text-sm md:text-base flex-grow mb-8 leading-relaxed">
-                {description}
-            </p>
+  const uniqueComps = Array.from(new Set(project.competenceRefs.map((r) => r.comp)));
 
-            <div className="flex flex-wrap gap-2 mt-auto">
-                {tags.map((tag, index) => (
-                    <span key={index} className="px-3 py-1 bg-[#161b22] border border-[#30363d] rounded-full text-xs font-mono text-gray-300 group-hover:border-accentGreen/40 transition-colors">
-            {tag}
+  return (
+    <Link
+      to={`/projets/${project.slug}`}
+      className="surface-card p-6 sm:p-7 flex flex-col h-full group relative overflow-hidden hover:-translate-y-1 hover:border-accentPink/55"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute top-0 left-0 right-0 h-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        style={{
+          background: 'linear-gradient(90deg, var(--accent-green), var(--accent-pink))',
+        }}
+      />
+
+      <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`px-2.5 py-0.5 rounded-full border text-[11px] font-mono ${categoryColor}`}>
+            {project.category}
           </span>
-                ))}
-            </div>
+          <span className="font-mono text-xs text-inkMuted">{project.period}</span>
         </div>
-    );
+        <ArrowUpRight
+          size={18}
+          className="text-inkMuted shrink-0 group-hover:text-accentPink group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+        />
+      </div>
+
+      <h3 className="font-display text-xl sm:text-2xl font-bold text-inkPrimary group-hover:text-accentPink transition-colors leading-snug">
+        {project.title}
+      </h3>
+      <p className="text-xs font-mono text-inkMuted mt-1 mb-3">{project.contextBadge}</p>
+
+      <p className="text-sm text-inkSecondary leading-relaxed flex-grow mb-5">
+        {project.summary}
+      </p>
+
+      <div className="space-y-3 mt-auto pt-4 border-t border-borderSubtle">
+        {!compact && (
+          <div className="flex items-center justify-between gap-2 text-xs text-inkMuted">
+            <span className="inline-flex items-center gap-1.5">
+              <Users size={13} />
+              {project.team}
+            </span>
+            <div className="flex items-center gap-1">
+              {uniqueComps.map((comp) => (
+                <span
+                  key={comp}
+                  className="px-1.5 py-0.5 rounded font-mono text-[10px] border border-borderSubtle bg-bgElevated text-inkSecondary"
+                >
+                  {comp}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-1.5">
+          {project.stack.slice(0, compact ? 4 : 6).map((tech) => (
+            <span
+              key={tech}
+              className="px-2 py-0.5 rounded-md bg-bgElevated border border-borderSubtle text-[11px] font-mono text-inkSecondary"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
+      </div>
+    </Link>
+  );
 }

@@ -2,20 +2,111 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-base: #110e15;
+  --bg-surface: rgba(24, 20, 31, 0.84);
+  --bg-surface-solid: #18141f;
+  --bg-elevated: #1e1928;
+  --text-primary: #f3efe6;
+  --text-secondary: #bdb6c8;
+  --text-muted: #8b829a;
+  --border-subtle: rgba(243, 239, 230, 0.10);
+  --border-strong: rgba(243, 239, 230, 0.20);
+  --accent-pink: #eb77ba;
+  --accent-green: #6be140;
+  --accent-pink-soft: rgba(235, 119, 186, 0.14);
+  --accent-green-soft: rgba(107, 225, 64, 0.13);
+  --grain-opacity: 0.035;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-base: #f5f1e8;
+  --bg-surface: rgba(251, 248, 242, 0.90);
+  --bg-surface-solid: #fbf8f2;
+  --bg-elevated: #eae4d7;
+  --text-primary: #17131d;
+  --text-secondary: #474052;
+  --text-muted: #6d6579;
+  --border-subtle: rgba(23, 19, 29, 0.10);
+  --border-strong: rgba(23, 19, 29, 0.22);
+  --accent-pink: #c43384;
+  --accent-green: #277e16;
+  --accent-pink-soft: rgba(196, 51, 132, 0.11);
+  --accent-green-soft: rgba(39, 126, 22, 0.10);
+  --grain-opacity: 0.04;
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  background-color: #0b0b0e;
-  color: #ffffff;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+h1, h2, h3, h4 {
+  font-family: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+}
+
+.surface-card,
 .glass-card {
-  background: rgba(18, 18, 24, 0.65);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  background: var(--bg-surface);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-a, img {
+.surface-card-solid {
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+}
+
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+a img,
+img {
   -webkit-user-drag: none;
-  user-select: none;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    width: 210mm !important;
+    height: 297mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .grain-overlay {
+    display: none !important;
+  }
 }
