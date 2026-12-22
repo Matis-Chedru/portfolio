@@ -1,12 +1,32 @@
 services:
   portfolio:
-    build: .
+    build:
+      context: .
+      args:
+        GIT_SHA: ${GIT_SHA:-local}
     container_name: portfolio-app
     restart: unless-stopped
+    mem_limit: 512m
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
+      - NODE_ENV=production
       - PORT=3000
+      - GIT_SHA=${GIT_SHA:-local}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-change-me-on-pi}
+      - ADMIN_SECRET=${ADMIN_SECRET:-}
+      - CONTACT_WEBHOOK_URL=${CONTACT_WEBHOOK_URL:-}
     volumes:
-      - ./data:/app/data
+      - ${PORTFOLIO_DATA_DIR:-./data}:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

@@ -1,16 +1,61 @@
-# React + Vite
+# Portfolio de Matis Chedru
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Site personnel ([matis-chedru.fr](https://matis-chedru.fr)), portfolio d'apprentissage (BUT 2 Informatique, parcours RACDV à l'IUT de Montpellier-Sète), galerie photo (Chambre Noire), CV imprimable et mini-jeu IUT Guessr. Le tout tourne dans un conteneur Docker auto-hébergé sur Raspberry Pi derrière un tunnel Cloudflare.
 
-Currently, two official plugins are available:
+## Stack technique
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Frontend** : React 19, Vite 8, Tailwind CSS 3, Framer Motion, Three.js (`@react-three/fiber`, `@react-three/drei`), Leaflet, Lenis
+- **Backend** : Node 20, Express 5, SQLite (`sql.js`), Multer, Sharp (conversion WebP haute qualité et suppression des métadonnées GPS), Helmet, Compression
+- **Déploiement** : Docker multi-stage (`node:20-slim`), Docker Compose, GitHub Actions sur runner self-hosted (Raspberry Pi)
 
-## React Compiler
+## Lancer le projet en local
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Installe les dépendances puis lance le serveur API et Vite dans deux terminaux :
 
-## Expanding the ESLint configuration
+```bash
+npm install
+cp .env.example .env
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Terminal 1 (API Express sur le port 3001) :
+
+```bash
+npm run server
+```
+
+Terminal 2 (frontend Vite avec proxy `/api` et `/uploads` vers le port 3001) :
+
+```bash
+npm run dev
+```
+
+Commandes utiles :
+
+```bash
+npm run build   # Compile le frontend dans dist/
+npm run lint    # Vérifie le code avec ESLint
+```
+
+## Variables d'environnement
+
+Copie `.env.example` en `.env` puis adapte les valeurs :
+
+| Variable | Par défaut | Rôle |
+| --- | --- | --- |
+| `PORT` | `3001` (`3000` en Docker) | Port d'écoute du serveur Express |
+| `ADMIN_PASSWORD` | `matis-admin-dev` | Mot de passe pour `/admin` et l'upload photo sur `/photographie` |
+| `ADMIN_SECRET` | dérivé du mot de passe | Clé secrète HMAC optionnelle pour signer les jetons de session |
+| `CONTACT_WEBHOOK_URL` | vide | URL de webhook HTTP optionnelle (Discord, ntfy...) appelée à chaque message reçu |
+| `PORTFOLIO_DATA_DIR` | `./data` | Dossier hôte monté sur `/app/data` (`/home/matis/portfolio-data` sur le Pi) |
+| `GIT_SHA` | `dev` | Hash court du commit affiché dans le statut serveur |
+
+Les données persistantes (base `portfolio.sqlite`, images dans `uploads/` et sauvegardes quotidiennes glissantes sur 7 jours dans `backups/`) sont stockées dans `data/` en local, et dans `/home/matis/portfolio-data/` sur le Raspberry Pi (hors du répertoire de travail du runner GitHub Actions). En production, les secrets sont lus depuis `/home/matis/portfolio-data/.env` (ou via les secrets GitHub Actions si absents).
+
+## Déploiement sur Raspberry Pi
+
+Chaque push sur `main` déclenche `.github/workflows/deploy.yml` sur le runner self-hosted :
+
+1. Préparation de `/home/matis/portfolio-data/` (`uploads/`, `backups/`) et chargement de `/home/matis/portfolio-data/.env`.
+2. Build de l'image Docker multi-stage avec le `GIT_SHA` du commit.
+3. Redémarrage du conteneur via `docker compose up -d --remove-orphans` (port exposé uniquement sur `127.0.0.1:3000` pour `cloudflared`, limite mémoire `512m`, volume `/home/matis/portfolio-data:/app/data`).
+4. Vérification automatique de `http://127.0.0.1:3000/api/health` avant nettoyage des anciennes images et du cache de build (`docker image prune -f` et `docker builder prune --keep-storage 2GB -f`).

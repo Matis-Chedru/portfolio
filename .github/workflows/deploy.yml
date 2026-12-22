@@ -12,7 +12,58 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Rebuild and deploy container
+      - name: Build and restart container
+        env:
+          GH_ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          GH_ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+          GH_CONTACT_WEBHOOK_URL: ${{ secrets.CONTACT_WEBHOOK_URL }}
         run: |
-          docker compose down || true
-          docker compose up --build -d
+          DATA_DIR="/home/matis/portfolio-data"
+          LEGACY_DATA_DIR="/home/matis/actions-runner/_work/portfolio/portfolio/data"
+
+          mkdir -p "$DATA_DIR/uploads" "$DATA_DIR/backups"
+
+          if [ ! -f "$DATA_DIR/portfolio.sqlite" ] && [ -f "$LEGACY_DATA_DIR/portfolio.sqlite" ]; then
+            cp "$LEGACY_DATA_DIR/portfolio.sqlite" "$DATA_DIR/portfolio.sqlite"
+          fi
+
+          export PORTFOLIO_DATA_DIR="$DATA_DIR"
+          export GIT_SHA="${GITHUB_SHA::7}"
+
+          set -a
+          if [ -f "$DATA_DIR/.env" ]; then
+            . "$DATA_DIR/.env"
+          fi
+          set +a
+
+          if [ -z "${ADMIN_PASSWORD:-}" ] && [ -n "${GH_ADMIN_PASSWORD:-}" ]; then
+            export ADMIN_PASSWORD="$GH_ADMIN_PASSWORD"
+          fi
+          if [ -z "${ADMIN_SECRET:-}" ] && [ -n "${GH_ADMIN_SECRET:-}" ]; then
+            export ADMIN_SECRET="$GH_ADMIN_SECRET"
+          fi
+          if [ -z "${CONTACT_WEBHOOK_URL:-}" ] && [ -n "${GH_CONTACT_WEBHOOK_URL:-}" ]; then
+            export CONTACT_WEBHOOK_URL="$GH_CONTACT_WEBHOOK_URL"
+          fi
+
+          docker compose build
+          docker compose up -d --remove-orphans
+
+      - name: Verify health endpoint
+        run: |
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:3000/api/health; then
+              echo ""
+              echo "Healthcheck OK"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Healthcheck failed"
+          docker compose logs --tail=50
+          exit 1
+
+      - name: Clean unused Docker images and build cache
+        run: |
+          docker image prune -f
+          docker builder prune --keep-storage 2GB -f

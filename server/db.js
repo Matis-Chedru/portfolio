@@ -12,32 +12,82 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 export const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT_DIR, 'data'));
 export const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
+export const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
 export const DB_PATH = path.join(DATA_DIR, 'portfolio.sqlite');
 
+const MAX_DAILY_BACKUPS = 7;
+const BACKUP_FILE_RE = /^portfolio-backup-\d{4}-\d{2}-\d{2}\.sqlite$/;
+
 let db = null;
+let writeQueue = Promise.resolve();
+
+function withWriteLock(task) {
+  const run = writeQueue.then(task, task);
+  writeQueue = run.catch(() => {});
+  return run;
+}
 
 function ensureDirectories() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  fs.mkdirSync(BACKUPS_DIR, { recursive: true });
 }
 
-function persistDatabase() {
-  if (!db) return;
-  ensureDirectories();
-  const data = Buffer.from(db.export());
-  const tmpPath = `${DB_PATH}.${process.pid}.${Date.now()}.tmp`;
+function formatDateStamp(date = new Date()) {
+  const year = date.getUTCFullYear();
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function writeFileAtomic(targetPath, data) {
+  const tmpPath = `${targetPath}.${process.pid}.${Date.now()}.tmp`;
   fs.writeFileSync(tmpPath, data);
   try {
-    fs.renameSync(tmpPath, DB_PATH);
+    fs.renameSync(tmpPath, targetPath);
   } catch {
-    fs.writeFileSync(DB_PATH, data);
+    fs.writeFileSync(targetPath, data);
     if (fs.existsSync(tmpPath)) {
       fs.unlinkSync(tmpPath);
     }
   }
 }
 
-function mapRow(row) {
+function maintainDailyBackup(data) {
+  try {
+    fs.mkdirSync(BACKUPS_DIR, { recursive: true });
+    const backupName = `portfolio-backup-${formatDateStamp()}.sqlite`;
+    const backupPath = path.join(BACKUPS_DIR, backupName);
+    writeFileAtomic(backupPath, data);
+
+    const files = fs
+      .readdirSync(BACKUPS_DIR)
+      .filter((name) => BACKUP_FILE_RE.test(name))
+      .sort()
+      .reverse();
+
+    for (const stale of files.slice(MAX_DAILY_BACKUPS)) {
+      const stalePath = path.join(BACKUPS_DIR, stale);
+      try {
+        fs.unlinkSync(stalePath);
+      } catch {
+        // Ignore cleanup errors on already removed backup files
+      }
+    }
+  } catch (err) {
+    console.warn('[db] Impossible de mettre à jour la sauvegarde quotidienne :', err?.message || err);
+  }
+}
+
+function persistDatabase() {
+  if (!db) return;
+  ensureDirectories();
+  const data = Buffer.from(db.export());
+  writeFileAtomic(DB_PATH, data);
+  maintainDailyBackup(data);
+}
+
+function mapPhotoRow(row) {
   return {
     id: Number(row.id),
     title: String(row.title ?? ''),
@@ -52,13 +102,26 @@ function mapRow(row) {
   };
 }
 
-function queryAll(sql, params = []) {
+function mapMessageRow(row) {
+  return {
+    id: Number(row.id),
+    name: String(row.name ?? ''),
+    email: String(row.email ?? ''),
+    company: String(row.company ?? ''),
+    subject: String(row.subject ?? ''),
+    message: String(row.message ?? ''),
+    status: String(row.status ?? 'unread'),
+    created_at: String(row.created_at ?? ''),
+  };
+}
+
+function queryAll(sql, params = [], mapper = (row) => row) {
   const stmt = db.prepare(sql);
   try {
     stmt.bind(params);
     const rows = [];
     while (stmt.step()) {
-      rows.push(mapRow(stmt.getAsObject()));
+      rows.push(mapper(stmt.getAsObject()));
     }
     return rows;
   } finally {
@@ -66,9 +129,21 @@ function queryAll(sql, params = []) {
   }
 }
 
-function queryOne(sql, params = []) {
-  const rows = queryAll(sql, params);
+function queryOne(sql, params = [], mapper = (row) => row) {
+  const rows = queryAll(sql, params, mapper);
   return rows[0] ?? null;
+}
+
+function getLastInsertId() {
+  const stmt = db.prepare('SELECT last_insert_rowid() AS id');
+  try {
+    if (stmt.step()) {
+      return Number(stmt.getAsObject().id);
+    }
+    return null;
+  } finally {
+    stmt.free();
+  }
 }
 
 export async function initDb() {
@@ -77,7 +152,8 @@ export async function initDb() {
   ensureDirectories();
   const SQL = await initSqlJs();
 
-  if (fs.existsSync(DB_PATH)) {
+  const dbExisted = fs.existsSync(DB_PATH);
+  if (dbExisted) {
     const fileBuffer = fs.readFileSync(DB_PATH);
     db = new SQL.Database(new Uint8Array(fileBuffer));
   } else {
@@ -99,15 +175,23 @@ export async function initDb() {
     )
   `);
 
-  const countStmt = db.prepare('SELECT COUNT(*) AS count FROM photos');
-  let count = 0;
-  try {
-    if (countStmt.step()) {
-      count = Number(countStmt.getAsObject().count || 0);
-    }
-  } finally {
-    countStmt.free();
-  }
+  db.run(`
+    CREATE TABLE IF NOT EXISTS messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      company TEXT DEFAULT '',
+      subject TEXT NOT NULL,
+      message TEXT NOT NULL,
+      status TEXT DEFAULT 'unread',
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  let needsPersist = !dbExisted;
+
+  const countRow = queryOne('SELECT COUNT(*) AS count FROM photos');
+  const count = Number(countRow?.count || 0);
 
   if (count === 0) {
     db.run('BEGIN TRANSACTION');
@@ -134,9 +218,35 @@ export async function initDb() {
     } finally {
       insertStmt.free();
     }
+    needsPersist = true;
+  } else {
+    const updateLocStmt = db.prepare(`
+      UPDATE photos
+      SET location = ?
+      WHERE src = ? AND is_uploaded = 0 AND (location IS NULL OR location = '')
+    `);
+    let enriched = 0;
+    try {
+      for (const item of seedPhotos) {
+        if (!item.location) continue;
+        updateLocStmt.run([item.location, item.src]);
+        enriched += db.getRowsModified();
+      }
+    } finally {
+      updateLocStmt.free();
+    }
+    if (enriched > 0) {
+      needsPersist = true;
+    }
+  }
+
+  if (needsPersist) {
     persistDatabase();
-  } else if (!fs.existsSync(DB_PATH)) {
-    persistDatabase();
+  } else {
+    const todayBackup = path.join(BACKUPS_DIR, `portfolio-backup-${formatDateStamp()}.sqlite`);
+    if (!fs.existsSync(todayBackup)) {
+      maintainDailyBackup(Buffer.from(db.export()));
+    }
   }
 
   return db;
@@ -144,14 +254,17 @@ export async function initDb() {
 
 export function getAllPhotos() {
   return queryAll(
-    'SELECT id, title, camera, format, location, description, src, is_uploaded, sort_order, created_at FROM photos ORDER BY sort_order ASC, id DESC'
+    'SELECT id, title, camera, format, location, description, src, is_uploaded, sort_order, created_at FROM photos ORDER BY sort_order ASC, id DESC',
+    [],
+    mapPhotoRow
   );
 }
 
 export function getPhotoById(id) {
   return queryOne(
     'SELECT id, title, camera, format, location, description, src, is_uploaded, sort_order, created_at FROM photos WHERE id = ?',
-    [Number(id)]
+    [Number(id)],
+    mapPhotoRow
   );
 }
 
@@ -165,75 +278,195 @@ export function createPhoto({
   is_uploaded = 1,
   sort_order = 0,
 }) {
-  const stmt = db.prepare(`
-    INSERT INTO photos (title, camera, format, location, description, src, is_uploaded, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-  try {
-    stmt.run([
-      title,
-      camera,
-      format,
-      location,
-      description,
-      src,
-      is_uploaded ? 1 : 0,
-      Number(sort_order) || 0,
-    ]);
-  } finally {
-    stmt.free();
-  }
-
-  const idStmt = db.prepare('SELECT last_insert_rowid() AS id');
-  let insertedId = null;
-  try {
-    if (idStmt.step()) {
-      insertedId = Number(idStmt.getAsObject().id);
+  return withWriteLock(() => {
+    const stmt = db.prepare(`
+      INSERT INTO photos (title, camera, format, location, description, src, is_uploaded, sort_order)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    try {
+      stmt.run([
+        title,
+        camera,
+        format,
+        location,
+        description,
+        src,
+        is_uploaded ? 1 : 0,
+        Number(sort_order) || 0,
+      ]);
+    } finally {
+      stmt.free();
     }
-  } finally {
-    idStmt.free();
-  }
 
-  persistDatabase();
-  return getPhotoById(insertedId);
+    const insertedId = getLastInsertId();
+    persistDatabase();
+    return getPhotoById(insertedId);
+  });
 }
 
 export function updatePhoto(
   id,
   { title, camera, format, location, description, src, is_uploaded }
 ) {
-  const stmt = db.prepare(`
-    UPDATE photos
-    SET title = ?, camera = ?, format = ?, location = ?, description = ?, src = ?, is_uploaded = ?
-    WHERE id = ?
-  `);
-  try {
-    stmt.run([
-      title,
-      camera,
-      format,
-      location,
-      description,
-      src,
-      is_uploaded ? 1 : 0,
-      Number(id),
-    ]);
-  } finally {
-    stmt.free();
-  }
+  return withWriteLock(() => {
+    const stmt = db.prepare(`
+      UPDATE photos
+      SET title = ?, camera = ?, format = ?, location = ?, description = ?, src = ?, is_uploaded = ?
+      WHERE id = ?
+    `);
+    try {
+      stmt.run([
+        title,
+        camera,
+        format,
+        location,
+        description,
+        src,
+        is_uploaded ? 1 : 0,
+        Number(id),
+      ]);
+    } finally {
+      stmt.free();
+    }
 
-  persistDatabase();
-  return getPhotoById(id);
+    persistDatabase();
+    return getPhotoById(id);
+  });
 }
 
 export function deletePhoto(id) {
-  const stmt = db.prepare('DELETE FROM photos WHERE id = ?');
-  try {
-    stmt.run([Number(id)]);
-  } finally {
-    stmt.free();
-  }
+  return withWriteLock(() => {
+    const stmt = db.prepare('DELETE FROM photos WHERE id = ?');
+    try {
+      stmt.run([Number(id)]);
+    } finally {
+      stmt.free();
+    }
 
-  persistDatabase();
-  return true;
+    persistDatabase();
+    return true;
+  });
+}
+
+export function reorderPhotos(ids) {
+  return withWriteLock(() => {
+    const existingPhotos = getAllPhotos();
+    const existingIds = new Set(existingPhotos.map((p) => p.id));
+
+    const orderedIds = [];
+    const seen = new Set();
+    for (const rawId of ids) {
+      const id = Number(rawId);
+      if (Number.isInteger(id) && existingIds.has(id) && !seen.has(id)) {
+        orderedIds.push(id);
+        seen.add(id);
+      }
+    }
+    for (const photo of existingPhotos) {
+      if (!seen.has(photo.id)) {
+        orderedIds.push(photo.id);
+      }
+    }
+
+    db.run('BEGIN TRANSACTION');
+    const stmt = db.prepare('UPDATE photos SET sort_order = ? WHERE id = ?');
+    try {
+      orderedIds.forEach((id, index) => {
+        stmt.run([index + 1, id]);
+      });
+      db.run('COMMIT');
+    } catch (err) {
+      db.run('ROLLBACK');
+      throw err;
+    } finally {
+      stmt.free();
+    }
+
+    persistDatabase();
+    return getAllPhotos();
+  });
+}
+
+export function listMessages() {
+  return queryAll(
+    'SELECT id, name, email, company, subject, message, status, created_at FROM messages ORDER BY created_at DESC, id DESC',
+    [],
+    mapMessageRow
+  );
+}
+
+export function getMessageById(id) {
+  return queryOne(
+    'SELECT id, name, email, company, subject, message, status, created_at FROM messages WHERE id = ?',
+    [Number(id)],
+    mapMessageRow
+  );
+}
+
+export function createMessage({ name, email, company = '', subject, message }) {
+  return withWriteLock(() => {
+    const stmt = db.prepare(`
+      INSERT INTO messages (name, email, company, subject, message, status)
+      VALUES (?, ?, ?, ?, ?, 'unread')
+    `);
+    try {
+      stmt.run([name, email, company, subject, message]);
+    } finally {
+      stmt.free();
+    }
+
+    const insertedId = getLastInsertId();
+    persistDatabase();
+    return getMessageById(insertedId);
+  });
+}
+
+export function updateMessageStatus(id, status) {
+  return withWriteLock(() => {
+    const existing = getMessageById(id);
+    if (!existing) return null;
+
+    const stmt = db.prepare('UPDATE messages SET status = ? WHERE id = ?');
+    try {
+      stmt.run([status, Number(id)]);
+    } finally {
+      stmt.free();
+    }
+
+    persistDatabase();
+    return getMessageById(id);
+  });
+}
+
+export function deleteMessage(id) {
+  return withWriteLock(() => {
+    const existing = getMessageById(id);
+    if (!existing) return false;
+
+    const stmt = db.prepare('DELETE FROM messages WHERE id = ?');
+    try {
+      stmt.run([Number(id)]);
+    } finally {
+      stmt.free();
+    }
+
+    persistDatabase();
+    return true;
+  });
+}
+
+export function getCounts() {
+  const photoRow = queryOne('SELECT COUNT(*) AS count FROM photos');
+  const unreadRow = queryOne("SELECT COUNT(*) AS count FROM messages WHERE status = 'unread'");
+  return {
+    photoCount: Number(photoRow?.count || 0),
+    unreadMessages: Number(unreadRow?.count || 0),
+  };
+}
+
+export function getDatabaseBuffer() {
+  if (!db) {
+    throw new Error('Base de données non initialisée.');
+  }
+  return Buffer.from(db.export());
 }
