@@ -1,42 +1,60 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import exifr from 'exifr';
 import {
+  AlertTriangle,
   Camera,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ImageOff,
   ImagePlus,
+  Loader2,
   Lock,
   LogOut,
   MapPin,
   Pencil,
   Plus,
   RefreshCw,
+  Settings,
+  Sparkles,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
+import useDocumentTitle from '../hooks/useDocumentTitle';
+import {
+  clearAdminToken,
+  getAdminToken,
+  getAuthHeaders,
+  setAdminToken,
+} from '../utils/adminAuth';
 
-const TOKEN_STORAGE_KEY = 'portfolio_photo_admin_token';
 const FORMAT_OPTIONS = ['Numérique', 'Argentique', 'Smartphone'];
+const FILTER_FORMATS = ['Tous', ...FORMAT_OPTIONS];
+const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+const SMARTPHONE_RE =
+  /iphone|samsung|pixel|xiaomi|oneplus|huawei|oppo|realme|redmi|poco|galaxy|sm-/i;
 
 const DEFAULT_PHOTOS = [
-  { id: 1, title: 'Paragliding Sky', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/250s · ISO 100', format: 'Numérique', location: '', description: '', src: '/photos/paragliding-sky.webp', is_uploaded: 0 },
-  { id: 2, title: 'Paragliding Sunset', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/180s · ISO 100', format: 'Numérique', location: '', description: '', src: '/photos/paragliding-sunset.webp', is_uploaded: 0 },
-  { id: 3, title: 'Golden Horizon', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/2000s · ISO 100', format: 'Numérique', location: '', description: '', src: '/photos/golden-horizon.webp', is_uploaded: 0 },
-  { id: 4, title: 'West Coast', camera: 'Nikon D5300 · 42mm · f/4.5 · 1/250s · ISO 100', format: 'Numérique', location: '', description: '', src: '/photos/west-coast.webp', is_uploaded: 0 },
-  { id: 5, title: 'Silhouette Branches', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/125s · ISO 100', format: 'Numérique', location: '', description: '', src: '/photos/silhouette-branches.webp', is_uploaded: 0 },
-  { id: 6, title: 'Ocean Sun', camera: 'Nikon D5300 · 140mm · f/11 · 1/500s · ISO 400', format: 'Numérique', location: '', description: '', src: '/photos/ocean-sun.webp', is_uploaded: 0 },
-  { id: 7, title: 'Hill Dusk', camera: 'iPhone 11 · 4.25mm · f/1.8 · 1/1200s · ISO 32', format: 'Smartphone', location: '', description: '', src: '/photos/hill-dusk.webp', is_uploaded: 0 },
-  { id: 8, title: 'Fire Clouds', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/250s · ISO 110', format: 'Numérique', location: '', description: '', src: '/photos/fire-clouds.webp', is_uploaded: 0 },
-  { id: 9, title: 'Palm Dusk', camera: 'Nikon D5300', format: 'Numérique', location: '', description: '', src: '/photos/palm-dusk.webp', is_uploaded: 0 },
-  { id: 10, title: 'Palm Silhouette', camera: 'Nikon D5300', format: 'Numérique', location: '', description: '', src: '/photos/palm-silhouette.webp', is_uploaded: 0 },
-  { id: 11, title: 'Dusk Clouds', camera: 'Nikon D5300', format: 'Numérique', location: '', description: '', src: '/photos/dusk-clouds.webp', is_uploaded: 0 },
-  { id: 12, title: 'Palm Twilight', camera: 'Nikon D5300', format: 'Numérique', location: '', description: '', src: '/photos/palm-twilight.webp', is_uploaded: 0 },
-  { id: 13, title: 'Whale Surface', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/1500s · ISO 220', format: 'Numérique', location: '', description: '', src: '/photos/whale-surface.webp', is_uploaded: 0 },
-  { id: 14, title: 'Sea Turtle Blue', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/750s · ISO 220', format: 'Numérique', location: '', description: '', src: '/photos/sea-turtle-blue.webp', is_uploaded: 0 },
-  { id: 15, title: 'Sea Turtle Swim', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/750s · ISO 200', format: 'Numérique', location: '', description: '', src: '/photos/sea-turtle-swim.webp', is_uploaded: 0 },
-  { id: 16, title: 'Tropical Bird', camera: 'Nikon D5300 · 140mm · f/8.0 · 1/1000s · ISO 100', format: 'Numérique', location: '', description: '', src: '/photos/tropical-bird.webp', is_uploaded: 0 },
-  { id: 17, title: 'Waves Cliff', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/2000s · ISO 100', format: 'Numérique', location: '', description: '', src: '/photos/waves-cliff.webp', is_uploaded: 0 },
+  { id: 1, title: 'Paragliding Sky', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/250s · ISO 100', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/paragliding-sky.webp', is_uploaded: 0 },
+  { id: 2, title: 'Paragliding Sunset', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/180s · ISO 100', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/paragliding-sunset.webp', is_uploaded: 0 },
+  { id: 3, title: 'Golden Horizon', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/2000s · ISO 100', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/golden-horizon.webp', is_uploaded: 0 },
+  { id: 4, title: 'West Coast', camera: 'Nikon D5300 · 42mm · f/4.5 · 1/250s · ISO 100', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/west-coast.webp', is_uploaded: 0 },
+  { id: 5, title: 'Silhouette Branches', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/125s · ISO 100', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/silhouette-branches.webp', is_uploaded: 0 },
+  { id: 6, title: 'Ocean Sun', camera: 'Nikon D5300 · 140mm · f/11 · 1/500s · ISO 400', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/ocean-sun.webp', is_uploaded: 0 },
+  { id: 7, title: 'Hill Dusk', camera: 'iPhone 11 · 4.25mm · f/1.8 · 1/1200s · ISO 32', format: 'Smartphone', location: 'La Réunion', description: '', src: '/photos/hill-dusk.webp', is_uploaded: 0 },
+  { id: 8, title: 'Fire Clouds', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/250s · ISO 110', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/fire-clouds.webp', is_uploaded: 0 },
+  { id: 9, title: 'Palm Dusk', camera: 'Nikon D5300', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/palm-dusk.webp', is_uploaded: 0 },
+  { id: 10, title: 'Palm Silhouette', camera: 'Nikon D5300', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/palm-silhouette.webp', is_uploaded: 0 },
+  { id: 11, title: 'Dusk Clouds', camera: 'Nikon D5300', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/dusk-clouds.webp', is_uploaded: 0 },
+  { id: 12, title: 'Palm Twilight', camera: 'Nikon D5300', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/palm-twilight.webp', is_uploaded: 0 },
+  { id: 13, title: 'Whale Surface', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/1500s · ISO 220', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/whale-surface.webp', is_uploaded: 0 },
+  { id: 14, title: 'Sea Turtle Blue', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/750s · ISO 220', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/sea-turtle-blue.webp', is_uploaded: 0 },
+  { id: 15, title: 'Sea Turtle Swim', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/750s · ISO 200', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/sea-turtle-swim.webp', is_uploaded: 0 },
+  { id: 16, title: 'Tropical Bird', camera: 'Nikon D5300 · 140mm · f/8.0 · 1/1000s · ISO 100', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/tropical-bird.webp', is_uploaded: 0 },
+  { id: 17, title: 'Waves Cliff', camera: 'Nikon D5300 · 140mm · f/5.6 · 1/2000s · ISO 100', format: 'Numérique', location: 'La Réunion', description: '', src: '/photos/waves-cliff.webp', is_uploaded: 0 },
 ];
 
 const EMPTY_FORM = {
@@ -47,55 +65,135 @@ const EMPTY_FORM = {
   description: '',
 };
 
-function readStoredToken() {
-  try {
-    return window.localStorage.getItem(TOKEN_STORAGE_KEY) || '';
-  } catch {
-    return '';
-  }
+function cleanFilenameTitle(filename) {
+  const base = String(filename || '')
+    .replace(/\.[^.]+$/, '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!base) return 'Nouvelle photo';
+  return base.charAt(0).toUpperCase() + base.slice(1);
 }
 
-function writeStoredToken(token) {
+function formatCameraLabel(make, model) {
+  const cleanMake = String(make || '').trim();
+  let cleanModel = String(model || '').trim();
+  if (cleanModel.startsWith('NIKON ')) {
+    cleanModel = `Nikon ${cleanModel.slice(6)}`;
+  }
+  if (!cleanModel) return cleanMake;
+  if (!cleanMake) return cleanModel;
+  const firstWord = cleanMake.split(/\s+/)[0].toLowerCase();
+  if (
+    cleanModel.toLowerCase().includes(firstWord) ||
+    cleanModel.toLowerCase().startsWith('iphone')
+  ) {
+    return cleanModel;
+  }
+  return `${cleanMake} ${cleanModel}`;
+}
+
+async function extractPhotoMetadata(file) {
+  const fallbackTitle = cleanFilenameTitle(file.name);
   try {
-    if (token) {
-      window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
-    } else {
-      window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+    const exif = await exifr.parse(file);
+    if (!exif || typeof exif !== 'object') {
+      return {
+        title: fallbackTitle,
+        camera: '',
+        format: 'Numérique',
+        hasExif: false,
+      };
     }
+
+    const parts = [];
+    const device = formatCameraLabel(exif.Make, exif.Model);
+    if (device) parts.push(device);
+
+    if (Number.isFinite(exif.FocalLength) && exif.FocalLength > 0) {
+      parts.push(`${Number(exif.FocalLength.toFixed(1))}mm`);
+    }
+    if (Number.isFinite(exif.FNumber) && exif.FNumber > 0) {
+      parts.push(`f/${Number(exif.FNumber.toFixed(1))}`);
+    }
+    if (Number.isFinite(exif.ExposureTime) && exif.ExposureTime > 0) {
+      if (exif.ExposureTime < 1) {
+        parts.push(`1/${Math.round(1 / exif.ExposureTime)}s`);
+      } else {
+        parts.push(`${Number(exif.ExposureTime.toFixed(1))}s`);
+      }
+    }
+    if (Number.isFinite(exif.ISO) && exif.ISO > 0) {
+      parts.push(`ISO ${Math.round(exif.ISO)}`);
+    }
+
+    const deviceProbe = `${exif.Make || ''} ${exif.Model || ''}`;
+    const detectedFormat = SMARTPHONE_RE.test(deviceProbe) ? 'Smartphone' : 'Numérique';
+
+    return {
+      title: fallbackTitle,
+      camera: parts.join(' · '),
+      format: detectedFormat,
+      hasExif: parts.length > 0,
+    };
   } catch {
-    // Ignore storage quota or private mode restrictions
+    return {
+      title: fallbackTitle,
+      camera: '',
+      format: 'Numérique',
+      hasExif: false,
+    };
   }
 }
 
 export default function Photos() {
+  useDocumentTitle('Chambre Noire');
+
   const [photos, setPhotos] = useState(DEFAULT_PHOTOS);
-  const [loading, setLoading] = useState(true);
   const [apiAvailable, setApiAvailable] = useState(true);
+  const [failedImages, setFailedImages] = useState(() => new Set());
 
+  // Visitor filters
+  const [activeFormat, setActiveFormat] = useState('Tous');
+  const [activeLocation, setActiveLocation] = useState('');
+
+  // Lightbox
   const [selectedIndex, setSelectedIndex] = useState(null);
+  const touchStartRef = useRef({ x: 0, y: 0 });
 
-  const [authToken, setAuthToken] = useState('');
+  // Auth
   const [isAdmin, setIsAdmin] = useState(false);
-
+  const [usingDefaultPassword, setUsingDefaultPassword] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
 
+  // Add / Edit modal (supports single edit or single/multi mobile upload)
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingPhoto, setEditingPhoto] = useState(null);
   const [formState, setFormState] = useState(EMPTY_FORM);
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [filePreviewUrl, setFilePreviewUrl] = useState('');
+  const [batchItems, setBatchItems] = useState([]);
+  const [batchLocation, setBatchLocation] = useState('');
+  const [batchFormatOverride, setBatchFormatOverride] = useState('auto');
+  const [batchDescription, setBatchDescription] = useState('');
+  const [exifDetected, setExifDetected] = useState(false);
   const [editorError, setEditorError] = useState('');
   const [editorSaving, setEditorSaving] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState({ current: 0, total: 0 });
 
+  // Delete modal
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
+  // Reordering state
+  const [reorderingId, setReorderingId] = useState(null);
+
+  // Notices
   const [statusNotice, setStatusNotice] = useState('');
   const fileInputRef = useRef(null);
+  const batchUrlsRef = useRef([]);
 
   const showNotice = useCallback((message) => {
     setStatusNotice(message);
@@ -103,17 +201,22 @@ export default function Photos() {
 
   useEffect(() => {
     if (!statusNotice) return undefined;
-    const timer = window.setTimeout(() => setStatusNotice(''), 4000);
+    const timer = window.setTimeout(() => setStatusNotice(''), 4200);
     return () => window.clearTimeout(timer);
   }, [statusNotice]);
 
+  // Revoke object URLs on unmount
   useEffect(() => {
     return () => {
-      if (filePreviewUrl) {
-        URL.revokeObjectURL(filePreviewUrl);
-      }
+      batchUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      batchUrlsRef.current = [];
     };
-  }, [filePreviewUrl]);
+  }, []);
+
+  const revokeAllBatchPreviews = useCallback(() => {
+    batchUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    batchUrlsRef.current = [];
+  }, []);
 
   const fetchPhotos = useCallback(async () => {
     try {
@@ -135,8 +238,6 @@ export default function Photos() {
       setApiAvailable(false);
       setPhotos((current) => (current.length > 0 ? current : DEFAULT_PHOTOS));
       return false;
-    } finally {
-      setLoading(false);
     }
   }, []);
 
@@ -147,19 +248,20 @@ export default function Photos() {
       const ok = await fetchPhotos();
       if (!active || !ok) return;
 
-      const stored = readStoredToken();
+      const stored = getAdminToken();
       if (!stored) return;
 
       try {
         const res = await fetch('/api/auth/me', {
-          headers: { Authorization: `Bearer ${stored}` },
+          headers: getAuthHeaders(),
         });
         if (!active) return;
         if (res.ok) {
-          setAuthToken(stored);
+          const meData = await res.json().catch(() => ({}));
           setIsAdmin(true);
+          setUsingDefaultPassword(Boolean(meData.usingDefaultPassword));
         } else {
-          writeStoredToken('');
+          clearAdminToken();
         }
       } catch {
         // Ignore silent auth check errors
@@ -172,51 +274,137 @@ export default function Photos() {
     };
   }, [fetchPhotos]);
 
+  // Dynamic location chips from photos
+  const availableLocations = useMemo(() => {
+    const locSet = new Set();
+    for (const p of photos) {
+      const loc = String(p.location || '').trim();
+      if (loc) locSet.add(loc);
+    }
+    return Array.from(locSet).sort((a, b) => a.localeCompare(b, 'fr'));
+  }, [photos]);
+
+  const filteredPhotos = useMemo(() => {
+    return photos.filter((photo) => {
+      if (activeFormat !== 'Tous' && photo.format !== activeFormat) {
+        return false;
+      }
+      if (activeLocation && String(photo.location || '').trim() !== activeLocation) {
+        return false;
+      }
+      return true;
+    });
+  }, [photos, activeFormat, activeLocation]);
+
+  const isFiltered = activeFormat !== 'Tous' || activeLocation !== '';
+
   const selectedPhoto =
-    selectedIndex !== null && selectedIndex < photos.length ? photos[selectedIndex] : null;
+    selectedIndex !== null && selectedIndex < filteredPhotos.length
+      ? filteredPhotos[selectedIndex]
+      : null;
 
   const goPrev = useCallback(() => {
     setSelectedIndex((prev) => {
-      if (prev === null || photos.length === 0) return null;
-      return prev === 0 ? photos.length - 1 : prev - 1;
+      if (prev === null || filteredPhotos.length === 0) return null;
+      return prev === 0 ? filteredPhotos.length - 1 : prev - 1;
     });
-  }, [photos.length]);
+  }, [filteredPhotos.length]);
 
   const goNext = useCallback(() => {
     setSelectedIndex((prev) => {
-      if (prev === null || photos.length === 0) return null;
-      return prev === photos.length - 1 ? 0 : prev + 1;
+      if (prev === null || filteredPhotos.length === 0) return null;
+      return prev === filteredPhotos.length - 1 ? 0 : prev + 1;
     });
-  }, [photos.length]);
+  }, [filteredPhotos.length]);
 
-  const anyModalOpen = loginModalOpen || editorOpen || Boolean(deleteTarget);
+  const anyOverlayOpen =
+    selectedIndex !== null || loginModalOpen || editorOpen || Boolean(deleteTarget);
 
+  // Lock body scroll when lightbox or any modal is open
   useEffect(() => {
-    if (selectedIndex === null || anyModalOpen) return undefined;
-    const handleKey = (e) => {
-      if (e.key === 'Escape') setSelectedIndex(null);
-      if (e.key === 'ArrowLeft') goPrev();
-      if (e.key === 'ArrowRight') goNext();
+    if (!anyOverlayOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [selectedIndex, anyModalOpen, goPrev, goNext]);
+  }, [anyOverlayOpen]);
 
   const resetFileSelection = useCallback(() => {
-    setSelectedFile(null);
-    setFilePreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return '';
-    });
+    revokeAllBatchPreviews();
+    setBatchItems([]);
+    setExifDetected(false);
+    setBatchLocation('');
+    setBatchFormatOverride('auto');
+    setBatchDescription('');
+    setUploadProgress({ current: 0, total: 0 });
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
-  }, []);
+  }, [revokeAllBatchPreviews]);
+
+  const closeEditorModal = useCallback(() => {
+    if (editorSaving) return;
+    setEditorOpen(false);
+    setEditingPhoto(null);
+    resetFileSelection();
+    setEditorError('');
+  }, [editorSaving, resetFileSelection]);
+
+  // Global keyboard handler: Escape closes ANY open modal, Arrows navigate lightbox
+  useEffect(() => {
+    if (!anyOverlayOpen) return undefined;
+
+    const handleKey = (e) => {
+      if (e.key === 'Escape') {
+        if (deleteTarget) {
+          if (!deleteLoading) setDeleteTarget(null);
+          return;
+        }
+        if (editorOpen) {
+          closeEditorModal();
+          return;
+        }
+        if (loginModalOpen) {
+          if (!loginLoading) setLoginModalOpen(false);
+          return;
+        }
+        if (selectedIndex !== null) {
+          setSelectedIndex(null);
+        }
+        return;
+      }
+
+      if (selectedIndex !== null && !deleteTarget && !editorOpen && !loginModalOpen) {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goPrev();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          goNext();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [
+    anyOverlayOpen,
+    deleteTarget,
+    deleteLoading,
+    editorOpen,
+    closeEditorModal,
+    loginModalOpen,
+    loginLoading,
+    selectedIndex,
+    goPrev,
+    goNext,
+  ]);
 
   const handleSessionExpired = useCallback(() => {
-    writeStoredToken('');
-    setAuthToken('');
+    clearAdminToken();
     setIsAdmin(false);
+    setUsingDefaultPassword(false);
     setEditorOpen(false);
     setDeleteTarget(null);
     setLoginModalOpen(true);
@@ -249,13 +437,19 @@ export default function Photos() {
         body: JSON.stringify({ password: passwordInput }),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 429) {
+        setLoginError(
+          data.error || 'Trop de tentatives de connexion. Patientez quelques minutes.'
+        );
+        return;
+      }
       if (!res.ok || !data.token) {
         setLoginError(data.error || 'Connexion refusée.');
         return;
       }
-      writeStoredToken(data.token);
-      setAuthToken(data.token);
+      setAdminToken(data.token);
       setIsAdmin(true);
+      setUsingDefaultPassword(Boolean(data.usingDefaultPassword));
       setLoginModalOpen(false);
       setPasswordInput('');
       showNotice('Mode gestion activé.');
@@ -268,9 +462,9 @@ export default function Photos() {
   };
 
   const handleLogout = () => {
-    writeStoredToken('');
-    setAuthToken('');
+    clearAdminToken();
     setIsAdmin(false);
+    setUsingDefaultPassword(false);
     setEditorOpen(false);
     setDeleteTarget(null);
     showNotice('Déconnecté du mode gestion.');
@@ -298,38 +492,198 @@ export default function Photos() {
     setEditorOpen(true);
   };
 
-  const closeEditorModal = () => {
-    if (editorSaving) return;
-    setEditorOpen(false);
-    setEditingPhoto(null);
-    resetFileSelection();
-    setEditorError('');
-  };
+  const handleFileChange = async (e) => {
+    const pickedFiles = Array.from(e.target.files || []);
+    if (pickedFiles.length === 0) return;
 
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 15 * 1024 * 1024) {
-      setEditorError('Le fichier dépasse la limite de 15 Mo.');
+    const oversized = pickedFiles.filter((file) => file.size > MAX_UPLOAD_BYTES);
+    const validFiles = pickedFiles.filter((file) => file.size <= MAX_UPLOAD_BYTES);
+
+    if (oversized.length > 0 && validFiles.length === 0) {
+      setEditorError('Chaque image doit faire moins de 20 Mo.');
       return;
     }
-    setEditorError('');
-    setSelectedFile(file);
-    setFilePreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return URL.createObjectURL(file);
+
+    setEditorError(
+      oversized.length > 0
+        ? `${oversized.length} fichier(s) ignoré(s) car supérieur(s) à 20 Mo.`
+        : ''
+    );
+
+    const filesToProcess = editingPhoto ? [validFiles[0]] : validFiles;
+
+    revokeAllBatchPreviews();
+
+    const parsedItems = await Promise.all(
+      filesToProcess.map(async (file, idx) => {
+        const previewUrl = URL.createObjectURL(file);
+        batchUrlsRef.current.push(previewUrl);
+        const meta = await extractPhotoMetadata(file);
+        return {
+          key: `${file.name}-${file.size}-${idx}-${Date.now()}`,
+          file,
+          previewUrl,
+          title: meta.title,
+          camera: meta.camera,
+          format: meta.format,
+          hasExif: meta.hasExif,
+          status: 'pending',
+          error: '',
+        };
+      })
+    );
+
+    setBatchItems(parsedItems);
+
+    if (parsedItems.length === 1) {
+      const single = parsedItems[0];
+      setExifDetected(single.hasExif);
+      setFormState((prev) => ({
+        ...prev,
+        title: prev.title.trim() ? prev.title : single.title,
+        camera: single.camera || prev.camera,
+        format: editingPhoto ? prev.format : single.format,
+      }));
+    } else {
+      setExifDetected(parsedItems.some((item) => item.hasExif));
+    }
+  };
+
+  const removeBatchItem = (key) => {
+    setBatchItems((prev) => {
+      const target = prev.find((item) => item.key === key);
+      if (target?.previewUrl) {
+        URL.revokeObjectURL(target.previewUrl);
+        batchUrlsRef.current = batchUrlsRef.current.filter((u) => u !== target.previewUrl);
+      }
+      const next = prev.filter((item) => item.key !== key);
+      if (next.length === 1) {
+        const only = next[0];
+        setFormState((f) => ({
+          ...f,
+          title: only.title,
+          camera: only.camera,
+          format: only.format,
+        }));
+      }
+      return next;
     });
   };
 
+  const updateBatchItemTitle = (key, nextTitle) => {
+    setBatchItems((prev) =>
+      prev.map((item) => (item.key === key ? { ...item, title: nextTitle } : item))
+    );
+  };
+
+  const isMultiBatch = !editingPhoto && batchItems.length > 1;
+
   const handleEditorSubmit = async (e) => {
     e.preventDefault();
+
+    // Multi-photo sequential batch upload
+    if (isMultiBatch) {
+      const pendingItems = batchItems.filter((item) => item.status !== 'done');
+      if (pendingItems.length === 0) return;
+
+      setEditorSaving(true);
+      setEditorError('');
+      setUploadProgress({ current: 0, total: pendingItems.length });
+
+      let successCount = 0;
+      let failedCount = 0;
+      const uploadedPhotos = [];
+
+      for (let i = 0; i < pendingItems.length; i += 1) {
+        const item = pendingItems[i];
+        setUploadProgress({ current: i + 1, total: pendingItems.length });
+        setBatchItems((prev) =>
+          prev.map((entry) =>
+            entry.key === item.key ? { ...entry, status: 'uploading', error: '' } : entry
+          )
+        );
+
+        try {
+          const body = new FormData();
+          body.append('title', item.title.trim() || cleanFilenameTitle(item.file.name));
+          body.append('camera', item.camera.trim());
+          body.append(
+            'format',
+            batchFormatOverride === 'auto' ? item.format : batchFormatOverride
+          );
+          body.append('location', batchLocation.trim());
+          body.append('description', batchDescription.trim());
+          body.append('image', item.file);
+
+          const res = await fetch('/api/photos', {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body,
+          });
+
+          if (res.status === 401) {
+            setEditorSaving(false);
+            handleSessionExpired();
+            return;
+          }
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.photo) {
+            failedCount += 1;
+            setBatchItems((prev) =>
+              prev.map((entry) =>
+                entry.key === item.key
+                  ? { ...entry, status: 'error', error: data.error || 'Échec de l’envoi' }
+                  : entry
+              )
+            );
+            continue;
+          }
+
+          successCount += 1;
+          uploadedPhotos.push(data.photo);
+          setPhotos((prev) => [data.photo, ...prev]);
+          setBatchItems((prev) =>
+            prev.map((entry) =>
+              entry.key === item.key ? { ...entry, status: 'done', error: '' } : entry
+            )
+          );
+        } catch {
+          failedCount += 1;
+          setBatchItems((prev) =>
+            prev.map((entry) =>
+              entry.key === item.key
+                ? { ...entry, status: 'error', error: 'Erreur réseau' }
+                : entry
+            )
+          );
+        }
+      }
+
+      setEditorSaving(false);
+
+      if (failedCount === 0 && successCount > 0) {
+        showNotice(`${uploadedPhotos.length} photos ajoutées à la galerie.`);
+        setEditorOpen(false);
+        resetFileSelection();
+      } else {
+        setEditorError(
+          `${successCount} envoyée(s), ${failedCount} en erreur. Corrigez ou réessayez.`
+        );
+      }
+      return;
+    }
+
+    // Single photo create or edit
     const cleanTitle = formState.title.trim();
+    const singleFile = batchItems[0]?.file || null;
+
     if (!cleanTitle) {
       setEditorError('Le titre est obligatoire.');
       return;
     }
-    if (!editingPhoto && !selectedFile) {
-      setEditorError('Sélectionnez une image à téléverser.');
+    if (!editingPhoto && !singleFile) {
+      setEditorError('Sélectionnez au moins une image à téléverser.');
       return;
     }
 
@@ -343,8 +697,8 @@ export default function Photos() {
       body.append('format', formState.format);
       body.append('location', formState.location.trim());
       body.append('description', formState.description.trim());
-      if (selectedFile) {
-        body.append('image', selectedFile);
+      if (singleFile) {
+        body.append('image', singleFile);
       }
 
       const url = editingPhoto ? `/api/photos/${editingPhoto.id}` : '/api/photos';
@@ -352,9 +706,7 @@ export default function Photos() {
 
       const res = await fetch(url, {
         method,
-        headers: {
-          Authorization: `Bearer ${authToken}`,
-        },
+        headers: getAuthHeaders(),
         body,
       });
 
@@ -395,9 +747,7 @@ export default function Photos() {
     try {
       const res = await fetch(`/api/photos/${deleteTarget.id}`, {
         method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${authToken}`,
-        },
+        headers: getAuthHeaders(),
       });
 
       if (res.status === 401) {
@@ -423,7 +773,84 @@ export default function Photos() {
     }
   };
 
-  const activePreviewSrc = filePreviewUrl || editingPhoto?.src || '';
+  const handleMovePhoto = async (photoId, direction) => {
+    if (isFiltered || reorderingId !== null) return;
+    const currentIdx = photos.findIndex((p) => p.id === photoId);
+    if (currentIdx === -1) return;
+    const targetIdx = currentIdx + direction;
+    if (targetIdx < 0 || targetIdx >= photos.length) return;
+
+    const previousPhotos = photos;
+    const reordered = [...photos];
+    const [moved] = reordered.splice(currentIdx, 1);
+    reordered.splice(targetIdx, 0, moved);
+
+    setPhotos(reordered);
+    setReorderingId(photoId);
+
+    try {
+      const res = await fetch('/api/photos/reorder', {
+        method: 'PATCH',
+        headers: {
+          ...getAuthHeaders(),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ids: reordered.map((p) => p.id) }),
+      });
+
+      if (res.status === 401) {
+        setPhotos(previousPhotos);
+        handleSessionExpired();
+        return;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPhotos(previousPhotos);
+        showNotice(data.error || 'Impossible de réorganiser la galerie.');
+        return;
+      }
+      if (Array.isArray(data.photos)) {
+        setPhotos(data.photos);
+      }
+    } catch {
+      setPhotos(previousPhotos);
+      showNotice('Erreur réseau lors de la réorganisation.');
+    } finally {
+      setReorderingId(null);
+    }
+  };
+
+  const handleLightboxTouchStart = (e) => {
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleLightboxTouchEnd = (e) => {
+    const touch = e.changedTouches?.[0];
+    if (!touch || filteredPhotos.length <= 1) return;
+    const deltaX = touch.clientX - touchStartRef.current.x;
+    const deltaY = touch.clientY - touchStartRef.current.y;
+    if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      if (deltaX < 0) {
+        goNext();
+      } else {
+        goPrev();
+      }
+    }
+  };
+
+  const markImageFailed = (id) => {
+    setFailedImages((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  };
+
+  const singlePreviewSrc = batchItems[0]?.previewUrl || editingPhoto?.src || '';
 
   return (
     <div className="w-full max-w-6xl pt-28 md:pt-36 pb-24">
@@ -432,17 +859,17 @@ export default function Photos() {
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
+        className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
       >
         <div className="space-y-3 border-l-2 border-accentPink pl-5 sm:pl-6">
           <p className="font-mono text-xs uppercase tracking-widest text-accentPink">
-            Photographie · La Réunion &amp; Montpellier
+            Photographie
           </p>
           <h1 className="font-display text-4xl sm:text-5xl font-bold text-inkPrimary">
             Chambre Noire
           </h1>
           <p className="max-w-2xl text-sm sm:text-base text-inkSecondary leading-relaxed">
-            Une sélection de {photos.length} cliché{photos.length > 1 ? 's' : ''} pris au Nikon D5300 (et parfois au téléphone). Cette passion alimente aussi mon code : c’est elle qui m’a poussé à écrire un script Python d’automatisation EXIF et à photographier 34 panoramas pour IUT Guessr.
+            Une sélection de {photos.length} cliché{photos.length > 1 ? 's' : ''} pris avec mes appareils photo. J'ai lié cette pratique à mon code : c’est ce qui m’a amené à écrire un script Python de tri EXIF et à capturer 34 panoramas pour IUT Guessr.
           </p>
         </div>
 
@@ -461,11 +888,18 @@ export default function Photos() {
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accentPink text-[#110e15] font-semibold text-xs hover:opacity-90 transition-opacity cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-accentPink text-onAccentPink font-semibold text-xs hover:opacity-90 transition-opacity cursor-pointer"
               >
                 <Plus size={15} />
-                Ajouter une photo
+                Ajouter
               </button>
+              <Link
+                to="/admin"
+                className="surface-card inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono text-inkSecondary hover:text-inkPrimary hover:border-accentGreen/60 transition-colors"
+              >
+                <Settings size={13} className="text-accentGreen" />
+                Admin
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -480,21 +914,36 @@ export default function Photos() {
         </div>
       </motion.div>
 
+      {/* Default password warning */}
+      {isAdmin && usingDefaultPassword && (
+        <div className="surface-card mb-5 px-4 py-3 flex items-start gap-3 border-amber-500/50 text-xs sm:text-sm text-inkPrimary">
+          <AlertTriangle size={16} className="text-amber-500 shrink-0 mt-0.5" />
+          <p className="text-inkSecondary">
+            Mot de passe par défaut actif. Définis <code className="font-mono text-accentPink">ADMIN_PASSWORD</code> dans le fichier <code className="font-mono text-accentPink">.env</code> du Raspberry Pi.
+          </p>
+        </div>
+      )}
+
       {/* Admin active banner */}
       {isAdmin && (
         <div className="surface-card mb-6 px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-accentGreen/40">
           <div className="flex items-center gap-2.5 text-xs sm:text-sm text-inkSecondary">
-            <span className="inline-block h-2 w-2 rounded-full bg-accentGreen" />
+            <span className="inline-block h-2 w-2 rounded-full bg-accentGreen shrink-0" />
             <span className="font-mono text-xs uppercase tracking-wider text-inkPrimary">
               Mode gestion actif
             </span>
-            <span className="hidden sm:inline text-inkMuted">
-              Ajoutez, modifiez ou supprimez directement les clichés stockés sur le serveur.
+            <span className="hidden md:inline text-inkMuted">
+              Ajoute une ou plusieurs photos depuis ton téléphone, réordonne ou édite les clichés.
             </span>
           </div>
-          <span className="font-mono text-[11px] text-inkMuted">
-            {photos.length} photo{photos.length > 1 ? 's' : ''} en base
-          </span>
+          <div className="flex items-center gap-3 font-mono text-[11px] text-inkMuted">
+            <span>
+              {photos.length} photo{photos.length > 1 ? 's' : ''} en base
+            </span>
+            <Link to="/admin" className="text-accentGreen hover:underline">
+              Ouvrir /admin
+            </Link>
+          </div>
         </div>
       )}
 
@@ -505,6 +954,7 @@ export default function Photos() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
+            role="status"
             className="surface-card mb-6 px-4 py-2.5 flex items-center justify-between gap-3 border-accentPink/50 text-xs sm:text-sm text-inkPrimary"
           >
             <span>{statusNotice}</span>
@@ -520,17 +970,87 @@ export default function Photos() {
         )}
       </AnimatePresence>
 
-      {/* Gallery Grid */}
-      {loading ? (
-        <div className="columns-1 md:columns-2 lg:columns-3 gap-5 space-y-5">
-          {[1, 2, 3, 4, 5, 6].map((slot) => (
-            <div
-              key={slot}
-              className="break-inside-avoid h-64 rounded-xl bg-bgElevated border border-borderSubtle animate-pulse"
-            />
-          ))}
+      {/* Visitor Filter Bar */}
+      {photos.length > 0 && (
+        <div className="mb-7 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrer par format">
+              {FILTER_FORMATS.map((fmt) => {
+                const pressed = activeFormat === fmt;
+                return (
+                  <button
+                    key={fmt}
+                    type="button"
+                    aria-pressed={pressed}
+                    onClick={() => {
+                      setActiveFormat(fmt);
+                      setSelectedIndex(null);
+                    }}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors cursor-pointer border ${
+                      pressed
+                        ? 'bg-accentPink text-onAccentPink border-accentPink font-semibold'
+                        : 'bg-bgElevated/70 text-inkSecondary border-borderSubtle hover:border-borderStrong hover:text-inkPrimary'
+                    }`}
+                  >
+                    {fmt}
+                  </button>
+                );
+              })}
+            </div>
+
+            <span className="font-mono text-xs text-inkMuted">
+              {filteredPhotos.length} cliché{filteredPhotos.length > 1 ? 's' : ''}
+              {isFiltered ? ` sur ${photos.length}` : ''}
+            </span>
+          </div>
+
+          {availableLocations.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrer par lieu">
+              <span className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-inkMuted mr-1">
+                <MapPin size={12} className="text-accentGreen" />
+                Lieux
+              </span>
+              {availableLocations.map((loc) => {
+                const pressed = activeLocation === loc;
+                return (
+                  <button
+                    key={loc}
+                    type="button"
+                    aria-pressed={pressed}
+                    onClick={() => {
+                      setActiveLocation((prev) => (prev === loc ? '' : loc));
+                      setSelectedIndex(null);
+                    }}
+                    className={`px-3 py-1 rounded-full text-xs transition-colors cursor-pointer border ${
+                      pressed
+                        ? 'bg-accentGreen text-onAccentGreen border-accentGreen font-semibold'
+                        : 'bg-bgElevated/50 text-inkSecondary border-borderSubtle hover:border-accentGreen/60 hover:text-inkPrimary'
+                    }`}
+                  >
+                    {loc}
+                  </button>
+                );
+              })}
+              {isFiltered && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveFormat('Tous');
+                    setActiveLocation('');
+                    setSelectedIndex(null);
+                  }}
+                  className="ml-1 px-2.5 py-1 rounded-full text-[11px] font-mono text-inkMuted hover:text-inkPrimary underline cursor-pointer"
+                >
+                  Réinitialiser
+                </button>
+              )}
+            </div>
+          )}
         </div>
-      ) : photos.length === 0 ? (
+      )}
+
+      {/* Gallery Grid */}
+      {photos.length === 0 ? (
         <div className="surface-card p-10 text-center space-y-3">
           <p className="font-display text-lg font-bold text-inkPrimary">
             Aucune photo dans la galerie
@@ -542,82 +1062,152 @@ export default function Photos() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accentPink text-[#110e15] font-semibold text-sm hover:opacity-90 transition-opacity cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accentPink text-onAccentPink font-semibold text-sm hover:opacity-90 transition-opacity cursor-pointer"
             >
               <ImagePlus size={16} />
               Ajouter une photo
             </button>
           )}
         </div>
+      ) : filteredPhotos.length === 0 ? (
+        <div className="surface-card p-10 text-center space-y-3">
+          <p className="font-display text-lg font-bold text-inkPrimary">
+            Aucun cliché pour ce filtre
+          </p>
+          <p className="text-sm text-inkSecondary">
+            Essayez un autre format ou réinitialisez les filtres actifs.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveFormat('Tous');
+              setActiveLocation('');
+              setSelectedIndex(null);
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accentPink text-onAccentPink font-semibold text-xs hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            Voir toute la galerie
+          </button>
+        </div>
       ) : (
-        <div className="columns-1 md:columns-2 lg:columns-3 gap-5 space-y-5">
-          {photos.map((photo, index) => (
-            <motion.div
-              key={photo.id}
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.35, delay: Math.min(index * 0.03, 0.35) }}
-              className="break-inside-avoid relative group overflow-hidden rounded-xl bg-bgElevated border border-borderSubtle hover:border-accentPink/60 transition-colors"
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedIndex(index)}
-                className="block w-full text-left cursor-pointer"
-              >
-                <img
-                  src={photo.src}
-                  alt={photo.title}
-                  loading="lazy"
-                  className="w-full h-auto object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
-                />
-                <div className="absolute inset-0 bg-[#110e15]/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5">
-                  <h2 className="font-display text-white font-bold text-lg">{photo.title}</h2>
-                  <p className="text-[#eb77ba] font-mono text-[11px] uppercase tracking-wider mt-0.5">
-                    {photo.format}
-                    {photo.location ? ` · ${photo.location}` : ''}
-                  </p>
-                  {photo.camera && (
-                    <p className="text-[#d6d0e0] text-xs mt-1">{photo.camera}</p>
-                  )}
-                  {photo.description && (
-                    <p className="text-[#bdb6c8] text-xs mt-1.5 line-clamp-2">
-                      {photo.description}
-                    </p>
-                  )}
-                </div>
-              </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filteredPhotos.map((photo, index) => {
+            const imgFailed = failedImages.has(photo.id);
+            const fullIndex = photos.findIndex((p) => p.id === photo.id);
 
-              {isAdmin && (
-                <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openEditModal(photo);
-                    }}
-                    aria-label={`Modifier ${photo.title}`}
-                    title="Modifier"
-                    className="p-2 rounded-lg bg-[#110e15]/85 text-white border border-white/15 hover:border-[#eb77ba] hover:text-[#eb77ba] transition-colors cursor-pointer"
-                  >
-                    <Pencil size={14} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setDeleteError('');
-                      setDeleteTarget(photo);
-                    }}
-                    aria-label={`Supprimer ${photo.title}`}
-                    title="Supprimer"
-                    className="p-2 rounded-lg bg-[#110e15]/85 text-white border border-white/15 hover:border-red-400 hover:text-red-400 transition-colors cursor-pointer"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              )}
-            </motion.div>
-          ))}
+            return (
+              <motion.div
+                key={photo.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: Math.min(index * 0.025, 0.25) }}
+                className="relative group overflow-hidden rounded-xl bg-bgElevated border border-borderSubtle hover:border-accentPink/60 transition-colors aspect-[4/3]"
+              >
+                <button
+                  type="button"
+                  onClick={() => setSelectedIndex(index)}
+                  className="block w-full h-full text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accentPink"
+                >
+                  {imgFailed ? (
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-inkMuted bg-bgElevated">
+                      <ImageOff size={28} />
+                      <span className="text-xs font-mono text-center">{photo.title}</span>
+                    </div>
+                  ) : (
+                    <img
+                      src={photo.src}
+                      alt={photo.title}
+                      loading="lazy"
+                      decoding="async"
+                      onError={() => markImageFailed(photo.id)}
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                    />
+                  )}
+
+                  {/* Subtle bottom gradient visible on touch/mobile, hover reveal on desktop */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#110e15]/90 via-[#110e15]/35 to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 sm:p-5">
+                    <h2 className="font-display text-white font-bold text-base sm:text-lg leading-snug">
+                      {photo.title}
+                    </h2>
+                    <p className="text-[#eb77ba] font-mono text-[11px] uppercase tracking-wider mt-0.5">
+                      {photo.format}
+                      {photo.location ? ` · ${photo.location}` : ''}
+                    </p>
+                    {photo.camera && (
+                      <p className="text-[#d6d0e0] text-xs mt-1 hidden sm:block truncate">
+                        {photo.camera}
+                      </p>
+                    )}
+                    {photo.description && (
+                      <p className="text-[#bdb6c8] text-xs mt-1 hidden sm:line-clamp-2">
+                        {photo.description}
+                      </p>
+                    )}
+                  </div>
+                </button>
+
+                {isAdmin && (
+                  <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1">
+                    {!isFiltered && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleMovePhoto(photo.id, -1);
+                          }}
+                          disabled={fullIndex <= 0 || reorderingId !== null}
+                          aria-label={`Déplacer ${photo.title} avant`}
+                          title="Déplacer avant"
+                          className="p-2 rounded-lg bg-[#110e15]/85 text-white border border-white/15 hover:border-[#6be140] hover:text-[#6be140] disabled:opacity-35 transition-colors cursor-pointer"
+                        >
+                          <ChevronLeft size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleMovePhoto(photo.id, 1);
+                          }}
+                          disabled={fullIndex >= photos.length - 1 || reorderingId !== null}
+                          aria-label={`Déplacer ${photo.title} après`}
+                          title="Déplacer après"
+                          className="p-2 rounded-lg bg-[#110e15]/85 text-white border border-white/15 hover:border-[#6be140] hover:text-[#6be140] disabled:opacity-35 transition-colors cursor-pointer"
+                        >
+                          <ChevronRight size={14} />
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openEditModal(photo);
+                      }}
+                      aria-label={`Modifier ${photo.title}`}
+                      title="Modifier"
+                      className="p-2 rounded-lg bg-[#110e15]/85 text-white border border-white/15 hover:border-[#eb77ba] hover:text-[#eb77ba] transition-colors cursor-pointer"
+                    >
+                      <Pencil size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDeleteError('');
+                        setDeleteTarget(photo);
+                      }}
+                      aria-label={`Supprimer ${photo.title}`}
+                      title="Supprimer"
+                      className="p-2 rounded-lg bg-[#110e15]/85 text-white border border-white/15 hover:border-red-400 hover:text-red-400 transition-colors cursor-pointer"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                )}
+              </motion.div>
+            );
+          })}
         </div>
       )}
 
@@ -628,12 +1218,19 @@ export default function Photos() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-[100] bg-black/92 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
             onClick={() => setSelectedIndex(null)}
+            onTouchStart={handleLightboxTouchStart}
+            onTouchEnd={handleLightboxTouchEnd}
             role="dialog"
             aria-modal="true"
             aria-label={selectedPhoto.title}
           >
+            {/* Counter */}
+            <div className="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-white/10 text-white font-mono text-xs">
+              {selectedIndex + 1} / {filteredPhotos.length}
+            </div>
+
             <button
               type="button"
               onClick={() => setSelectedIndex(null)}
@@ -643,7 +1240,7 @@ export default function Photos() {
               <X size={20} />
             </button>
 
-            {photos.length > 1 && (
+            {filteredPhotos.length > 1 && (
               <button
                 type="button"
                 onClick={(e) => {
@@ -651,7 +1248,7 @@ export default function Photos() {
                   goPrev();
                 }}
                 aria-label="Photo précédente"
-                className="absolute left-3 sm:left-6 p-2.5 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
+                className="absolute left-2 sm:left-6 p-2.5 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
               >
                 <ChevronLeft size={22} />
               </button>
@@ -664,7 +1261,9 @@ export default function Photos() {
               <img
                 src={selectedPhoto.src}
                 alt={selectedPhoto.title}
-                className="max-h-[72vh] max-w-full object-contain rounded-lg shadow-2xl"
+                decoding="async"
+                onError={() => markImageFailed(selectedPhoto.id)}
+                className="max-h-[70vh] max-w-full object-contain rounded-lg shadow-2xl"
               />
               <figcaption className="text-center space-y-1 max-w-2xl px-4">
                 <p className="font-display font-bold text-white text-lg">
@@ -716,7 +1315,7 @@ export default function Photos() {
               </figcaption>
             </figure>
 
-            {photos.length > 1 && (
+            {filteredPhotos.length > 1 && (
               <button
                 type="button"
                 onClick={(e) => {
@@ -724,7 +1323,7 @@ export default function Photos() {
                   goNext();
                 }}
                 aria-label="Photo suivante"
-                className="absolute right-3 sm:right-6 p-2.5 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
+                className="absolute right-2 sm:right-6 p-2.5 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
               >
                 <ChevronRight size={22} />
               </button>
@@ -751,7 +1350,7 @@ export default function Photos() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 10 }}
               onClick={(e) => e.stopPropagation()}
-              className="surface-card-solid w-full max-w-md p-6 border border-borderStrong shadow-2xl space-y-5"
+              className="surface-card-solid w-full max-w-md max-h-[90dvh] overflow-y-auto p-6 border border-borderStrong shadow-2xl space-y-5"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -779,7 +1378,7 @@ export default function Photos() {
                       Mode lecture seule détecté
                     </p>
                     <p className="text-xs leading-relaxed">
-                      L’API photo ne répond pas ici (aperçu statique ou serveur Node arrêté). Lancez le serveur backend avec <code className="font-mono text-accentPink">npm run server</code> ou via Docker pour gérer les photos.
+                      L’API photo ne répond pas ici (aperçu statique ou serveur arrêté). Lancez le backend avec <code className="font-mono text-accentPink">npm run server</code> ou via Docker pour gérer les photos.
                     </p>
                   </div>
                   <div className="flex justify-end gap-2">
@@ -815,13 +1414,15 @@ export default function Photos() {
                       autoFocus
                       value={passwordInput}
                       onChange={(e) => setPasswordInput(e.target.value)}
-                      placeholder="Entrez le mot de passe administrateur"
+                      placeholder="Mot de passe administrateur"
                       className="w-full rounded-xl bg-bgElevated border border-borderStrong px-3.5 py-2.5 text-sm text-inkPrimary placeholder:text-inkMuted focus:outline-none focus:border-accentPink"
                     />
                   </div>
 
                   {loginError && (
-                    <p className="text-xs text-red-400 font-medium">{loginError}</p>
+                    <p className="text-xs text-red-600 dark:text-red-400 font-medium">
+                      {loginError}
+                    </p>
                   )}
 
                   <div className="flex items-center justify-end gap-2 pt-1">
@@ -829,14 +1430,14 @@ export default function Photos() {
                       type="button"
                       onClick={() => setLoginModalOpen(false)}
                       disabled={loginLoading}
-                      className="px-4 py-2 rounded-xl text-xs font-medium text-inkSecondary hover:text-inkPrimary cursor-pointer"
+                      className="px-4 py-2.5 rounded-xl text-xs font-medium text-inkSecondary hover:text-inkPrimary cursor-pointer"
                     >
                       Annuler
                     </button>
                     <button
                       type="submit"
                       disabled={loginLoading}
-                      className="px-4 py-2 rounded-xl bg-accentPink text-[#110e15] text-xs font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
+                      className="px-4 py-2.5 rounded-xl bg-accentPink text-onAccentPink text-xs font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
                     >
                       {loginLoading ? 'Vérification...' : 'Se connecter'}
                     </button>
@@ -848,33 +1449,33 @@ export default function Photos() {
         )}
       </AnimatePresence>
 
-      {/* Create / Edit Photo Modal */}
+      {/* Create / Edit Photo Modal (Mobile-first multi-upload + EXIF) */}
       <AnimatePresence>
         {editorOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[115] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+            className="fixed inset-0 z-[115] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
             onClick={closeEditorModal}
             role="dialog"
             aria-modal="true"
-            aria-label={editingPhoto ? 'Modifier la photo' : 'Ajouter une photo'}
+            aria-label={editingPhoto ? 'Modifier la photo' : 'Ajouter des photos'}
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               onClick={(e) => e.stopPropagation()}
-              className="surface-card-solid w-full max-w-xl my-8 p-6 border border-borderStrong shadow-2xl space-y-5"
+              className="surface-card-solid w-full max-w-xl max-h-[90dvh] overflow-y-auto p-5 sm:p-6 border border-borderStrong shadow-2xl space-y-5"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-widest text-accentPink">
-                    {editingPhoto ? 'Édition' : 'Nouveau cliché'}
+                    {editingPhoto ? 'Édition' : isMultiBatch ? `Lot de ${batchItems.length} photos` : 'Import mobile ou PC'}
                   </p>
                   <h2 className="font-display text-2xl font-bold text-inkPrimary mt-0.5">
-                    {editingPhoto ? 'Modifier la photo' : 'Ajouter une photo'}
+                    {editingPhoto ? 'Modifier la photo' : 'Ajouter des photos'}
                   </h2>
                 </div>
                 <button
@@ -882,182 +1483,344 @@ export default function Photos() {
                   onClick={closeEditorModal}
                   disabled={editorSaving}
                   aria-label="Fermer"
-                  className="p-1.5 rounded-lg text-inkMuted hover:text-inkPrimary cursor-pointer"
+                  className="p-2 rounded-lg text-inkMuted hover:text-inkPrimary cursor-pointer"
                 >
                   <X size={18} />
                 </button>
               </div>
 
               <form onSubmit={handleEditorSubmit} className="space-y-4">
-                {/* Image upload */}
-                <div className="space-y-1.5">
+                {/* File Picker */}
+                <div className="space-y-2">
                   <label className="block text-xs font-mono uppercase tracking-wider text-inkSecondary">
-                    {editingPhoto ? 'Image (optionnel pour remplacer)' : 'Fichier image *'}
+                    {editingPhoto ? 'Image (optionnel pour remplacer)' : 'Photos à importer *'}
                   </label>
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    {activePreviewSrc && (
+                    {!isMultiBatch && singlePreviewSrc && (
                       <img
-                        src={activePreviewSrc}
+                        src={singlePreviewSrc}
                         alt="Aperçu"
-                        className="h-24 w-32 rounded-lg object-cover border border-borderSubtle shrink-0 bg-bgElevated"
+                        className="h-28 w-full sm:w-36 rounded-lg object-cover border border-borderSubtle shrink-0 bg-bgElevated"
                       />
                     )}
-                    <label className="flex-1 flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-borderStrong bg-bgElevated px-4 py-4 text-center hover:border-accentPink/70 transition-colors cursor-pointer">
-                      <Upload size={18} className="text-accentPink" />
-                      <span className="text-xs font-medium text-inkPrimary">
-                        {selectedFile
-                          ? selectedFile.name
-                          : editingPhoto
-                            ? 'Choisir une nouvelle image'
-                            : 'Choisir une photo à importer'}
+                    <label className="flex-1 flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-borderStrong bg-bgElevated px-4 py-5 text-center hover:border-accentPink/70 transition-colors cursor-pointer min-h-[112px]">
+                      <Upload size={20} className="text-accentPink" />
+                      <span className="text-sm font-medium text-inkPrimary">
+                        {editingPhoto
+                          ? batchItems[0]
+                            ? batchItems[0].file.name
+                            : 'Choisir une nouvelle image'
+                          : batchItems.length > 0
+                            ? `${batchItems.length} photo${batchItems.length > 1 ? 's' : ''} sélectionnée${batchItems.length > 1 ? 's' : ''} (changer)`
+                            : 'Choisir depuis le téléphone ou l’ordinateur'}
                       </span>
                       <span className="text-[11px] text-inkMuted">
-                        JPG, PNG, WebP ou AVIF (15 Mo max)
+                        {editingPhoto
+                          ? 'JPG, PNG, WebP, AVIF, HEIC (20 Mo max)'
+                          : 'Une ou plusieurs photos · EXIF détectés automatiquement'}
                       </span>
                       <input
                         ref={fileInputRef}
                         type="file"
-                        accept="image/jpeg,image/png,image/webp,image/avif"
+                        accept="image/*,.heic,.heif"
+                        multiple={!editingPhoto}
                         onChange={handleFileChange}
                         className="sr-only"
                       />
                     </label>
                   </div>
+
+                  {exifDetected && (
+                    <p className="inline-flex items-center gap-1.5 text-xs font-mono text-accentGreen">
+                      <Sparkles size={13} />
+                      Métadonnées EXIF extraites automatiquement
+                    </p>
+                  )}
                 </div>
 
-                {/* Title + Format */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="photo-title"
-                      className="block text-xs font-mono uppercase tracking-wider text-inkSecondary"
-                    >
-                      Titre *
-                    </label>
-                    <input
-                      id="photo-title"
-                      type="text"
-                      required
-                      maxLength={120}
-                      value={formState.title}
-                      onChange={(e) =>
-                        setFormState((prev) => ({ ...prev, title: e.target.value }))
-                      }
-                      placeholder="Ex. Coucher de soleil à Saint-Leu"
-                      className="w-full rounded-xl bg-bgElevated border border-borderStrong px-3.5 py-2.5 text-sm text-inkPrimary placeholder:text-inkMuted focus:outline-none focus:border-accentPink"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="photo-format"
-                      className="block text-xs font-mono uppercase tracking-wider text-inkSecondary"
-                    >
-                      Format
-                    </label>
-                    <select
-                      id="photo-format"
-                      value={formState.format}
-                      onChange={(e) =>
-                        setFormState((prev) => ({ ...prev, format: e.target.value }))
-                      }
-                      className="w-full rounded-xl bg-bgElevated border border-borderStrong px-3.5 py-2.5 text-sm text-inkPrimary focus:outline-none focus:border-accentPink"
-                    >
-                      {FORMAT_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
+                {/* Multi-photo queue */}
+                {isMultiBatch ? (
+                  <div className="space-y-4">
+                    <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                      {batchItems.map((item) => (
+                        <div
+                          key={item.key}
+                          className="flex items-center gap-3 p-2.5 rounded-xl bg-bgElevated border border-borderSubtle"
+                        >
+                          <img
+                            src={item.previewUrl}
+                            alt={item.title}
+                            className="h-14 w-14 rounded-lg object-cover shrink-0 border border-borderSubtle"
+                          />
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <input
+                              type="text"
+                              value={item.title}
+                              disabled={editorSaving || item.status === 'done'}
+                              onChange={(e) => updateBatchItemTitle(item.key, e.target.value)}
+                              aria-label="Titre de la photo"
+                              className="w-full rounded-lg bg-bgBase border border-borderSubtle px-2.5 py-1 text-xs font-medium text-inkPrimary focus:outline-none focus:border-accentPink"
+                            />
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-mono text-inkMuted">
+                              <span className="text-accentPink">
+                                {batchFormatOverride === 'auto' ? item.format : batchFormatOverride}
+                              </span>
+                              {item.camera && <span className="truncate">{item.camera}</span>}
+                            </div>
+                            {item.error && (
+                              <p className="text-[11px] text-red-600 dark:text-red-400">
+                                {item.error}
+                              </p>
+                            )}
+                          </div>
+                          <div className="shrink-0">
+                            {item.status === 'uploading' ? (
+                              <Loader2 size={16} className="animate-spin text-accentPink" />
+                            ) : item.status === 'done' ? (
+                              <CheckCircle2 size={16} className="text-accentGreen" />
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => removeBatchItem(item.key)}
+                                disabled={editorSaving}
+                                aria-label={`Retirer ${item.title}`}
+                                className="p-1.5 rounded-lg text-inkMuted hover:text-inkPrimary cursor-pointer"
+                              >
+                                <X size={15} />
+                              </button>
+                            )}
+                          </div>
+                        </div>
                       ))}
-                    </select>
+                    </div>
+
+                    {/* Shared optional metadata for the batch */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                      <div className="space-y-1">
+                        <label
+                          htmlFor="batch-location"
+                          className="block text-xs font-mono uppercase tracking-wider text-inkSecondary"
+                        >
+                          Lieu commun (optionnel)
+                        </label>
+                        <input
+                          id="batch-location"
+                          type="text"
+                          value={batchLocation}
+                          disabled={editorSaving}
+                          onChange={(e) => setBatchLocation(e.target.value)}
+                          placeholder="Ex. La Réunion, Montpellier"
+                          className="w-full rounded-xl bg-bgElevated border border-borderStrong px-3.5 py-2.5 text-sm text-inkPrimary placeholder:text-inkMuted focus:outline-none focus:border-accentPink"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label
+                          htmlFor="batch-format"
+                          className="block text-xs font-mono uppercase tracking-wider text-inkSecondary"
+                        >
+                          Format
+                        </label>
+                        <select
+                          id="batch-format"
+                          value={batchFormatOverride}
+                          disabled={editorSaving}
+                          onChange={(e) => setBatchFormatOverride(e.target.value)}
+                          className="w-full rounded-xl bg-bgElevated border border-borderStrong px-3.5 py-2.5 text-sm text-inkPrimary focus:outline-none focus:border-accentPink"
+                        >
+                          <option value="auto">Automatique (EXIF)</option>
+                          {FORMAT_OPTIONS.map((opt) => (
+                            <option key={opt} value={opt}>
+                              Tout forcer en {opt}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label
+                        htmlFor="batch-description"
+                        className="block text-xs font-mono uppercase tracking-wider text-inkSecondary"
+                      >
+                        Description commune (optionnel)
+                      </label>
+                      <input
+                        id="batch-description"
+                        type="text"
+                        value={batchDescription}
+                        disabled={editorSaving}
+                        onChange={(e) => setBatchDescription(e.target.value)}
+                        placeholder="Ex. Balade photo en fin de journée"
+                        className="w-full rounded-xl bg-bgElevated border border-borderStrong px-3.5 py-2.5 text-sm text-inkPrimary placeholder:text-inkMuted focus:outline-none focus:border-accentPink"
+                      />
+                    </div>
+
+                    {/* Progress bar */}
+                    {editorSaving && uploadProgress.total > 0 && (
+                      <div className="space-y-1.5">
+                        <div className="flex justify-between text-xs font-mono text-inkSecondary">
+                          <span>
+                            Upload {uploadProgress.current} / {uploadProgress.total}...
+                          </span>
+                          <span>
+                            {Math.round((uploadProgress.current / uploadProgress.total) * 100)} %
+                          </span>
+                        </div>
+                        <div className="h-2 rounded-full bg-bgElevated overflow-hidden border border-borderSubtle">
+                          <div
+                            className="h-full bg-accentPink transition-all duration-300"
+                            style={{
+                              width: `${Math.round(
+                                (uploadProgress.current / uploadProgress.total) * 100
+                              )}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
+                ) : (
+                  /* Single photo form */
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="photo-title"
+                          className="block text-xs font-mono uppercase tracking-wider text-inkSecondary"
+                        >
+                          Titre *
+                        </label>
+                        <input
+                          id="photo-title"
+                          type="text"
+                          required
+                          maxLength={120}
+                          value={formState.title}
+                          onChange={(e) =>
+                            setFormState((prev) => ({ ...prev, title: e.target.value }))
+                          }
+                          placeholder="Ex. Coucher de soleil à Saint-Leu"
+                          className="w-full rounded-xl bg-bgElevated border border-borderStrong px-3.5 py-2.5 text-sm text-inkPrimary placeholder:text-inkMuted focus:outline-none focus:border-accentPink"
+                        />
+                      </div>
 
-                {/* Camera / EXIF */}
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="photo-camera"
-                    className="block text-xs font-mono uppercase tracking-wider text-inkSecondary"
-                  >
-                    Appareil &amp; EXIF
-                  </label>
-                  <input
-                    id="photo-camera"
-                    type="text"
-                    maxLength={180}
-                    value={formState.camera}
-                    onChange={(e) =>
-                      setFormState((prev) => ({ ...prev, camera: e.target.value }))
-                    }
-                    placeholder="Nikon D5300 · 140mm · f/5.6 · 1/250s · ISO 100"
-                    className="w-full rounded-xl bg-bgElevated border border-borderStrong px-3.5 py-2.5 text-sm text-inkPrimary placeholder:text-inkMuted focus:outline-none focus:border-accentPink"
-                  />
-                </div>
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="photo-format"
+                          className="block text-xs font-mono uppercase tracking-wider text-inkSecondary"
+                        >
+                          Format
+                        </label>
+                        <select
+                          id="photo-format"
+                          value={formState.format}
+                          onChange={(e) =>
+                            setFormState((prev) => ({ ...prev, format: e.target.value }))
+                          }
+                          className="w-full rounded-xl bg-bgElevated border border-borderStrong px-3.5 py-2.5 text-sm text-inkPrimary focus:outline-none focus:border-accentPink"
+                        >
+                          {FORMAT_OPTIONS.map((opt) => (
+                            <option key={opt} value={opt}>
+                              {opt}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
 
-                {/* Location */}
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="photo-location"
-                    className="block text-xs font-mono uppercase tracking-wider text-inkSecondary"
-                  >
-                    Lieu
-                  </label>
-                  <input
-                    id="photo-location"
-                    type="text"
-                    maxLength={120}
-                    value={formState.location}
-                    onChange={(e) =>
-                      setFormState((prev) => ({ ...prev, location: e.target.value }))
-                    }
-                    placeholder="La Réunion, Montpellier..."
-                    className="w-full rounded-xl bg-bgElevated border border-borderStrong px-3.5 py-2.5 text-sm text-inkPrimary placeholder:text-inkMuted focus:outline-none focus:border-accentPink"
-                  />
-                </div>
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="photo-camera"
+                        className="block text-xs font-mono uppercase tracking-wider text-inkSecondary"
+                      >
+                        Appareil &amp; EXIF
+                      </label>
+                      <input
+                        id="photo-camera"
+                        type="text"
+                        maxLength={180}
+                        value={formState.camera}
+                        onChange={(e) =>
+                          setFormState((prev) => ({ ...prev, camera: e.target.value }))
+                        }
+                        placeholder="Nikon D5300 · 140mm · f/5.6 · 1/250s · ISO 100"
+                        className="w-full rounded-xl bg-bgElevated border border-borderStrong px-3.5 py-2.5 text-sm text-inkPrimary placeholder:text-inkMuted focus:outline-none focus:border-accentPink"
+                      />
+                    </div>
 
-                {/* Description */}
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="photo-description"
-                    className="block text-xs font-mono uppercase tracking-wider text-inkSecondary"
-                  >
-                    Description
-                  </label>
-                  <textarea
-                    id="photo-description"
-                    rows={3}
-                    maxLength={600}
-                    value={formState.description}
-                    onChange={(e) =>
-                      setFormState((prev) => ({ ...prev, description: e.target.value }))
-                    }
-                    placeholder="Quelques mots sur le contexte ou la prise de vue..."
-                    className="w-full rounded-xl bg-bgElevated border border-borderStrong px-3.5 py-2.5 text-sm text-inkPrimary placeholder:text-inkMuted focus:outline-none focus:border-accentPink resize-none"
-                  />
-                </div>
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="photo-location"
+                        className="block text-xs font-mono uppercase tracking-wider text-inkSecondary"
+                      >
+                        Lieu
+                      </label>
+                      <input
+                        id="photo-location"
+                        type="text"
+                        maxLength={120}
+                        value={formState.location}
+                        onChange={(e) =>
+                          setFormState((prev) => ({ ...prev, location: e.target.value }))
+                        }
+                        placeholder="La Réunion, Montpellier..."
+                        className="w-full rounded-xl bg-bgElevated border border-borderStrong px-3.5 py-2.5 text-sm text-inkPrimary placeholder:text-inkMuted focus:outline-none focus:border-accentPink"
+                      />
+                    </div>
 
-                {editorError && (
-                  <p className="text-xs text-red-400 font-medium">{editorError}</p>
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="photo-description"
+                        className="block text-xs font-mono uppercase tracking-wider text-inkSecondary"
+                      >
+                        Description
+                      </label>
+                      <textarea
+                        id="photo-description"
+                        rows={3}
+                        maxLength={600}
+                        value={formState.description}
+                        onChange={(e) =>
+                          setFormState((prev) => ({ ...prev, description: e.target.value }))
+                        }
+                        placeholder="Quelques mots sur le contexte ou la prise de vue..."
+                        className="w-full rounded-xl bg-bgElevated border border-borderStrong px-3.5 py-2.5 text-sm text-inkPrimary placeholder:text-inkMuted focus:outline-none focus:border-accentPink resize-none"
+                      />
+                    </div>
+                  </>
                 )}
 
-                <div className="flex items-center justify-end gap-2 pt-2">
+                {editorError && (
+                  <p className="text-xs text-red-600 dark:text-red-400 font-medium">
+                    {editorError}
+                  </p>
+                )}
+
+                <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-2">
                   <button
                     type="button"
                     onClick={closeEditorModal}
                     disabled={editorSaving}
-                    className="px-4 py-2 rounded-xl text-xs font-medium text-inkSecondary hover:text-inkPrimary cursor-pointer"
+                    className="w-full sm:w-auto px-4 py-3 sm:py-2.5 rounded-xl text-xs font-medium text-inkSecondary hover:text-inkPrimary cursor-pointer"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
                     disabled={editorSaving}
-                    className="px-4 py-2 rounded-xl bg-accentPink text-[#110e15] text-xs font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 rounded-xl bg-accentPink text-onAccentPink text-xs font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
                   >
+                    {editorSaving && <Loader2 size={14} className="animate-spin" />}
                     {editorSaving
-                      ? 'Enregistrement...'
+                      ? isMultiBatch
+                        ? `Upload ${uploadProgress.current} / ${uploadProgress.total}...`
+                        : 'Enregistrement...'
                       : editingPhoto
                         ? 'Enregistrer les modifications'
-                        : 'Publier la photo'}
+                        : isMultiBatch
+                          ? `Publier les ${batchItems.length} photos`
+                          : 'Publier la photo'}
                   </button>
                 </div>
               </form>
@@ -1084,7 +1847,7 @@ export default function Photos() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 10 }}
               onClick={(e) => e.stopPropagation()}
-              className="surface-card-solid w-full max-w-md p-6 border border-borderStrong shadow-2xl space-y-4"
+              className="surface-card-solid w-full max-w-md max-h-[90dvh] overflow-y-auto p-6 border border-borderStrong shadow-2xl space-y-4"
             >
               <div className="flex items-start gap-3.5">
                 <img
@@ -1105,7 +1868,9 @@ export default function Photos() {
               </div>
 
               {deleteError && (
-                <p className="text-xs text-red-400 font-medium">{deleteError}</p>
+                <p className="text-xs text-red-600 dark:text-red-400 font-medium">
+                  {deleteError}
+                </p>
               )}
 
               <div className="flex items-center justify-end gap-2 pt-1">
@@ -1113,7 +1878,7 @@ export default function Photos() {
                   type="button"
                   onClick={() => setDeleteTarget(null)}
                   disabled={deleteLoading}
-                  className="px-4 py-2 rounded-xl text-xs font-medium text-inkSecondary hover:text-inkPrimary cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl text-xs font-medium text-inkSecondary hover:text-inkPrimary cursor-pointer"
                 >
                   Annuler
                 </button>
@@ -1121,7 +1886,7 @@ export default function Photos() {
                   type="button"
                   onClick={handleConfirmDelete}
                   disabled={deleteLoading}
-                  className="px-4 py-2 rounded-xl bg-red-500 text-white text-xs font-semibold hover:bg-red-600 disabled:opacity-50 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-50 transition-colors cursor-pointer"
                 >
                   {deleteLoading ? 'Suppression...' : 'Supprimer'}
                 </button>
