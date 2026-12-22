@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, FileText, MapPin, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const sandboxItems = [
   {
@@ -9,7 +10,7 @@ const sandboxItems = [
     status: 'Jouable · 34 lieux',
     statusTone: 'green',
     description:
-      "Un GeoGuessr maison sur le campus de l'IUT de Montpellier-Sète. 34 panoramas 360° pris moi-même, carte Leaflet (plan ou satellite) et calcul de distance.",
+      "Un GeoGuessr maison sur le campus de l'IUT de Montpellier-Sète. 34 panoramas 360° pris moi et mes amis, carte Leaflet (plan ou satellite) et calcul de distance.",
     tags: ['React', 'Leaflet', 'Panoramas 360°', 'LocalStorage'],
     actionLabel: 'Lancer une partie',
     actionIcon: Play,
@@ -21,7 +22,7 @@ const sandboxItems = [
   {
     id: 'cv-studio',
     title: 'CV Studio',
-    status: 'Actif · Export PDF A4',
+    status: 'Actif · Export PDF',
     statusTone: 'pink',
     description:
       "L'outil React que j'ai fait pour générer mes CV en A4 à partir d'un seul fichier de données et changer de variante selon le poste visé.",
@@ -36,6 +37,7 @@ const sandboxItems = [
 ];
 
 export default function Sandbox() {
+  useDocumentTitle('Bac à sable');
   return (
     <div className="w-full max-w-6xl pt-28 md:pt-36 pb-24">
       <motion.div

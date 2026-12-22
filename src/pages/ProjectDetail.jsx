@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -5,50 +6,322 @@ import {
   ArrowRight,
   BookOpen,
   Calendar,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
+  Copy,
   ExternalLink,
   Layers,
   Play,
   UserCheck,
   Users,
+  X,
+  ZoomIn,
 } from 'lucide-react';
 import { GithubIcon } from '../components/BrandIcons';
 import { getProjectBySlug, projectsData } from '../data/projects';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
-function ProofArtifact({ proof }) {
+function CopyCodeButton({ text, label = 'Copier' }) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+
+    if (!ok) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        ok = false;
+      }
+    }
+
+    if (ok) {
+      setCopied(true);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setCopied(false), 1800);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-borderSubtle bg-bgElevated text-xs font-mono text-inkSecondary hover:text-inkPrimary hover:border-borderStrong transition-colors cursor-pointer"
+      aria-label={copied ? 'Code copié' : `${label} le code`}
+    >
+      {copied ? (
+        <>
+          <Check size={13} className="text-accentGreen" />
+          <span className="text-accentGreen">Copié</span>
+        </>
+      ) : (
+        <>
+          <Copy size={13} />
+          <span>{label}</span>
+        </>
+      )}
+    </button>
+  );
+}
+
+function ArchitectureProof({ items }) {
+  const [activeIdx, setActiveIdx] = useState(null);
+  const hasInteractive = items.some((item) => item.more || item.code);
+  const activeItem = activeIdx !== null ? items[activeIdx] : null;
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {items.map((item, idx) => {
+          const clickable = Boolean(item.more || item.code);
+          const isSelected = activeIdx === idx;
+
+          if (!clickable) {
+            return (
+              <div
+                key={idx}
+                className="p-3.5 rounded-xl bg-bgElevated/85 border border-borderSubtle space-y-1"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-bgBase border border-borderSubtle text-accentGreen">
+                    0{idx + 1}
+                  </span>
+                  <p className="font-semibold text-sm text-inkPrimary">{item.label}</p>
+                </div>
+                <p className="text-xs text-inkSecondary leading-relaxed">{item.detail}</p>
+              </div>
+            );
+          }
+
+          return (
+            <button
+              key={idx}
+              type="button"
+              aria-expanded={isSelected}
+              onClick={() => setActiveIdx((prev) => (prev === idx ? null : idx))}
+              className={`p-3.5 rounded-xl border text-left space-y-1 transition-all cursor-pointer ${
+                isSelected
+                  ? 'bg-bgElevated border-accentGreen shadow-sm'
+                  : 'bg-bgElevated/85 border-borderSubtle hover:border-borderStrong'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`font-mono text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${
+                      isSelected
+                        ? 'bg-accentGreen text-onAccentGreen border-accentGreen'
+                        : 'bg-bgBase border-borderSubtle text-accentGreen'
+                    }`}
+                  >
+                    0{idx + 1}
+                  </span>
+                  <p className="font-semibold text-sm text-inkPrimary truncate">{item.label}</p>
+                </div>
+                <ChevronDown
+                  size={15}
+                  className={`text-inkMuted shrink-0 transition-transform duration-200 ${
+                    isSelected ? 'rotate-180 text-accentGreen' : ''
+                  }`}
+                />
+              </div>
+              <p className="text-xs text-inkSecondary leading-relaxed">{item.detail}</p>
+            </button>
+          );
+        })}
+      </div>
+
+      {hasInteractive && activeItem && (
+        <div className="p-4 sm:p-5 rounded-xl bg-bgBase border border-accentGreen/45 space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-0.5">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-accentGreen">
+                Détail technique · 0{activeIdx + 1}
+              </p>
+              <h4 className="font-display font-bold text-base text-inkPrimary">
+                {activeItem.label}
+              </h4>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveIdx(null)}
+              aria-label="Fermer le détail"
+              className="p-1 rounded-lg text-inkMuted hover:text-inkPrimary hover:bg-bgElevated transition-colors cursor-pointer"
+            >
+              <X size={16} />
+            </button>
+          </div>
+          {activeItem.more && (
+            <p className="text-sm text-inkSecondary leading-relaxed">{activeItem.more}</p>
+          )}
+          {activeItem.code && (
+            <div className="space-y-2">
+              <div className="flex justify-end">
+                <CopyCodeButton text={activeItem.code} />
+              </div>
+              <pre className="p-3.5 rounded-lg bg-bgElevated border border-borderSubtle overflow-x-auto text-xs font-mono leading-relaxed text-inkPrimary">
+                <code>{activeItem.code}</code>
+              </pre>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DiffProof({ proof }) {
+  const [view, setView] = useState('split');
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          className="inline-flex items-center p-1 rounded-xl bg-bgElevated border border-borderSubtle"
+          role="group"
+          aria-label="Mode d'affichage de la comparaison"
+        >
+          {[
+            { id: 'before', label: 'Avant' },
+            { id: 'after', label: 'Après' },
+            { id: 'split', label: 'Côte à côte', desktopOnly: true },
+          ].map((tab) => {
+            const active = view === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setView(tab.id)}
+                className={`${tab.desktopOnly ? 'hidden md:inline-flex' : 'inline-flex'} items-center px-3 py-1 rounded-lg text-xs font-mono transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-inkPrimary text-bgBase font-semibold'
+                    : 'text-inkSecondary hover:text-inkPrimary'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <CopyCodeButton
+          text={view === 'before' ? proof.before : proof.after}
+          label={view === 'before' ? 'Copier Avant' : 'Copier Après'}
+        />
+      </div>
+
+      {view === 'split' ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="rounded-xl border border-accentPink/35 bg-bgBase overflow-hidden flex flex-col">
+            <div className="px-3.5 py-2 border-b border-borderSubtle bg-bgElevated/70 flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] font-semibold text-accentPink">
+                {proof.beforeLabel || 'Avant'}
+              </span>
+            </div>
+            <pre className="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-inkPrimary flex-grow">
+              <code>{proof.before}</code>
+            </pre>
+          </div>
+
+          <div className="rounded-xl border border-accentGreen/40 bg-bgBase overflow-hidden flex flex-col">
+            <div className="px-3.5 py-2 border-b border-borderSubtle bg-bgElevated/70 flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] font-semibold text-accentGreen">
+                {proof.afterLabel || 'Après'}
+              </span>
+            </div>
+            <pre className="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-inkPrimary flex-grow">
+              <code>{proof.after}</code>
+            </pre>
+          </div>
+        </div>
+      ) : (
+        <div
+          className={`rounded-xl border bg-bgBase overflow-hidden ${
+            view === 'before' ? 'border-accentPink/35' : 'border-accentGreen/40'
+          }`}
+        >
+          <div className="px-3.5 py-2 border-b border-borderSubtle bg-bgElevated/70">
+            <span
+              className={`font-mono text-[11px] font-semibold ${
+                view === 'before' ? 'text-accentPink' : 'text-accentGreen'
+              }`}
+            >
+              {view === 'before' ? proof.beforeLabel || 'Avant' : proof.afterLabel || 'Après'}
+            </span>
+          </div>
+          <pre className="p-4 overflow-x-auto text-xs sm:text-[13px] font-mono leading-relaxed text-inkPrimary">
+            <code>{view === 'before' ? proof.before : proof.after}</code>
+          </pre>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ProofArtifact({ proof, onZoomImage }) {
   return (
     <div className="surface-card p-5 sm:p-6 space-y-4">
-      <div className="space-y-1">
-        <h3 className="font-display text-lg font-bold text-inkPrimary">{proof.title}</h3>
-        <p className="text-sm text-inkSecondary leading-relaxed">{proof.caption}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h3 className="font-display text-lg font-bold text-inkPrimary">{proof.title}</h3>
+          <p className="text-sm text-inkSecondary leading-relaxed">{proof.caption}</p>
+        </div>
+        {proof.type === 'code' && proof.snippet && (
+          <CopyCodeButton text={proof.snippet} />
+        )}
       </div>
 
       {proof.image ? (
-        <figure className="overflow-hidden rounded-xl border border-borderSubtle bg-bgElevated">
-          <img
-            src={proof.image}
-            alt={proof.title}
-            className="w-full h-auto object-cover"
-          />
+        <figure className="space-y-2">
+          <button
+            type="button"
+            onClick={() => onZoomImage({ src: proof.image, title: proof.title, caption: proof.caption })}
+            className="w-full block overflow-hidden rounded-xl border border-borderSubtle bg-[#f4f4f2] group relative cursor-zoom-in text-left"
+            aria-label={`Agrandir ${proof.title}`}
+          >
+            <img
+              src={proof.image}
+              alt={proof.title}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-auto max-h-[460px] object-contain mx-auto p-2 transition-transform duration-300 group-hover:scale-[1.01]"
+            />
+            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-bgBase/90 text-inkPrimary border border-borderStrong text-xs font-mono shadow-sm">
+              <ZoomIn size={14} className="text-accentGreen" />
+              Agrandir
+            </span>
+          </button>
         </figure>
+      ) : proof.type === 'diff' ? (
+        <DiffProof proof={proof} />
       ) : proof.type === 'architecture' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {proof.items.map((item, idx) => (
-            <div
-              key={idx}
-              className="p-3.5 rounded-xl bg-bgElevated/85 border border-borderSubtle space-y-1"
-            >
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-bgBase border border-borderSubtle text-accentGreen">
-                  0{idx + 1}
-                </span>
-                <p className="font-semibold text-sm text-inkPrimary">{item.label}</p>
-              </div>
-              <p className="text-xs text-inkSecondary leading-relaxed">{item.detail}</p>
-            </div>
-          ))}
-        </div>
+        <ArchitectureProof items={proof.items} />
       ) : proof.type === 'code' ? (
         <pre className="p-4 rounded-xl bg-bgBase border border-borderSubtle overflow-x-auto text-xs sm:text-[13px] font-mono leading-relaxed text-inkPrimary">
           <code>{proof.snippet}</code>
@@ -75,6 +348,25 @@ function ProofArtifact({ proof }) {
 export default function ProjectDetail() {
   const { slug } = useParams();
   const project = getProjectBySlug(slug);
+  const [lightboxImage, setLightboxImage] = useState(null);
+
+  useDocumentTitle(project ? project.title : 'Projet introuvable');
+
+  useEffect(() => {
+    if (!lightboxImage) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setLightboxImage(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [lightboxImage]);
 
   if (!project) {
     return (
@@ -190,7 +482,7 @@ export default function ProjectDetail() {
             {project.links.play && (
               <Link
                 to={project.links.play}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accentGreen text-[#0d140b] font-semibold text-sm hover:opacity-90 transition-opacity"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accentGreen text-onAccentGreen font-semibold text-sm hover:opacity-90 transition-opacity"
               >
                 <Play size={15} /> Jouer
               </Link>
@@ -297,12 +589,12 @@ export default function ProjectDetail() {
               Preuves & traces commentées
             </h2>
             <p className="text-sm text-inkSecondary">
-              Schémas d’architecture, extraits de code et chiffres clés du projet.
+              Schémas interactifs, comparaisons avant/après, extraits de code et chiffres clés du projet.
             </p>
           </div>
           <div className="space-y-4">
             {project.proofs.map((proof, idx) => (
-              <ProofArtifact key={idx} proof={proof} />
+              <ProofArtifact key={idx} proof={proof} onZoomImage={setLightboxImage} />
             ))}
           </div>
         </section>
@@ -387,6 +679,47 @@ export default function ProjectDetail() {
           </Link>
         )}
       </nav>
+
+      {lightboxImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxImage.title}
+          onClick={() => setLightboxImage(null)}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-5xl w-full max-h-[92vh] bg-bgSurface border border-borderStrong rounded-2xl overflow-hidden flex flex-col shadow-2xl"
+          >
+            <div className="px-5 py-3.5 border-b border-borderSubtle flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="font-display font-bold text-base text-inkPrimary truncate">
+                  {lightboxImage.title}
+                </p>
+                {lightboxImage.caption && (
+                  <p className="text-xs text-inkSecondary truncate">{lightboxImage.caption}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxImage(null)}
+                aria-label="Fermer l'aperçu"
+                className="p-2 rounded-lg bg-bgElevated border border-borderSubtle text-inkSecondary hover:text-inkPrimary transition-colors cursor-pointer shrink-0"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="p-3 sm:p-5 overflow-auto bg-[#f4f4f2] flex items-center justify-center">
+              <img
+                src={lightboxImage.src}
+                alt={lightboxImage.title}
+                className="max-w-full max-h-[75vh] object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </article>
   );
 }

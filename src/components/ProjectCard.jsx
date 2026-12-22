@@ -24,6 +24,24 @@ export default function ProjectCard({ project, compact = false }) {
         }}
       />
 
+      {project.coverImage && (
+        <div
+          className={`mb-4 overflow-hidden rounded-xl border border-borderSubtle aspect-[16/9] ${
+            project.coverImage.endsWith('.png') ? 'bg-[#f4f4f2] p-2' : 'bg-bgElevated'
+          }`}
+        >
+          <img
+            src={project.coverImage}
+            alt={`Aperçu du projet ${project.title}`}
+            loading="lazy"
+            decoding="async"
+            className={`w-full h-full transition-transform duration-300 group-hover:scale-[1.02] ${
+              project.coverImage.endsWith('.png') ? 'object-contain' : 'object-cover'
+            }`}
+          />
+        </div>
+      )}
+
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`px-2.5 py-0.5 rounded-full border text-[11px] font-mono ${categoryColor}`}>

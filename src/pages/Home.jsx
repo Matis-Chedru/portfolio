@@ -14,8 +14,16 @@ import {
 import { profileData } from '../data/profile';
 import { projectsData } from '../data/projects';
 import ProjectCard from '../components/ProjectCard';
+import useDocumentTitle from '../hooks/useDocumentTitle';
+
+const HOME_PHOTO_PREVIEW = [
+  { src: '/photos/paragliding-sunset.webp', alt: 'Parapente au coucher du soleil à La Réunion' },
+  { src: '/photos/sea-turtle-blue.webp', alt: 'Tortue marine dans le lagon' },
+  { src: '/photos/waves-cliff.webp', alt: 'Vagues sur les falaises côtières' },
+];
 
 export default function Home() {
+  useDocumentTitle('Accueil');
   const featuredProjects = projectsData.filter((p) => p.featured);
 
   return (
@@ -138,7 +146,7 @@ export default function Home() {
                 <Server size={16} className="text-accentPink mt-0.5 shrink-0" />
                 <div>
                   <dt className="text-xs text-inkMuted font-mono uppercase">Infrastructure</dt>
-                  <dd className="text-inkPrimary font-medium">Raspberry Pi + Docker + GitHub Actions</dd>
+                  <dd className="text-inkPrimary font-medium">Raspberry Pi · Docker · Express / SQLite</dd>
                 </div>
               </div>
             </dl>
@@ -293,6 +301,22 @@ export default function Home() {
             <p className="text-sm text-inkSecondary mt-1.5 leading-relaxed">
               Mes photos prises au Nikon D5300 entre La Réunion et Montpellier, avec leurs réglages EXIF.
             </p>
+          </div>
+          <div className="grid grid-cols-3 gap-2 pt-1 mt-auto">
+            {HOME_PHOTO_PREVIEW.map((photo) => (
+              <div
+                key={photo.src}
+                className="aspect-[4/3] overflow-hidden rounded-lg border border-borderSubtle bg-bgElevated"
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+            ))}
           </div>
         </Link>
 

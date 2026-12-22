@@ -10,15 +10,17 @@ export const profileData = {
     phone: '+33 7 67 26 33 55',
     license: 'Permis B',
     email: 'matis.chedru@gmail.com',
+    website: 'matis-chedru.fr',
+    websiteUrl: 'https://matis-chedru.fr',
     github: 'github.com/Matis-Chedru',
     githubUrl: 'https://github.com/Matis-Chedru',
     linkedin: 'linkedin.com/in/matis-chedru',
     linkedinUrl: 'https://www.linkedin.com/in/matis-chedru/',
-    availability: 'Stage Janv.-Avr. 2027 · Alternance 2027-2028',
+    availability: 'Stage Avr.-Juil. 2027 · Alternance 2027-2028',
   },
 
   intro:
-    "Je suis en 2e année de BUT Informatique à l'IUT de Montpellier-Sète. Je code surtout en Java, PHP et React, et j'héberge mes projets sous Docker sur un Raspberry Pi. Je cherche un stage pour janvier 2027, puis une alternance pour ma 3e année.",
+    "Je suis en 2e année de BUT Informatique à l'IUT de Montpellier-Sète. Je code surtout en Java, PHP et React, et j'héberge mes projets sous Docker sur un Raspberry Pi. Je cherche un stage pour avril 2027, ou une alternance pour ma 2e et 3e année.",
 
   story: [
     "J'ai fait une bonne partie de mon collège et de mon lycée au CNED pendant que je vivais en Asie du Sud-Est. Bosser seul à distance m'a vite habitué à m'organiser et à chercher des solutions par moi-même quand je bloque. De retour à La Réunion, j'ai passé un Bac STI2D option SIN (mention Bien), puis commencé un BTS SIO SLAM où j'ai pris mes premières vraies bases en Java, PHP et SQL.",
@@ -33,12 +35,12 @@ export const profileData = {
     {
       id: 'backend-app',
       label: 'Langages & Frameworks',
-      items: ['Java', 'JavaFX', 'React', 'JavaScript', 'PHP 8.4', 'C', 'C#', 'Tailwind CSS', 'HTML5 / CSS3'],
+      items: ['Java', 'JavaFX', 'React', 'Node.js / Express', 'JavaScript', 'PHP 8.4', 'C', 'C#', 'Tailwind CSS', 'HTML5 / CSS3'],
     },
     {
       id: 'data-quality',
       label: 'Données & Qualité',
-      items: ['PostgreSQL', 'SQL', 'PL/SQL', 'JUnit', 'Modélisation UML', 'Architecture MVC'],
+      items: ['PostgreSQL', 'SQLite', 'SQL', 'PL/SQL', 'JUnit', 'Modélisation UML', 'Architecture MVC'],
     },
     {
       id: 'tools-devops',
@@ -136,10 +138,10 @@ export const profileData = {
       title: 'Portfolio web, IUT Guessr & auto-hébergement',
       period: '2026',
       context: 'Projet personnel',
-      stack: ['React 19', 'Three.js', 'Leaflet', 'Docker', 'Linux'],
+      stack: ['React 19', 'Node 20', 'Express 5', 'SQLite', 'Docker'],
       highlights: [
-        'Site React (relief 3D, CV Studio exportable en A4, portfolio d’apprentissage) intégrant IUT Guessr (34 panoramas 360° du campus).',
-        'Conteneur Docker Nginx et déploiement automatique via GitHub Actions sur mon Raspberry Pi.',
+        'Site React (relief 3D, galerie photo, CV Studio A4, portfolio d’apprentissage) avec IUT Guessr (34 panoramas 360° du campus).',
+        'Serveur Node 20 / Express 5 avec base SQLite (sql.js), upload Multer, API REST et authentification HMAC, déployé en Docker via GitHub Actions sur mon Raspberry Pi.',
       ],
     },
     blackjack: {

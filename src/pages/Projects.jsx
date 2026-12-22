@@ -4,10 +4,12 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ExternalLink, Wrench } from 'lucide-react';
 import ProjectCard from '../components/ProjectCard';
 import { otherProjects, projectsData } from '../data/projects';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const CATEGORIES = ['Tous', 'Académique', 'Hackathon', 'Personnel'];
 
 export default function Projects() {
+  useDocumentTitle('Projets');
   const [activeCategory, setActiveCategory] = useState('Tous');
 
   const counts = useMemo(() => {
@@ -42,15 +44,14 @@ export default function Projects() {
         </p>
       </motion.div>
 
-      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filtrer les projets par catégorie">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrer les projets par catégorie">
         {CATEGORIES.map((category) => {
           const active = activeCategory === category;
           return (
             <button
               key={category}
               type="button"
-              role="tab"
-              aria-selected={active}
+              aria-pressed={active}
               onClick={() => setActiveCategory(category)}
               className={`px-4 py-2 rounded-xl text-sm font-medium border transition-colors cursor-pointer ${
                 active
@@ -67,18 +68,33 @@ export default function Projects() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {filtered.map((project, index) => (
-          <motion.div
-            key={project.slug}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: index * 0.06 }}
+      {filtered.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {filtered.map((project, index) => (
+            <motion.div
+              key={project.slug}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: index * 0.06 }}
+            >
+              <ProjectCard project={project} />
+            </motion.div>
+          ))}
+        </div>
+      ) : (
+        <div className="surface-card p-8 text-center space-y-3">
+          <p className="text-inkSecondary text-sm">
+            Aucun projet dans cette catégorie pour le moment.
+          </p>
+          <button
+            type="button"
+            onClick={() => setActiveCategory('Tous')}
+            className="px-4 py-2 rounded-xl bg-inkPrimary text-bgBase text-sm font-semibold cursor-pointer hover:opacity-90 transition-opacity"
           >
-            <ProjectCard project={project} />
-          </motion.div>
-        ))}
-      </div>
+            Afficher tous les projets
+          </button>
+        </div>
+      )}
 
       <section className="pt-8 border-t border-borderSubtle space-y-6">
         <div className="space-y-1.5">

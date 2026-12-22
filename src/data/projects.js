@@ -5,6 +5,7 @@ export const projectsData = [
     subtitle: 'Application web de gestion des anciens diplômés des 8 départements de l’IUT',
     category: 'Académique',
     contextBadge: 'SAÉ 3.A · BUT 2 S3',
+    coverImage: '/projects/alumni-ea.png',
     period: 'Sept. - Déc. 2026',
     duration: '1 semestre (3 sprints Scrum)',
     team: 'Équipe de 6 étudiants',
@@ -79,18 +80,52 @@ export const projectsData = [
     ],
     proofs: [
       {
+        type: 'image',
+        title: 'Modèle Entité-Association (base PostgreSQL SAE3_Q1C)',
+        caption:
+          "Schéma relationnel du projet : héritage des comptes utilisateurs et des publications, table d'association alumni_parcours pour les doubles diplômes et ciblage par département.",
+        image: '/projects/alumni-ea.png',
+      },
+      {
         type: 'architecture',
         title: 'Architecture MVC maison & pipeline sécurisé',
         caption:
-          "Découpage en couches entre le routage, l'injection de dépendances, la logique métier et PostgreSQL.",
+          "Découpage en couches entre le routage, l'injection de dépendances, la logique métier et PostgreSQL. Cliquez sur une brique pour voir le détail technique.",
         image: null,
         items: [
-          { label: 'Client (Navigateur)', detail: 'HTML5, charte.css, Bulma 1.0, JS ES6, modales <dialog>' },
-          { label: 'Routeur & RBAC', detail: 'Attributs PHP 8 sur les contrôleurs + blocage anti brute-force' },
-          { label: 'DI Container', detail: 'Résolution automatique des dépendances par réflexion' },
-          { label: 'Métier / DTO', detail: 'Entités (Offre, AlumniParcours), Builders, DTO de validation' },
-          { label: 'Repositories', detail: 'JoinableRepository transactionnel, PDO préparé, ON CONFLICT DO UPDATE' },
-          { label: 'PostgreSQL', detail: 'Héritage de tables, vues SQL, CHECK, triggers PL/pgSQL' },
+          {
+            label: 'Client (Navigateur)',
+            detail: 'HTML5, charte.css, Bulma 1.0, JS ES6, modales <dialog>',
+            more: "Layouts unifiés avec charte.css, filtrage dynamique des diplômes par département, autocomplete multi-départements pour la création d'offres et modales <dialog> natives pour comparer les doublons avant fusion.",
+          },
+          {
+            label: 'Routeur & RBAC',
+            detail: 'Attributs PHP 8 sur les contrôleurs + blocage anti brute-force',
+            more: "Chaque méthode de contrôleur porte ses attributs de route et de rôle autorisé (visiteur, alumni, admin département, PREA, admin). La connexion applique un délai progressif en cas d'échecs répétés.",
+            code: `#[Route('/offres/creer', methods: ['GET', 'POST'])]
+#[RequireRole('prea', 'admindep', 'admin')]
+public function createOffer(): Response`,
+          },
+          {
+            label: 'DI Container',
+            detail: 'Résolution automatique des dépendances par réflexion',
+            more: "Conteneur léger basé sur ReflectionClass qui instancie les contrôleurs, services et repositories en chaîne sans framework externe.",
+          },
+          {
+            label: 'Métier / DTO',
+            detail: 'Entités (Offre, AlumniParcours), Builders, DTO de validation',
+            more: "Validation stricte avant écriture : BuilderOffre impose une date d'expiration par défaut à +60 jours, contrôle les champs requis et construit des objets métier propres.",
+          },
+          {
+            label: 'Repositories',
+            detail: 'JoinableRepository transactionnel, PDO préparé, ON CONFLICT DO UPDATE',
+            more: "OffreRepository surcharge save() dans une transaction pour synchroniser la table cible cibler_departement_offre. AlumniParcoursRepository évite les doublons de diplôme avec ON CONFLICT DO UPDATE.",
+          },
+          {
+            label: 'PostgreSQL',
+            detail: 'Héritage de tables, vues SQL, CHECK, triggers PL/pgSQL',
+            more: "Héritage natif PostgreSQL (utilisateur -> alumni/admindep/prea/administrateur, publications -> offres/evenements), clés étrangères ON DELETE CASCADE, archivage logique et triggers PL/pgSQL vérifiés en recette.",
+          },
         ],
       },
       {
@@ -204,6 +239,51 @@ DO UPDATE SET
     ],
     proofs: [
       {
+        type: 'diff',
+        title: 'Refactoring des cartes d’attaque (AttackCard)',
+        caption:
+          "Au début, chaque carte d'attaque recopiait la même boucle de vérification des défenses adverses (Douves, Phare). La factorisation dans une classe abstraite AttackCard a supprimé cette duplication.",
+        image: null,
+        language: 'java',
+        beforeLabel: 'Avant : garde dupliquée dans chaque carte',
+        afterLabel: 'Après : classe abstraite AttackCard',
+        before: `// Dans Milice.java, Sorciere.java, Voleur.java...
+@Override
+public void play(Player p) {
+    p.incrementMoney(2);
+    for (Player other : p.getOtherPlayers()) {
+        if (other.hasReactionCard("Douves") && other.revealMoat()) {
+            continue;
+        }
+        if (other.isProtectedByLighthouse()) {
+            continue;
+        }
+        other.discardDownTo(3);
+    }
+}`,
+        after: `// Factorisé une seule fois dans AttackCard.java
+public abstract class AttackCard extends ActionCard {
+    @Override
+    public final void play(Player p) {
+        applySelfEffect(p);
+        for (Player target : p.getOtherPlayers()) {
+            if (!target.isProtectedFromAttack()) {
+                applyAttackOn(target);
+            }
+        }
+    }
+
+    protected abstract void applySelfEffect(Player p);
+    protected abstract void applyAttackOn(Player target);
+}
+
+// Milice.java ne garde que son effet propre
+public class Milice extends AttackCard {
+    @Override protected void applySelfEffect(Player p) { p.incrementMoney(2); }
+    @Override protected void applyAttackOn(Player t) { t.discardDownTo(3); }
+}`,
+      },
+      {
         type: 'architecture',
         title: 'Découpage Client / Serveur',
         caption:
@@ -258,30 +338,36 @@ DO UPDATE SET
   {
     slug: 'iut-guessr-portfolio',
     title: 'IUT Guessr & Portfolio Auto-hébergé',
-    subtitle: 'Site personnel React/Three.js, jeu de géolocalisation campus et CI/CD sur Raspberry Pi',
+    subtitle: 'Application full-stack React/Express 5/SQLite, jeu 360° du campus et CI/CD sur Raspberry Pi',
     category: 'Personnel',
     contextBadge: 'Projet personnel · En ligne',
+    coverImage: '/photos/paragliding-sunset.webp',
     period: '2026',
     duration: 'Continu',
     team: 'Solo',
     client: 'Projet personnel / Évaluation BUT 2',
-    stack: ['React 19', 'Vite', 'Tailwind CSS', 'Three.js', 'Leaflet', 'Docker', 'GitHub Actions', 'Linux'],
+    stack: ['React 19', 'Node 20', 'Express 5', 'SQLite (sql.js)', 'Multer', 'Three.js', 'Leaflet', 'Docker', 'GitHub Actions'],
     featured: true,
     summary:
-      "Plutôt que d'utiliser un template tout fait, j'ai codé mon portfolio moi-même : relief 3D en fond, galerie photo avec EXIF, générateur de CV en A4 (CV Studio), mini-jeu IUT Guessr (34 panoramas du campus) et déploiement automatique sous Docker sur mon Raspberry Pi.",
+      "Plutôt que d'utiliser un template tout fait, j'ai codé mon portfolio de bout en bout : front-end React 19 (relief 3D, galerie photo EXIF, CV Studio A4, IUT Guessr) relié à un serveur Node 20 / Express 5 avec base SQLite (sql.js), upload Multer et authentification HMAC, le tout déployé sous Docker sur mon Raspberry Pi.",
     context:
-      "Je voulais un site qui me ressemble et que j'héberge chez moi. L'idée d'IUT Guessr vient de la photo : j'ai fait le tour du campus de l'IUT de Montpellier avec mon appareil pour prendre 34 endroits en panorama et monter un GeoGuessr version IUT.",
+      "Je voulais un site qui me ressemble, hébergé chez moi et capable d'évoluer sans recompiler à chaque nouvelle photo. L'idée d'IUT Guessr vient aussi de la photo : j'ai parcouru le campus de l'IUT de Montpellier pour prendre 34 panoramas et monter un GeoGuessr version IUT.",
     objectives: [
-      'Créer une identité visuelle propre (mode sombre/clair, relief 3D, typo lisible).',
+      'Créer une identité visuelle propre (mode sombre/clair contrasté, relief 3D, typo lisible).',
       'Proposer un mini-jeu jouable dans le navigateur avec carte interactive et calcul de distance.',
-      'Intégrer CV Studio pour sortir un CV A4 propre en PDF.',
-      'Automatiser le build et le déploiement Docker sur mon Raspberry Pi.',
+      'Exposer une API REST Express 5 + SQLite (sql.js) pour gérer la galerie photo (upload mobile Multer), les messages de contact et le statut du Raspberry Pi.',
+      'Sécuriser l’espace admin par jeton HMAC et automatiser le déploiement Docker sur mon Raspberry Pi.',
     ],
     personalContribution: [
       {
-        title: 'Design & front-end React',
+        title: 'Design & front-end React 19',
         detail:
-          'Refonte complète en React 19, routage SPA, mode sombre/clair contrasté, scène Three.js en fond (relief topographique qui réagit à la souris et au scroll) et portfolio d’apprentissage.',
+          'Routage SPA, mode sombre/clair accessible, scène Three.js en fond (relief topographique sensible à la souris et au scroll), CV Studio A4 et portfolio d’apprentissage.',
+      },
+      {
+        title: 'API REST Node 20 / Express 5, SQLite & auth HMAC',
+        detail:
+          "Serveur Express 5 connecté à une base SQLite (sql.js) persistée sur volume Docker : endpoints photos (upload multi-fichiers Multer depuis mobile ou PC, réorganisation), boîte de réception contact avec anti-spam, statut live du Raspberry Pi et authentification HMAC avec rate-limiting.",
       },
       {
         title: 'IUT Guessr (34 panoramas)',
@@ -291,23 +377,57 @@ DO UPDATE SET
       {
         title: 'Docker & CI/CD self-hosted',
         detail:
-          'Dockerfile multi-stage (build Node 20 -> Nginx Alpine avec try_files pour le routage SPA), docker-compose.yml et workflow GitHub Actions lancé sur un runner auto-hébergé sur mon Raspberry Pi.',
+          'Dockerfile multi-stage (build Vite React -> serveur Node 20 / Express 5 qui sert le front et l’API dans un conteneur), volume persistant SQLite/uploads et workflow GitHub Actions sur runner auto-hébergé Raspberry Pi.',
       },
     ],
-    contributionShare: '100 % solo (design, code, photos, serveur)',
+    contributionShare: '100 % solo (design, front-end, API Express/SQLite, photos, serveur)',
     technicalHighlights: [
+      {
+        title: 'Back-end léger & autonome',
+        detail:
+          'Node 20 + Express 5 + SQLite (sql.js) et Multer tournent dans un seul conteneur Docker sans serveur de base de données lourd, idéal pour la RAM du Raspberry Pi.',
+      },
       {
         title: 'CI/CD vers Raspberry Pi',
         detail:
-          'À chaque push sur main, le runner self-hosted reconstruit et relance automatiquement le conteneur via docker compose up --build -d.',
+          'À chaque push sur main, le runner self-hosted reconstruit et relance automatiquement le conteneur via docker compose up --build -d tout en conservant les données SQLite.',
       },
       {
         title: 'Poids des images',
         detail:
-          'Passage des 34 panoramas et des 17 photos en WebP avec lazy loading sur la galerie pour que les pages chargent vite.',
+          'Passage des 34 panoramas et des photos en WebP avec lazy loading et extraction EXIF côté client.',
       },
     ],
     proofs: [
+      {
+        type: 'architecture',
+        title: 'Stack full-stack auto-hébergée sur Raspberry Pi',
+        caption:
+          "Un seul conteneur Node 20 / Express 5 sert l'application React compilée et expose l'API REST avec persistance SQLite. Cliquez sur une brique pour voir le détail.",
+        image: null,
+        items: [
+          {
+            label: 'Client React 19',
+            detail: 'SPA Vite, Three.js, Leaflet, CV Studio, galerie EXIF & espace Admin',
+            more: 'Interface responsive avec thèmes Nuit/Papier, extraction EXIF dans le navigateur et upload multi-photos depuis téléphone.',
+          },
+          {
+            label: 'API REST Express 5',
+            detail: 'Routes /api/photos, /api/contact, /api/messages, /api/status, /api/admin/backup',
+            more: 'Serveur Node 20 qui gère le fallback SPA et les routes API avec validation des entrées, rate-limiting et téléchargement de sauvegarde SQLite.',
+          },
+          {
+            label: 'Sécurité & Multer',
+            detail: 'Auth par jeton signé HMAC, filtrage MIME et stockage contrôlé des uploads',
+            more: 'Les routes d’administration vérifient une signature HMAC avec expiration, et Multer limite le type et la taille des fichiers envoyés.',
+          },
+          {
+            label: 'SQLite (sql.js) & Volume',
+            detail: 'Base SQLite embarquée + persistance Docker sur Raspberry Pi',
+            more: 'Les métadonnées photos et les messages de contact sont écrits dans un fichier SQLite monté sur volume Docker pour survivre aux redéploiements CI/CD.',
+          },
+        ],
+      },
       {
         type: 'code',
         title: 'Workflow GitHub Actions (self-hosted)',
@@ -332,21 +452,21 @@ jobs:
         type: 'metrics',
         title: 'Contenu & infra',
         caption:
-          'Un projet qui mélange front-end, photographie et administration Linux.',
+          'Un projet qui mélange front-end, API REST, base SQLite, photographie et administration Linux.',
         image: null,
         stats: [
           { value: '34', label: 'panoramas campus optimisés' },
-          { value: '17', label: 'photos exposées (EXIF)' },
-          { value: '2', label: 'thèmes (Nuit / Papier)' },
+          { value: 'Express 5', label: 'API REST + SQLite (sql.js)' },
+          { value: 'HMAC', label: 'auth admin & Multer upload' },
           { value: 'RPi', label: 'runner CI/CD self-hosted' },
         ],
       },
     ],
     learnings: {
       technical: [
-        'Découvrir Three.js / React Three Fiber sans plomber les perfs (dpr, reduced motion, opacité adaptée selon la page).',
-        'Configurer Nginx pour une SPA dans un Dockerfile multi-stage et garder un runner GitHub Actions fonctionnel sur Raspberry Pi.',
-        'Manipuler Leaflet et la formule de Haversine pour calculer une distance GPS.',
+        'Concevoir un serveur Node 20 / Express 5 complet (API REST, SQLite via sql.js, uploads Multer, authentification HMAC et rate-limiting) sans dépendance cloud.',
+        'Packager le build React et le serveur Express dans un Dockerfile multi-stage avec volume persistant sur Raspberry Pi et runner GitHub Actions.',
+        'Découvrir Three.js / React Three Fiber sans plomber les perfs (dpr, reduced motion) et calculer des distances GPS sur Leaflet (Haversine).',
       ],
       human: [
         "Reprendre son propre design à zéro quand on réalise qu'il fait trop générique.",
@@ -355,7 +475,10 @@ jobs:
     },
     competenceRefs: [
       { comp: 'C1', acId: 'C1-N2-AC2', label: 'C1 · AC2 - Thèmes, contraste & ergonomie' },
-      { comp: 'C3', acId: 'C3-N2-AC2', label: 'C3 · AC2 - Docker Nginx & Raspberry Pi' },
+      { comp: 'C3', acId: 'C3-N2-AC1', label: 'C3 · AC1 - API REST Express 5 & client React' },
+      { comp: 'C3', acId: 'C3-N2-AC2', label: 'C3 · AC2 - Docker Node 20 / Express 5 sur RPi' },
+      { comp: 'C3', acId: 'C3-N2-AC3', label: 'C3 · AC3 - Auth HMAC & rate-limiting' },
+      { comp: 'C4', acId: 'C4-N2-AC4', label: 'C4 · AC4 - SQLite (sql.js), Multer & EXIF' },
       { comp: 'C2', acId: 'C2-N2-AC4', label: 'C2 · AC4 - Optimisation WebP & auto-hébergement' },
     ],
     links: {
@@ -408,6 +531,31 @@ jobs:
     ],
     proofs: [
       {
+        type: 'code',
+        title: 'Signaux Godot & déclencheurs audio (GDScript)',
+        caption:
+          "Pour travailler à 8 sans casser les scènes des autres, les événements de gameplay émettent des signaux consommés par le gestionnaire audio et l'interface.",
+        image: null,
+        language: 'gdscript',
+        snippet: `# Extrait de logique événementielle sous Godot (GDScript)
+extends Node
+
+signal tension_updated(level: float)
+signal incident_triggered(room_id: String, severity: int)
+
+@onready var ambience_player: AudioStreamPlayer = $AmbiencePlayer
+@onready var alert_sfx: AudioStreamPlayer2D = $AlertSfx
+
+func _ready() -> void:
+    incident_triggered.connect(_on_incident_triggered)
+
+func _on_incident_triggered(room_id: String, severity: int) -> void:
+    var target_pitch := clampf(1.0 + severity * 0.08, 1.0, 1.35)
+    ambience_player.pitch_scale = target_pitch
+    alert_sfx.play()
+    tension_updated.emit(minf(1.0, severity / 5.0))`,
+      },
+      {
         type: 'metrics',
         title: 'Le format Game Jam',
         caption: 'Un week-end court où il faut trancher vite pour finir avec un jeu jouable.',
@@ -437,7 +585,7 @@ jobs:
       github: null,
       live: null,
       play: null,
-      note: 'Captures de gameplay et lien de présentation à ajouter prochainement.',
+      note: 'Prototype livré à la clôture des 30h de la Code Game Jam 2026 (dépôt d’équipe privé).',
     },
   },
   {
@@ -563,6 +711,47 @@ jobs:
       },
     ],
     proofs: [
+      {
+        type: 'diff',
+        title: 'Comparaison Avant / Après : src/legacy -> src/oop',
+        caption:
+          "En début de S1, toute la partie tenait dans des tableaux et des boucles imbriquées dans main. La refonte POO sépare clairement les responsabilités entre Shoe, Hand, Player, Dealer et IA.",
+        image: null,
+        language: 'java',
+        beforeLabel: 'src/legacy/Blackjack.java (procédural)',
+        afterLabel: 'src/oop/BlackjackGame.java (objet)',
+        before: `// Tout mélangé dans main() avec des tableaux bruts
+int[] deck = initDeck(6);
+int deckIndex = 0;
+int playerScore = drawCard(deck, deckIndex++) + drawCard(deck, deckIndex++);
+int dealerScore = drawCard(deck, deckIndex++);
+
+while (playerScore < 21) {
+    System.out.print("Tirer (h) ou Rester (s) ? ");
+    String choice = scanner.nextLine();
+    if (choice.equals("h")) {
+        playerScore += drawCard(deck, deckIndex++);
+    } else {
+        break;
+    }
+}`,
+        after: `// Orchestration lisible par objets métier
+public void playRound(Player player) {
+    player.resetHand();
+    dealer.resetHand();
+    dealInitialCards(player);
+
+    while (!player.getHand().isBust()) {
+        Action choice = player.isBot()
+            ? ai.bestAction(player.getHand(), dealer.getVisibleCard())
+            : ui.askPlayerAction(player);
+
+        if (choice == Action.STAND) break;
+        applyAction(player, choice);
+    }
+    resolveBets(player);
+}`,
+      },
       {
         type: 'architecture',
         title: 'Refonte src/legacy -> src/oop',
