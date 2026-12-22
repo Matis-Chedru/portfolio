@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useLocation } from 'react-router-dom';
 import * as THREE from 'three';
@@ -42,12 +42,13 @@ function updateWaveGeometry(geo, t, palette, tempColor) {
   colAttr.needsUpdate = true;
 }
 
-function TopoWave({ theme, isHome }) {
+function TopoWave({ theme, isHome, isHiddenRoute, isMobile }) {
   const groupRef = useRef(null);
   const meshRef = useRef(null);
   const tempColorRef = useRef(new THREE.Color());
   const scrollRef = useRef(0);
   const reducedMotionRef = useRef(false);
+  const hiddenRef = useRef(typeof document !== 'undefined' ? document.hidden : false);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -57,6 +58,11 @@ function TopoWave({ theme, isHome }) {
     };
     mq.addEventListener?.('change', handleMotionChange);
 
+    const handleVisibilityChange = () => {
+      hiddenRef.current = document.hidden;
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     const handleScroll = () => {
       scrollRef.current = window.scrollY || 0;
     };
@@ -65,6 +71,7 @@ function TopoWave({ theme, isHome }) {
 
     return () => {
       mq.removeEventListener?.('change', handleMotionChange);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);
@@ -91,12 +98,14 @@ function TopoWave({ theme, isHome }) {
   }, [theme, isHome]);
 
   const geometry = useMemo(() => {
-    const geo = new THREE.PlaneGeometry(36, 26, 68, 48);
+    const segX = isMobile ? 36 : 68;
+    const segY = isMobile ? 24 : 48;
+    const geo = new THREE.PlaneGeometry(36, 26, segX, segY);
     const count = geo.attributes.position.count;
     const colors = new Float32Array(count * 3);
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     return geo;
-  }, []);
+  }, [isMobile]);
 
   useEffect(() => {
     return () => {
@@ -108,12 +117,16 @@ function TopoWave({ theme, isHome }) {
     const geo = meshRef.current?.geometry;
     if (!geo) return;
     updateWaveGeometry(geo, 0, palette, tempColorRef.current);
-  }, [palette]);
+  }, [palette, geometry]);
 
   useFrame((state) => {
+    if (reducedMotionRef.current || hiddenRef.current || isHiddenRoute) {
+      return;
+    }
+
     const geo = meshRef.current?.geometry;
     if (geo) {
-      const t = reducedMotionRef.current ? 0 : state.clock.getElapsedTime();
+      const t = state.clock.getElapsedTime();
       updateWaveGeometry(geo, t, palette, tempColorRef.current);
     }
 
@@ -172,25 +185,48 @@ function TopoWave({ theme, isHome }) {
 export default function Background3D() {
   const location = useLocation();
   const { theme } = useTheme();
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
 
-  if (location.pathname === '/photographie' || location.pathname.startsWith('/jeux/')) {
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const handleResize = (e) => {
+      setIsMobile(e.matches);
+    };
+    mq.addEventListener?.('change', handleResize);
+    return () => {
+      mq.removeEventListener?.('change', handleResize);
+    };
+  }, []);
+
+  if (location.pathname.startsWith('/jeux/')) {
     return null;
   }
 
+  const isHiddenRoute = location.pathname === '/photographie';
   const isHome = location.pathname === '/';
 
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 -z-10 pointer-events-none print:hidden transition-colors duration-300"
+      className={`fixed inset-0 -z-10 pointer-events-none print:hidden transition-colors duration-300 ${
+        isHiddenRoute ? 'hidden opacity-0' : ''
+      }`}
       style={{ backgroundColor: 'var(--bg-base)' }}
     >
       <Canvas
+        frameloop={isHiddenRoute ? 'never' : 'always'}
         camera={{ position: [0, 3.2, 12.5], fov: 44 }}
         dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true }}
       >
-        <TopoWave theme={theme} isHome={isHome} />
+        <TopoWave
+          theme={theme}
+          isHome={isHome}
+          isHiddenRoute={isHiddenRoute}
+          isMobile={isMobile}
+        />
       </Canvas>
       <div
         className="absolute inset-0 pointer-events-none"
