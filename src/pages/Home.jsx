@@ -2,7 +2,6 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  BookOpen,
   Briefcase,
   Camera,
   FileText,
@@ -66,13 +65,6 @@ export default function Home() {
           >
             <FileText size={16} className="text-accentGreen" />
             CV & Export PDF
-          </Link>
-          <Link
-            to="/portfolio-apprentissage"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm surface-card text-inkPrimary hover:border-accentPink/60 transition-colors"
-          >
-            <BookOpen size={16} className="text-accentPink" />
-            Portfolio d’apprentissage
           </Link>
         </div>
       </motion.section>
@@ -146,7 +138,7 @@ export default function Home() {
                 <Server size={16} className="text-accentPink mt-0.5 shrink-0" />
                 <div>
                   <dt className="text-xs text-inkMuted font-mono uppercase">Infrastructure</dt>
-                  <dd className="text-inkPrimary font-medium">Raspberry Pi · Docker · Express / SQLite</dd>
+                  <dd className="text-inkPrimary font-medium">Raspberry Pi · Docker · Cloudflare Tunnel</dd>
                 </div>
               </div>
             </dl>
@@ -250,7 +242,7 @@ export default function Home() {
                 Ce que j’en retiens
               </p>
               <p className="text-sm text-inkSecondary leading-relaxed">
-                Ces boulots m’ont habitué à m’adapter vite dans un pays que je ne connaissais pas, à tenir la cadence pendant les rushs et à rester fiable pour l’équipe. Ça sert tout autant en projet info.
+                Débarquer dans un pays inconnu et enchaîner les boulots de terrain, ça apprend vite à tenir le rythme pendant les rushs et à bosser avec des gens très différents.
               </p>
             </div>
           </div>
@@ -264,18 +256,24 @@ export default function Home() {
               Sélection
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-inkPrimary">
-              Projets phares
+              {featuredProjects.length === 1 ? 'Projet mis en avant' : 'Projets phares'}
             </h2>
           </div>
           <Link
             to="/projets"
             className="text-sm font-medium text-inkSecondary hover:text-inkPrimary inline-flex items-center gap-1.5 transition-colors"
           >
-            Tous les projets ({projectsData.length}) <ArrowRight size={15} />
+            {projectsData.length === 1 ? 'Voir la page Projets' : `Tous les projets (${projectsData.length})`} <ArrowRight size={15} />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div
+          className={
+            featuredProjects.length === 1
+              ? 'grid grid-cols-1 max-w-2xl'
+              : 'grid grid-cols-1 md:grid-cols-3 gap-6'
+          }
+        >
           {featuredProjects.map((project) => (
             <ProjectCard key={project.slug} project={project} compact />
           ))}

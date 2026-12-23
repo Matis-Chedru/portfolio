@@ -1,5 +1,187 @@
 export const projectsData = [
   {
+    slug: 'portfolio-auto-heberge',
+    title: 'Portfolio auto-hébergé',
+    subtitle: 'Site React / Express 5 / SQLite hébergé chez moi sur Raspberry Pi, derrière un tunnel Cloudflare, avec CI/CD et backups Drive.',
+    category: 'Personnel',
+    contextBadge: 'Projet personnel · En ligne',
+    coverImage: '/photos/waves-cliff.webp',
+    period: '2026',
+    duration: 'Continu',
+    team: 'Solo',
+    client: 'Projet personnel',
+    stack: [
+      'React 19',
+      'Node 20',
+      'Express 5',
+      'SQLite (sql.js)',
+      'Sharp',
+      'Multer',
+      'Three.js',
+      'Docker',
+      'Cloudflare Tunnel',
+      'GitHub Actions',
+      'rclone',
+    ],
+    featured: true,
+    summary:
+      "Site codé sans template et hébergé sur mon Raspberry Pi à la maison. Le front React 19 tourne avec un back-end Node 20 / Express 5 et SQLite dans un seul conteneur Docker, exposé sur matis-chedru.fr via Cloudflare Tunnel, déployé automatiquement depuis GitHub et sauvegardé chaque nuit sur Google Drive.",
+    context:
+      "Je ne voulais ni d'un template générique ni d'un hébergement tout géré où tout est caché. L'idée était de monter mon propre site de A à Z sur un Raspberry Pi, de comprendre une vraie mise en prod (nom de domaine, reverse tunnel, conteneurisation, sécurité, sauvegardes) et de pouvoir ajouter mes photos depuis mon téléphone sans toucher au code.",
+    objectives: [
+      'Avoir une identité visuelle propre (mode sombre Nuit et mode clair Papier, vague 3D en fond, navigation rapide Ctrl+K).',
+      'Gérer mes photos et mes messages de contact depuis une vraie base SQLite avec un espace admin protégé.',
+      'Exposer le site en HTTPS sur matis-chedru.fr sans ouvrir aucun port sur ma box.',
+      'Déployer sur push main et sauvegarder la base automatiquement hors du Pi.',
+    ],
+    personalContribution: [
+      {
+        title: 'Front-end React 19 & outils intégrés',
+        detail:
+          "Thèmes sombre/clair par variables CSS RGB, scène Three.js légère en fond (mise en pause quand l'onglet est caché), galerie photo avec lecture EXIF côté navigateur et upload multi-photos sur mobile, CV Studio A4 imprimable, recherche Ctrl+K et tableau de bord /admin.",
+      },
+      {
+        title: "API Express 5, SQLite & traitement d'images",
+        detail:
+          "Un seul serveur Node 20 sert le build Vite et les routes API (/api/photos, /api/contact, /api/status, /api/admin/backup). Les photos uploadées passent par Multer puis Sharp (conversion WebP haute qualité, redimensionnement max 2800 px et suppression des coordonnées GPS EXIF). Auth admin par jeton HMAC, headers Helmet/CSP, rate-limiting par vraie IP client (cf-connecting-ip) et alertes contact sur Discord.",
+      },
+      {
+        title: 'Docker, CI/CD self-hosted & Cloudflare Tunnel',
+        detail:
+          "Dockerfile multi-stage (node:20-slim), conteneur limité à 512 Mo de RAM et bindé uniquement sur 127.0.0.1:3000. Le trafic passe par un Cloudflare Tunnel vers matis-chedru.fr (HTTPS, HTTP/3, redirection www). À chaque push sur main, le runner GitHub Actions sur le Pi reconstruit l'image, vérifie /api/health et purge le vieux cache Docker.",
+      },
+      {
+        title: 'Backups automatiques hors site',
+        detail:
+          "Les données vivent hors du dépôt dans /home/matis/portfolio-data. Un timer systemd lance chaque nuit à 3h un script qui fait un snapshot SQLite propre (.backup() en Python), l'envoie avec les uploads sur Google Drive via rclone (rétention 30 jours) et prévient sur Discord en cas de souci.",
+      },
+    ],
+    contributionShare: '100 % solo (front-end, API, Docker, déploiement Pi & backups)',
+    technicalHighlights: [
+      {
+        title: 'Un seul conteneur léger',
+        detail:
+          "Express sert le front compilé et l'API, avec SQLite embarqué (sql.js). Pas besoin de lancer un serveur de base séparé, ce qui garde la RAM du Pi très calme.",
+      },
+      {
+        title: 'Zéro port ouvert sur la box',
+        detail:
+          'Cloudflare Tunnel établit une connexion sortante depuis le Pi. Le serveur écoute seulement sur localhost:3000 et reste invisible depuis internet en direct.',
+      },
+      {
+        title: 'Données séparées du code',
+        detail:
+          "Au début, le dossier data dans le workspace du runner appartenait à root et cassait les déploiements suivants. Tout a été déplacé dans /home/matis/portfolio-data avec un .env dédié.",
+      },
+    ],
+    proofs: [
+      {
+        type: 'architecture',
+        title: 'Chaîne complète de production sur Raspberry Pi',
+        caption:
+          "Du navigateur jusqu'aux sauvegardes hors site sur Google Drive. Clique sur une brique pour voir le détail.",
+        image: null,
+        items: [
+          {
+            label: 'Navigateur (React 19)',
+            detail: 'SPA Vite avec code splitting, Three.js, CV Studio A4, galerie EXIF et Ctrl+K',
+            more: "Build découpé par chunks (bundle principal allégé), thèmes Nuit et Papier, lecture EXIF directement dans le navigateur et envoi multi-photos depuis téléphone.",
+          },
+          {
+            label: 'Cloudflare Tunnel',
+            detail: 'matis-chedru.fr en HTTPS / HTTP/3, redirection www, 0 port ouvert',
+            more: "Le démon cloudflared sur le Pi ouvre un tunnel sortant vers Cloudflare. Le trafic arrive ensuite en local sur 127.0.0.1:3000 sans exposer la box internet.",
+          },
+          {
+            label: 'Express 5 & Sécurité',
+            detail: 'API REST, auth HMAC, Helmet/CSP, Multer, Sharp et rate-limiting',
+            more: "Express lit la vraie IP visiteur via trust proxy et cf-connecting-ip. Sharp passe les uploads en WebP haute qualité tout en retirant les métadonnées GPS.",
+          },
+          {
+            label: 'SQLite + Volume Pi',
+            detail: 'Base sql.js persistée dans /home/matis/portfolio-data',
+            more: "Les photos, les messages de contact et les fichiers uploadés sont stockés hors du dossier git du runner pour survivre aux redéploiements et éviter les soucis de droits.",
+          },
+          {
+            label: 'GitHub Actions (Pi)',
+            detail: 'Runner self-hosted : build, docker compose up, healthcheck et purge',
+            more: "À chaque push sur main, le workflow charge le .env du Pi, reconstruit l'image, teste /api/health avant de valider et nettoie le vieux cache Docker (cap à 2 Go).",
+          },
+          {
+            label: 'Backups Google Drive',
+            detail: 'Snapshot Python sqlite3 .backup() + rclone + timer systemd à 3h',
+            more: "Le script réalise une copie SQLite cohérente à chaud, synchronise les uploads vers Google Drive (rétention 30 jours) et envoie une alerte Discord si un backup échoue.",
+          },
+        ],
+      },
+      {
+        type: 'code',
+        title: 'Pipeline CI/CD (.github/workflows/deploy.yml)',
+        caption:
+          'Déploiement sur le runner self-hosted du Raspberry Pi avec healthcheck et nettoyage automatique du cache Docker.',
+        image: null,
+        language: 'yaml',
+        snippet: `name: Deploy to Raspberry Pi
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and restart container
+        run: |
+          export PORTFOLIO_DATA_DIR="/home/matis/portfolio-data"
+          export GIT_SHA="\${GITHUB_SHA::7}"
+          set -a && . "$PORTFOLIO_DATA_DIR/.env" && set +a
+          docker compose build
+          docker compose up -d --remove-orphans
+      - name: Verify health endpoint
+        run: curl -sf http://127.0.0.1:3000/api/health
+      - name: Clean unused Docker images and build cache
+        run: |
+          docker image prune -f
+          docker builder prune --keep-storage 2GB -f`,
+      },
+      {
+        type: 'metrics',
+        title: 'Repères de production',
+        caption:
+          'Quelques chiffres concrets de la configuration qui tourne actuellement sur matis-chedru.fr.',
+        image: null,
+        stats: [
+          { value: '512 Mo', label: 'limite RAM du conteneur' },
+          { value: '0', label: 'port ouvert sur la box' },
+          { value: '30 j', label: 'rétention backups Drive' },
+          { value: 'RPi', label: 'runner CI/CD self-hosted' },
+        ],
+      },
+    ],
+    learnings: {
+      technical: [
+        'Monter une vraie chaîne de mise en prod sur un Raspberry Pi : Docker multi-stage, runner self-hosted, healthcheck et purge de cache (15 Go récupérés sur la carte SD).',
+        'Sécuriser une API derrière Cloudflare : trust proxy, lecture de cf-connecting-ip pour le rate-limiting, HMAC, CSP Helmet et nettoyage des EXIF GPS avec Sharp.',
+        'Mettre en place des backups SQLite propres sans corrompre la base à chaud (.backup()) puis les envoyer sur Drive via rclone et systemd.',
+      ],
+      human: [
+        "Arrêter de pousser à l'aveugle sur main : travailler par branche, tester en local, puis déployer quand c'est validé.",
+        "Simplifier quand un truc ne marche pas au lieu de s'acharner (j'ai testé 4 fonds 3D avant de garder le plus propre).",
+      ],
+    },
+    competenceRefs: [],
+    links: {
+      github: 'https://github.com/Matis-Chedru/portfolio',
+      live: 'https://matis-chedru.fr',
+      play: null,
+      note: null,
+    },
+  },
+];
+
+export const archivedProjects = [
+  {
     slug: 'sae-alumni-prea',
     title: 'Plateforme Alumni - PREA',
     subtitle: 'Application web de gestion des anciens diplômés des 8 départements de l’IUT',
@@ -332,159 +514,6 @@ public class Milice extends AttackCard {
       github: 'https://github.com/Matis-Chedru/Dominion-Project',
       live: null,
       play: null,
-      note: null,
-    },
-  },
-  {
-    slug: 'iut-guessr-portfolio',
-    title: 'IUT Guessr & Portfolio Auto-hébergé',
-    subtitle: 'Application full-stack React/Express 5/SQLite, jeu 360° du campus et CI/CD sur Raspberry Pi',
-    category: 'Personnel',
-    contextBadge: 'Projet personnel · En ligne',
-    coverImage: '/photos/paragliding-sunset.webp',
-    period: '2026',
-    duration: 'Continu',
-    team: 'Solo',
-    client: 'Projet personnel / Évaluation BUT 2',
-    stack: ['React 19', 'Node 20', 'Express 5', 'SQLite (sql.js)', 'Multer', 'Three.js', 'Leaflet', 'Docker', 'GitHub Actions'],
-    featured: true,
-    summary:
-      "Plutôt que d'utiliser un template tout fait, j'ai codé mon portfolio de bout en bout : front-end React 19 (relief 3D, galerie photo EXIF, CV Studio A4, IUT Guessr) relié à un serveur Node 20 / Express 5 avec base SQLite (sql.js), upload Multer et authentification HMAC, le tout déployé sous Docker sur mon Raspberry Pi.",
-    context:
-      "Je voulais un site qui me ressemble, hébergé chez moi et capable d'évoluer sans recompiler à chaque nouvelle photo. L'idée d'IUT Guessr vient aussi de la photo : j'ai parcouru le campus de l'IUT de Montpellier pour prendre 34 panoramas et monter un GeoGuessr version IUT.",
-    objectives: [
-      'Créer une identité visuelle propre (mode sombre/clair contrasté, relief 3D, typo lisible).',
-      'Proposer un mini-jeu jouable dans le navigateur avec carte interactive et calcul de distance.',
-      'Exposer une API REST Express 5 + SQLite (sql.js) pour gérer la galerie photo (upload mobile Multer), les messages de contact et le statut du Raspberry Pi.',
-      'Sécuriser l’espace admin par jeton HMAC et automatiser le déploiement Docker sur mon Raspberry Pi.',
-    ],
-    personalContribution: [
-      {
-        title: 'Design & front-end React 19',
-        detail:
-          'Routage SPA, mode sombre/clair accessible, scène Three.js en fond (relief topographique sensible à la souris et au scroll), CV Studio A4 et portfolio d’apprentissage.',
-      },
-      {
-        title: 'API REST Node 20 / Express 5, SQLite & auth HMAC',
-        detail:
-          "Serveur Express 5 connecté à une base SQLite (sql.js) persistée sur volume Docker : endpoints photos (upload multi-fichiers Multer depuis mobile ou PC, réorganisation), boîte de réception contact avec anti-spam, statut live du Raspberry Pi et authentification HMAC avec rate-limiting.",
-      },
-      {
-        title: 'IUT Guessr (34 panoramas)',
-        detail:
-          'Prise de vue et conversion en WebP de 34 panoramas du campus, visionneuse interactive, carte Leaflet (Plan/Satellite), calcul de distance par formule de Haversine et sauvegarde du meilleur score en LocalStorage.',
-      },
-      {
-        title: 'Docker & CI/CD self-hosted',
-        detail:
-          'Dockerfile multi-stage (build Vite React -> serveur Node 20 / Express 5 qui sert le front et l’API dans un conteneur), volume persistant SQLite/uploads et workflow GitHub Actions sur runner auto-hébergé Raspberry Pi.',
-      },
-    ],
-    contributionShare: '100 % solo (design, front-end, API Express/SQLite, photos, serveur)',
-    technicalHighlights: [
-      {
-        title: 'Back-end léger & autonome',
-        detail:
-          'Node 20 + Express 5 + SQLite (sql.js) et Multer tournent dans un seul conteneur Docker sans serveur de base de données lourd, idéal pour la RAM du Raspberry Pi.',
-      },
-      {
-        title: 'CI/CD vers Raspberry Pi',
-        detail:
-          'À chaque push sur main, le runner self-hosted reconstruit et relance automatiquement le conteneur via docker compose up --build -d tout en conservant les données SQLite.',
-      },
-      {
-        title: 'Poids des images',
-        detail:
-          'Passage des 34 panoramas et des photos en WebP avec lazy loading et extraction EXIF côté client.',
-      },
-    ],
-    proofs: [
-      {
-        type: 'architecture',
-        title: 'Stack full-stack auto-hébergée sur Raspberry Pi',
-        caption:
-          "Un seul conteneur Node 20 / Express 5 sert l'application React compilée et expose l'API REST avec persistance SQLite. Cliquez sur une brique pour voir le détail.",
-        image: null,
-        items: [
-          {
-            label: 'Client React 19',
-            detail: 'SPA Vite, Three.js, Leaflet, CV Studio, galerie EXIF & espace Admin',
-            more: 'Interface responsive avec thèmes Nuit/Papier, extraction EXIF dans le navigateur et upload multi-photos depuis téléphone.',
-          },
-          {
-            label: 'API REST Express 5',
-            detail: 'Routes /api/photos, /api/contact, /api/messages, /api/status, /api/admin/backup',
-            more: 'Serveur Node 20 qui gère le fallback SPA et les routes API avec validation des entrées, rate-limiting et téléchargement de sauvegarde SQLite.',
-          },
-          {
-            label: 'Sécurité & Multer',
-            detail: 'Auth par jeton signé HMAC, filtrage MIME et stockage contrôlé des uploads',
-            more: 'Les routes d’administration vérifient une signature HMAC avec expiration, et Multer limite le type et la taille des fichiers envoyés.',
-          },
-          {
-            label: 'SQLite (sql.js) & Volume',
-            detail: 'Base SQLite embarquée + persistance Docker sur Raspberry Pi',
-            more: 'Les métadonnées photos et les messages de contact sont écrits dans un fichier SQLite monté sur volume Docker pour survivre aux redéploiements CI/CD.',
-          },
-        ],
-      },
-      {
-        type: 'code',
-        title: 'Workflow GitHub Actions (self-hosted)',
-        caption:
-          'Déploiement automatique du conteneur Docker sur mon Raspberry Pi à chaque push sur main.',
-        image: null,
-        language: 'yaml',
-        snippet: `name: Deploy to Raspberry Pi
-on:
-  push:
-    branches: [ main ]
-jobs:
-  deploy:
-    runs-on: self-hosted
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          docker compose down || true
-          docker compose up --build -d`,
-      },
-      {
-        type: 'metrics',
-        title: 'Contenu & infra',
-        caption:
-          'Un projet qui mélange front-end, API REST, base SQLite, photographie et administration Linux.',
-        image: null,
-        stats: [
-          { value: '34', label: 'panoramas campus optimisés' },
-          { value: 'Express 5', label: 'API REST + SQLite (sql.js)' },
-          { value: 'HMAC', label: 'auth admin & Multer upload' },
-          { value: 'RPi', label: 'runner CI/CD self-hosted' },
-        ],
-      },
-    ],
-    learnings: {
-      technical: [
-        'Concevoir un serveur Node 20 / Express 5 complet (API REST, SQLite via sql.js, uploads Multer, authentification HMAC et rate-limiting) sans dépendance cloud.',
-        'Packager le build React et le serveur Express dans un Dockerfile multi-stage avec volume persistant sur Raspberry Pi et runner GitHub Actions.',
-        'Découvrir Three.js / React Three Fiber sans plomber les perfs (dpr, reduced motion) et calculer des distances GPS sur Leaflet (Haversine).',
-      ],
-      human: [
-        "Reprendre son propre design à zéro quand on réalise qu'il fait trop générique.",
-        "Écrire clairement pour deux publics différents : les recruteurs et les profs du BUT.",
-      ],
-    },
-    competenceRefs: [
-      { comp: 'C1', acId: 'C1-N2-AC2', label: 'C1 · AC2 - Thèmes, contraste & ergonomie' },
-      { comp: 'C3', acId: 'C3-N2-AC1', label: 'C3 · AC1 - API REST Express 5 & client React' },
-      { comp: 'C3', acId: 'C3-N2-AC2', label: 'C3 · AC2 - Docker Node 20 / Express 5 sur RPi' },
-      { comp: 'C3', acId: 'C3-N2-AC3', label: 'C3 · AC3 - Auth HMAC & rate-limiting' },
-      { comp: 'C4', acId: 'C4-N2-AC4', label: 'C4 · AC4 - SQLite (sql.js), Multer & EXIF' },
-      { comp: 'C2', acId: 'C2-N2-AC4', label: 'C2 · AC4 - Optimisation WebP & auto-hébergement' },
-    ],
-    links: {
-      github: 'https://github.com/Matis-Chedru/portfolio',
-      live: null,
-      play: '/jeux/iut-guessr',
       note: null,
     },
   },

@@ -10,13 +10,13 @@ const sandboxItems = [
     status: 'Jouable · 34 lieux',
     statusTone: 'green',
     description:
-      "Un GeoGuessr maison sur le campus de l'IUT de Montpellier-Sète. 34 panoramas 360° pris moi et mes amis, carte Leaflet (plan ou satellite) et calcul de distance.",
+      "Un GeoGuessr maison sur le campus de l'IUT de Montpellier-Sète. 34 panoramas 360° pris avec mes amis, carte Leaflet (plan ou satellite) et calcul de distance.",
     tags: ['React', 'Leaflet', 'Panoramas 360°', 'LocalStorage'],
     actionLabel: 'Lancer une partie',
     actionIcon: Play,
     link: '/jeux/iut-guessr',
-    secondaryLink: '/projets/iut-guessr-portfolio',
-    secondaryLabel: 'Lire la fiche projet',
+    secondaryLink: null,
+    secondaryLabel: null,
     icon: MapPin,
   },
   {

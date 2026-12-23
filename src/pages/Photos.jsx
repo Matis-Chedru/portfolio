@@ -869,7 +869,7 @@ export default function Photos() {
             Chambre Noire
           </h1>
           <p className="max-w-2xl text-sm sm:text-base text-inkSecondary leading-relaxed">
-            Une sélection de {photos.length} cliché{photos.length > 1 ? 's' : ''} pris avec mes appareils photo. J'ai lié cette pratique à mon code : c’est ce qui m’a amené à écrire un script Python de tri EXIF et à capturer 34 panoramas pour IUT Guessr.
+            {photos.length} photo{photos.length > 1 ? 's' : ''} prises surtout au Nikon D5300, entre La Réunion et Montpellier. La photo m&apos;a aussi donné envie de coder des trucs autour : un script Python de tri par dates EXIF et les 34 panoramas d&apos;IUT Guessr.
           </p>
         </div>
 

@@ -71,16 +71,18 @@ export default function ProjectCard({ project, compact = false }) {
               <Users size={13} />
               {project.team}
             </span>
-            <div className="flex items-center gap-1">
-              {uniqueComps.map((comp) => (
-                <span
-                  key={comp}
-                  className="px-1.5 py-0.5 rounded font-mono text-[10px] border border-borderSubtle bg-bgElevated text-inkSecondary"
-                >
-                  {comp}
-                </span>
-              ))}
-            </div>
+            {uniqueComps.length > 0 && (
+              <div className="flex items-center gap-1">
+                {uniqueComps.map((comp) => (
+                  <span
+                    key={comp}
+                    className="px-1.5 py-0.5 rounded font-mono text-[10px] border border-borderSubtle bg-bgElevated text-inkSecondary"
+                  >
+                    {comp}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

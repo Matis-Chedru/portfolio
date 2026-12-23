@@ -20,16 +20,16 @@ export const profileData = {
   },
 
   intro:
-    "Je suis en 2e année de BUT Informatique à l'IUT de Montpellier-Sète. Je code surtout en Java, PHP et React, et j'héberge mes projets sous Docker sur un Raspberry Pi. Je cherche un stage pour avril 2027, ou une alternance pour ma 2e et 3e année.",
+    "Étudiant en 2e année de BUT Informatique à l'IUT de Montpellier-Sète. Je développe surtout en Java, PHP et React, et j'auto-héberge mes projets sous Docker sur mon Raspberry Pi. Je cherche un stage dès avril 2027 ou une alternance pour la suite du BUT.",
 
   story: [
-    "J'ai fait une bonne partie de mon collège et de mon lycée au CNED pendant que je vivais en Asie du Sud-Est. Bosser seul à distance m'a vite habitué à m'organiser et à chercher des solutions par moi-même quand je bloque. De retour à La Réunion, j'ai passé un Bac STI2D option SIN (mention Bien), puis commencé un BTS SIO SLAM où j'ai pris mes premières vraies bases en Java, PHP et SQL.",
-    "L'année d'après, je suis parti au Québec faire une première année de DEC Informatique au Cégep Beauce-Appalaches. J'y ai découvert le C#, pratiqué l'anglais au quotidien et appris à me débrouiller seul loin de chez moi. Avec des changements administratifs qui rendaient la reconnaissance du diplôme incertaine en France, j'ai préféré rentrer pour rejoindre le BUT Informatique à l'IUT de Montpellier-Sète, en parcours RACDV.",
-    "J'apprends mieux en mettant les mains dans le code : monter un outil utile, casser un truc, comprendre pourquoi ça plante et corriger. En dehors des cours, j'auto-héberge mes services sous Linux et Docker sur mon Raspberry Pi, je participe à des game jams et je fais de la photo. Les deux finissent souvent par se croiser, comme pour IUT Guessr ou mes scripts Python de tri photo.",
+    "J'ai fait une bonne partie du collège et du lycée au CNED pendant que je vivais en Asie du Sud-Est. Travailler seul à distance oblige vite à s'organiser quand on bloque. De retour à La Réunion, j'ai passé un Bac STI2D option SIN (mention Bien), puis commencé un BTS SIO SLAM où j'ai pris mes premières bases en Java, PHP et SQL.",
+    "Ensuite, je suis parti au Québec pour une première année de DEC Informatique au Cégep Beauce-Appalaches. J'y ai découvert le C# et parlé anglais tous les jours. Comme des changements administratifs rendaient la reconnaissance du diplôme incertaine en France, je suis rentré pour rejoindre le BUT Informatique à Montpellier, en parcours RACDV.",
+    "Ce qui me plaît en informatique, c'est surtout de bricoler des trucs qui servent vraiment. À côté des cours, je fais tourner mes services sous Linux et Docker sur mon Raspberry Pi, je participe à des game jams et je fais de la photo. Ça finit souvent par se croiser, comme pour mes scripts Python de tri photo ou IUT Guessr.",
   ],
 
   postButGoal:
-    "Après le BUT, je veux travailler comme développeur. Je ne me ferme pas à un seul domaine : développement logiciel, web back-end ou full-stack, ou jeu vidéo, les trois m'attirent. Ce qui compte pour moi, c'est d'intégrer une équipe où je pourrai bosser sur de vrais projets et continuer à progresser.",
+    "Après le BUT, je veux bosser comme développeur. Logiciel, web (back-end ou full-stack) ou jeu vidéo, les trois m'intéressent et je ne veux pas m'enfermer trop tôt dans une case. Je veux surtout bosser en équipe sur du concret et continuer à apprendre.",
 
   skillGroups: [
     {
@@ -135,13 +135,13 @@ export const profileData = {
     },
     portfolio: {
       id: 'portfolio',
-      title: 'Portfolio web, IUT Guessr & auto-hébergement',
+      title: 'Portfolio web auto-hébergé (matis-chedru.fr)',
       period: '2026',
       context: 'Projet personnel',
-      stack: ['React 19', 'Node 20', 'Express 5', 'SQLite', 'Docker'],
+      stack: ['React 19', 'Node 20', 'Express 5', 'SQLite', 'Docker', 'Cloudflare Tunnel'],
       highlights: [
-        'Site React (relief 3D, galerie photo, CV Studio A4, portfolio d’apprentissage) avec IUT Guessr (34 panoramas 360° du campus).',
-        'Serveur Node 20 / Express 5 avec base SQLite (sql.js), upload Multer, API REST et authentification HMAC, déployé en Docker via GitHub Actions sur mon Raspberry Pi.',
+        'Site React 19 (fond 3D Three.js, galerie photo EXIF avec upload mobile, CV Studio A4, espace admin) relié à une API Node 20 / Express 5, SQLite (sql.js) et Sharp.',
+        'Déployé sous Docker sur Raspberry Pi via GitHub Actions (runner self-hosted), exposé par Cloudflare Tunnel (zéro port ouvert) avec sauvegardes quotidiennes SQLite vers Google Drive (rclone + systemd).',
       ],
     },
     blackjack: {

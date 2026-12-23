@@ -21,9 +21,11 @@ const STACK_ITEMS = [
   'React 19 & Vite',
   'Tailwind CSS',
   'Three.js (R3F)',
-  'Express 5 (Node)',
-  'SQLite (sql.js)',
-  'Docker & GitHub Actions self-hosted',
+  'Express 5 (Node 20)',
+  'SQLite (sql.js) & Sharp',
+  'Docker & GitHub Actions',
+  'Cloudflare Tunnel',
+  'Backups rclone / Drive',
 ];
 
 function formatUptime(seconds) {
@@ -332,7 +334,7 @@ export default function Footer() {
             </div>
             <p className="text-xs text-inkMuted flex items-center gap-1.5">
               <Server size={13} className="text-accentGreen shrink-0" />
-              <span>Auto-hébergé sur Raspberry Pi (Docker, Express &amp; SQLite)</span>
+              <span>Auto-hébergé sur Raspberry Pi (Docker, Cloudflare Tunnel &amp; SQLite)</span>
             </p>
             <button
               type="button"
@@ -355,9 +357,6 @@ export default function Footer() {
           >
             <Link to="/projets" className="hover:text-inkPrimary transition-colors">
               Projets
-            </Link>
-            <Link to="/portfolio-apprentissage" className="hover:text-inkPrimary transition-colors">
-              Apprentissage
             </Link>
             <Link to="/photographie" className="hover:text-inkPrimary transition-colors">
               Photos

@@ -34,42 +34,50 @@ export default function Projects() {
         className="space-y-4 border-l-2 border-accentGreen pl-5 sm:pl-6"
       >
         <p className="font-mono text-xs uppercase tracking-widest text-accentGreen">
-          Réalisations · BUT 1 & BUT 2
+          Réalisations
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-bold text-inkPrimary">
-          Projets détaillés
+          Projets
         </h1>
         <p className="max-w-2xl text-inkSecondary text-sm sm:text-base leading-relaxed">
-          Chaque projet a sa fiche : le contexte, ce que j’ai codé moi-même, les choix techniques, ce que j’en ai retenu et les compétences du BUT qui y correspondent.
+          Je suis en train de refaire les fiches de mes projets de cours avec de vraies captures. En attendant, voici le détail de ce portfolio auto-hébergé, plus quelques outils et scripts faits à côté.
         </p>
       </motion.div>
 
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrer les projets par catégorie">
-        {CATEGORIES.map((category) => {
-          const active = activeCategory === category;
-          return (
-            <button
-              key={category}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setActiveCategory(category)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium border transition-colors cursor-pointer ${
-                active
-                  ? 'bg-inkPrimary text-bgBase border-inkPrimary'
-                  : 'surface-card text-inkSecondary hover:text-inkPrimary hover:border-borderStrong'
-              }`}
-            >
-              {category}{' '}
-              <span className={`font-mono text-xs ml-1 ${active ? 'opacity-80' : 'text-inkMuted'}`}>
-                ({counts[category]})
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      {projectsData.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrer les projets par catégorie">
+          {CATEGORIES.map((category) => {
+            const active = activeCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setActiveCategory(category)}
+                className={`px-4 py-2 rounded-xl text-sm font-medium border transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-inkPrimary text-bgBase border-inkPrimary'
+                    : 'surface-card text-inkSecondary hover:text-inkPrimary hover:border-borderStrong'
+                }`}
+              >
+                {category}{' '}
+                <span className={`font-mono text-xs ml-1 ${active ? 'opacity-80' : 'text-inkMuted'}`}>
+                  ({counts[category]})
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {filtered.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div
+          className={
+            filtered.length === 1
+              ? 'grid grid-cols-1 max-w-3xl'
+              : 'grid grid-cols-1 md:grid-cols-2 gap-6'
+          }
+        >
           {filtered.map((project, index) => (
             <motion.div
               key={project.slug}

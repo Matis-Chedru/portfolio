@@ -12,7 +12,6 @@ import Home from './pages/Home';
 const Background3D = lazy(() => import('./components/Background3D'));
 const Projects = lazy(() => import('./pages/Projects'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
-const LearningPortfolio = lazy(() => import('./pages/LearningPortfolio'));
 const CVPage = lazy(() => import('./pages/CVPage'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Photos = lazy(() => import('./pages/Photos'));
@@ -79,7 +78,6 @@ function App() {
                     <Route path="/" element={<Home />} />
                     <Route path="/projets" element={<Projects />} />
                     <Route path="/projets/:slug" element={<ProjectDetail />} />
-                    <Route path="/portfolio-apprentissage" element={<LearningPortfolio />} />
                     <Route path="/cv" element={<CVPage />} />
                     <Route path="/contact" element={<Contact />} />
                     <Route path="/photographie" element={<Photos />} />

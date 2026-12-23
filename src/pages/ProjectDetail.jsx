@@ -589,7 +589,7 @@ export default function ProjectDetail() {
               Preuves & traces commentées
             </h2>
             <p className="text-sm text-inkSecondary">
-              Schémas interactifs, comparaisons avant/après, extraits de code et chiffres clés du projet.
+              Architecture, extraits de config et chiffres clés.
             </p>
           </div>
           <div className="space-y-4">
@@ -623,62 +623,66 @@ export default function ProjectDetail() {
         </div>
       </section>
 
-      <section className="surface-card p-6 sm:p-7 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h2 className="font-display text-xl font-bold text-inkPrimary flex items-center gap-2">
-            <BookOpen size={19} className="text-accentPink" />
-            Compétences & AC mobilisés
-          </h2>
-          <Link
-            to="/portfolio-apprentissage"
-            className="text-xs font-mono text-inkMuted hover:text-inkPrimary transition-colors"
-          >
-            Ouvrir le portfolio d’apprentissage →
-          </Link>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {project.competenceRefs.map((ref) => (
+      {project.competenceRefs?.length > 0 && (
+        <section className="surface-card p-6 sm:p-7 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 className="font-display text-xl font-bold text-inkPrimary flex items-center gap-2">
+              <BookOpen size={19} className="text-accentPink" />
+              Compétences & AC mobilisés
+            </h2>
             <Link
-              key={`${ref.comp}-${ref.acId}`}
-              to={`/portfolio-apprentissage?comp=${ref.comp}#${ref.acId}`}
-              className="px-3 py-1.5 rounded-lg bg-bgElevated border border-borderSubtle text-xs sm:text-sm text-inkPrimary hover:border-accentGreen/60 transition-colors"
+              to="/portfolio-apprentissage"
+              className="text-xs font-mono text-inkMuted hover:text-inkPrimary transition-colors"
             >
-              {ref.label}
+              Ouvrir le portfolio d’apprentissage →
             </Link>
-          ))}
-        </div>
-      </section>
+          </div>
 
-      <nav aria-label="Navigation entre projets" className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-borderSubtle">
-        {prevProject ? (
-          <Link
-            to={`/projets/${prevProject.slug}`}
-            className="surface-card p-5 flex items-center gap-3 hover:border-borderStrong transition-colors"
-          >
-            <ArrowLeft size={18} className="text-inkMuted shrink-0" />
-            <div>
-              <p className="text-[11px] font-mono uppercase text-inkMuted">Précédent</p>
-              <p className="font-display font-bold text-inkPrimary">{prevProject.title}</p>
-            </div>
-          </Link>
-        ) : (
-          <div />
-        )}
+          <div className="flex flex-wrap gap-2">
+            {project.competenceRefs.map((ref) => (
+              <Link
+                key={`${ref.comp}-${ref.acId}`}
+                to={`/portfolio-apprentissage?comp=${ref.comp}#${ref.acId}`}
+                className="px-3 py-1.5 rounded-lg bg-bgElevated border border-borderSubtle text-xs sm:text-sm text-inkPrimary hover:border-accentGreen/60 transition-colors"
+              >
+                {ref.label}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
-        {nextProject && (
-          <Link
-            to={`/projets/${nextProject.slug}`}
-            className="surface-card p-5 flex items-center justify-end gap-3 text-right hover:border-borderStrong transition-colors"
-          >
-            <div>
-              <p className="text-[11px] font-mono uppercase text-inkMuted">Suivant</p>
-              <p className="font-display font-bold text-inkPrimary">{nextProject.title}</p>
-            </div>
-            <ArrowRight size={18} className="text-inkMuted shrink-0" />
-          </Link>
-        )}
-      </nav>
+      {(prevProject || nextProject) && (
+        <nav aria-label="Navigation entre projets" className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-borderSubtle">
+          {prevProject ? (
+            <Link
+              to={`/projets/${prevProject.slug}`}
+              className="surface-card p-5 flex items-center gap-3 hover:border-borderStrong transition-colors"
+            >
+              <ArrowLeft size={18} className="text-inkMuted shrink-0" />
+              <div>
+                <p className="text-[11px] font-mono uppercase text-inkMuted">Précédent</p>
+                <p className="font-display font-bold text-inkPrimary">{prevProject.title}</p>
+              </div>
+            </Link>
+          ) : (
+            <div />
+          )}
+
+          {nextProject && (
+            <Link
+              to={`/projets/${nextProject.slug}`}
+              className="surface-card p-5 flex items-center justify-end gap-3 text-right hover:border-borderStrong transition-colors"
+            >
+              <div>
+                <p className="text-[11px] font-mono uppercase text-inkMuted">Suivant</p>
+                <p className="font-display font-bold text-inkPrimary">{nextProject.title}</p>
+              </div>
+              <ArrowRight size={18} className="text-inkMuted shrink-0" />
+            </Link>
+          )}
+        </nav>
+      )}
 
       {lightboxImage && (
         <div
