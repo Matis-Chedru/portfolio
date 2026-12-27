@@ -19,6 +19,9 @@ function updateWaveGeometry(geo, t, palette, tempColor) {
   const colArr = colAttr.array;
   const count = posAttr.count;
 
+  // Seuil de transition entre vert et rose (0.52 à l'origine -> 0.35 pour plus de rose)
+  const split = 0.35;
+
   for (let i = 0; i < count; i++) {
     const ix = i * 3;
     const x = posArr[ix];
@@ -26,11 +29,13 @@ function updateWaveGeometry(geo, t, palette, tempColor) {
     const z = sampleWave(x, y, t);
     posArr[ix + 2] = z;
 
-    const h = THREE.MathUtils.clamp((z + 2.8) / 5.6, 0, 1);
-    if (h < 0.52) {
-      tempColor.lerpColors(palette.valley, palette.mid, h / 0.52);
+    // Plage resserrée (-2.2 à +2.2 au lieu de -2.8 à +2.8) pour atteindre le rose plus facilement
+    const h = THREE.MathUtils.clamp((z + 2.2) / 4.4, 0, 1);
+
+    if (h < split) {
+      tempColor.lerpColors(palette.valley, palette.mid, h / split);
     } else {
-      tempColor.lerpColors(palette.mid, palette.peak, (h - 0.52) / 0.48);
+      tempColor.lerpColors(palette.mid, palette.peak, (h - split) / (1 - split));
     }
 
     colArr[ix] = tempColor.r;
