@@ -1,61 +1,56 @@
-# Portfolio de Matis Chedru
+# Portfolio - Matis Chedru
 
-Site personnel ([matis-chedru.fr](https://matis-chedru.fr)), portfolio d'apprentissage (BUT 2 Informatique, parcours RACDV à l'IUT de Montpellier-Sète), galerie photo (Chambre Noire), CV imprimable et mini-jeu IUT Guessr. Le tout tourne dans un conteneur Docker auto-hébergé sur Raspberry Pi derrière un tunnel Cloudflare.
+Le code source de mon site personnel, en ligne sur [matis-chedru.fr](https://matis-chedru.fr).
 
-## Stack technique
+Je suis en 2e année de BUT Informatique (parcours RACDV) à l'IUT de Montpellier-Sète. Plutôt que de partir d'un template ou d'un hébergement tout géré, j'ai préféré coder mon site moi-même et le faire tourner chez moi sur un Raspberry Pi. Ça me sert à la fois de vitrine pour mes recherches de stage/alternance, de portfolio d'apprentissage pour l'IUT et de terrain de jeu pour tester de la mise en prod.
 
-- **Frontend** : React 19, Vite 8, Tailwind CSS 3, Framer Motion, Three.js (`@react-three/fiber`, `@react-three/drei`), Leaflet, Lenis
-- **Backend** : Node 20, Express 5, SQLite (`sql.js`), Multer, Sharp (conversion WebP haute qualité et suppression des métadonnées GPS), Helmet, Compression
-- **Déploiement** : Docker multi-stage (`node:20-slim`), Docker Compose, GitHub Actions sur runner self-hosted (Raspberry Pi)
+## Ce qu'on trouve dessus
+
+- **Présentation et projets** : mon parcours, mes projets de BUT et perso (contexte, ce que j'ai fait, choix techniques).
+- **Portfolio d'apprentissage** : suivi des compétences et apprentissages critiques du BUT 2, avec une vue détaillée, une matrice croisée avec mes projets et un export PDF.
+- **Chambre Noire** : ma galerie photo (surtout au Nikon D5300). Je peux envoyer de nouvelles photos directement depuis mon téléphone : les infos EXIF sont lues dans le navigateur, puis le serveur convertit les images en WebP et retire les coordonnées GPS avant de les enregistrer.
+- **CV Studio** : un générateur de CV en A4 branché sur les mêmes données que le site, avec plusieurs variantes selon le poste visé et export PDF propre depuis le navigateur.
+- **Bac à sable** : IUT Guessr, un GeoGuessr fait maison avec 34 panoramas 360° du campus de l'IUT.
+- **Contact** : un formulaire relié à la base SQLite avec notification quand je reçois un message.
+
+## Comment c'est monté
+
+Le front est fait avec React, Vite et Tailwind CSS, avec un fond 3D léger en Three.js qui se met en pause quand l'onglet n'est pas actif, et deux thèmes (sombre et clair).
+
+Plutôt que de multiplier les services sur un Raspberry Pi, un seul serveur Node / Express diffuse le site compilé et gère l'API (photos, contact et statut du Pi). Les données sont stockées dans une base SQLite embarquée et les images passent par Sharp.
+
+Le tout tourne dans un conteneur Docker sur mon Raspberry Pi, exposé en HTTPS sur `matis-chedru.fr` via un tunnel Cloudflare sans aucun port ouvert sur ma box. À chaque push sur `main`, un runner GitHub Actions installé sur le Pi reconstruit l'image, vérifie que le serveur répond bien puis nettoie l'ancien cache Docker. Les données vivent hors du dépôt et sont sauvegardées chaque nuit sur Google Drive.
 
 ## Lancer le projet en local
 
-Installe les dépendances puis lance le serveur API et Vite dans deux terminaux :
+Il faut Node.js (version 20 recommandée).
 
 ```bash
 npm install
 cp .env.example .env
 ```
 
-Terminal 1 (API Express sur le port 3001) :
+Les variables nécessaires sont listées dans `.env.example` (port, mot de passe de gestion, webhook optionnel pour les notifications).
+
+Pour bosser en local, il faut lancer le serveur API et le serveur Vite dans deux terminaux :
 
 ```bash
+# Terminal 1 : API Express (port 3001)
 npm run server
-```
 
-Terminal 2 (frontend Vite avec proxy `/api` et `/uploads` vers le port 3001) :
-
-```bash
+# Terminal 2 : front Vite
 npm run dev
 ```
 
-Commandes utiles :
+Pour compiler la version de production ou vérifier le lint :
 
 ```bash
-npm run build   # Compile le frontend dans dist/
-npm run lint    # Vérifie le code avec ESLint
+npm run build
+npm run lint
 ```
 
-## Variables d'environnement
+## Contact
 
-Copie `.env.example` en `.env` puis adapte les valeurs :
-
-| Variable | Par défaut | Rôle |
-| --- | --- | --- |
-| `PORT` | `3001` (`3000` en Docker) | Port d'écoute du serveur Express |
-| `ADMIN_PASSWORD` | `matis-admin-dev` | Mot de passe pour `/admin` et l'upload photo sur `/photographie` |
-| `ADMIN_SECRET` | dérivé du mot de passe | Clé secrète HMAC optionnelle pour signer les jetons de session |
-| `CONTACT_WEBHOOK_URL` | vide | URL de webhook HTTP optionnelle (Discord, ntfy...) appelée à chaque message reçu |
-| `PORTFOLIO_DATA_DIR` | `./data` | Dossier hôte monté sur `/app/data` (`/home/matis/portfolio-data` sur le Pi) |
-| `GIT_SHA` | `dev` | Hash court du commit affiché dans le statut serveur |
-
-Les données persistantes (base `portfolio.sqlite`, images dans `uploads/` et sauvegardes quotidiennes glissantes sur 7 jours dans `backups/`) sont stockées dans `data/` en local, et dans `/home/matis/portfolio-data/` sur le Raspberry Pi (hors du répertoire de travail du runner GitHub Actions). En production, les secrets sont lus depuis `/home/matis/portfolio-data/.env` (ou via les secrets GitHub Actions si absents).
-
-## Déploiement sur Raspberry Pi
-
-Chaque push sur `main` déclenche `.github/workflows/deploy.yml` sur le runner self-hosted :
-
-1. Préparation de `/home/matis/portfolio-data/` (`uploads/`, `backups/`) et chargement de `/home/matis/portfolio-data/.env`.
-2. Build de l'image Docker multi-stage avec le `GIT_SHA` du commit.
-3. Redémarrage du conteneur via `docker compose up -d --remove-orphans` (port exposé uniquement sur `127.0.0.1:3000` pour `cloudflared`, limite mémoire `512m`, volume `/home/matis/portfolio-data:/app/data`).
-4. Vérification automatique de `http://127.0.0.1:3000/api/health` avant nettoyage des anciennes images et du cache de build (`docker image prune -f` et `docker builder prune --keep-storage 2GB -f`).
+- Site : [matis-chedru.fr](https://matis-chedru.fr)
+- LinkedIn : [linkedin.com/in/matis-chedru](https://www.linkedin.com/in/matis-chedru/)
+- Email : matis.chedru@gmail.com
