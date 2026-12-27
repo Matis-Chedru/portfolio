@@ -12,17 +12,10 @@ import {
   Printer,
   Table2,
 } from 'lucide-react';
-import { competenciesData, getCompetencyByCode, levelMeta } from '../data/learningPortfolio';
+import { competenciesData, getCompetencyByCode } from '../data/learningPortfolio';
 import { getProjectBySlug, projectsData } from '../data/projects';
 import { profileData } from '../data/profile';
 import useDocumentTitle from '../hooks/useDocumentTitle';
-
-const LEVEL_FILTERS = [
-  { id: 'all', label: 'Tous' },
-  { id: 'maitrise', label: 'Maîtrisé' },
-  { id: 'acquis', label: 'Acquis' },
-  { id: 'en_cours', label: 'En cours' },
-];
 
 const SHORT_PROJECT_LABELS = {
   'sae-alumni-prea': 'Alumni PREA',
@@ -33,69 +26,6 @@ const SHORT_PROJECT_LABELS = {
   'blackjack-java-engine': 'Blackjack',
 };
 
-function LevelBadge({ level, compact = false }) {
-  const meta = levelMeta[level] || levelMeta.acquis;
-
-  if (level === 'maitrise') {
-    return (
-      <span
-        className={`inline-flex items-center gap-1.5 rounded-full border border-accentGreen bg-accentGreen text-onAccentGreen font-mono font-semibold shrink-0 ${
-          compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px]'
-        }`}
-      >
-        <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
-        {meta.short}
-      </span>
-    );
-  }
-
-  if (level === 'acquis') {
-    return (
-      <span
-        className={`inline-flex items-center gap-1.5 rounded-full border border-accentGreen/60 text-accentGreen bg-bgBase font-mono shrink-0 ${
-          compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px]'
-        }`}
-      >
-        <span className="w-1.5 h-1.5 rounded-full border border-accentGreen" aria-hidden="true" />
-        {meta.short}
-      </span>
-    );
-  }
-
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-accentPink/60 text-accentPink bg-bgBase font-mono shrink-0 ${
-        compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px]'
-      }`}
-    >
-      <span className="w-1.5 h-1.5 rounded-full bg-accentPink/75" aria-hidden="true" />
-      {meta.short}
-    </span>
-  );
-}
-
-function PrintLevelTag({ level }) {
-  if (level === 'maitrise') {
-    return (
-      <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono font-semibold bg-[#277e16] text-white">
-        Maîtrisé
-      </span>
-    );
-  }
-  if (level === 'acquis') {
-    return (
-      <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono border border-[#277e16] text-[#277e16]">
-        Acquis
-      </span>
-    );
-  }
-  return (
-    <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono border border-[#c43384] text-[#c43384]">
-      En cours
-    </span>
-  );
-}
-
 export default function LearningPortfolio() {
   useDocumentTitle("Portfolio d'apprentissage");
 
@@ -103,7 +33,6 @@ export default function LearningPortfolio() {
   const location = useLocation();
 
   const [viewMode, setViewMode] = useState('detailed');
-  const [levelFilter, setLevelFilter] = useState('all');
 
   const hashId = location.hash ? location.hash.replace('#', '') : '';
 
@@ -167,7 +96,6 @@ export default function LearningPortfolio() {
 
   const handleJumpToAC = (compCode, acId) => {
     setViewMode('detailed');
-    setLevelFilter('all');
     setSearchParams({ comp: compCode }, { replace: true });
     setOpenMap({ [acId]: true });
     setTimeout(() => {
@@ -185,10 +113,7 @@ export default function LearningPortfolio() {
 
   const isACOpen = (id) => (openMap[id] !== undefined ? openMap[id] : id === hashId);
 
-  const visibleACs = useMemo(() => {
-    if (levelFilter === 'all') return activeComp.criticalLearnings;
-    return activeComp.criticalLearnings.filter((ac) => ac.level === levelFilter);
-  }, [activeComp, levelFilter]);
+  const visibleACs = activeComp.criticalLearnings;
 
   const allOpen = visibleACs.length > 0 && visibleACs.every((ac) => isACOpen(ac.id));
 
@@ -200,32 +125,20 @@ export default function LearningPortfolio() {
     setOpenMap(next);
   };
 
-  const globalStats = useMemo(() => {
-    const allACs = competenciesData.flatMap((c) => c.criticalLearnings);
-    return {
-      total: allACs.length,
-      maitrise: allACs.filter((a) => a.level === 'maitrise').length,
-      acquis: allACs.filter((a) => a.level === 'acquis').length,
-      en_cours: allACs.filter((a) => a.level === 'en_cours').length,
-    };
-  }, []);
+  const totalACs = useMemo(
+    () => competenciesData.reduce((sum, c) => sum + c.criticalLearnings.length, 0),
+    []
+  );
 
   const matrixRows = useMemo(() => {
     const rows = [];
     for (const comp of competenciesData) {
       for (const ac of comp.criticalLearnings) {
-        if (levelFilter === 'all' || ac.level === levelFilter) {
-          rows.push({ comp, ac });
-        }
+        rows.push({ comp, ac });
       }
     }
     return rows;
-  }, [levelFilter]);
-
-  const filterCount = (id) => {
-    if (id === 'all') return globalStats.total;
-    return globalStats[id] ?? 0;
-  };
+  }, []);
 
   return (
     <div className="w-full max-w-6xl pt-28 md:pt-36 pb-24 print:p-0 print:m-0 print:max-w-none flex flex-col gap-10 print:gap-0">
@@ -255,32 +168,26 @@ export default function LearningPortfolio() {
           </h1>
           <p className="max-w-3xl text-inkSecondary text-sm sm:text-base leading-relaxed">
             Suivi des <strong>Composantes Essentielles (CE)</strong> et des{' '}
-            <strong>Apprentissages Critiques (AC)</strong> de niveau 2 du BUT Informatique, en priorité sur les 3 compétences qui s’arrêtent au niveau 2 en RACDV (C3 Administrer, C4 Gérer, C5 Conduire). Pour chaque point, je renvoie vers mes projets et j’indique franchement ce qu’il me reste à travailler.
+            <strong>Apprentissages Critiques (AC)</strong> de niveau 2 du BUT Informatique, en priorité sur les 3 compétences qui s’arrêtent au niveau 2 en RACDV (C3 Administrer, C4 Gérer, C5 Conduire). Pour chaque point, je renvoie vers mes projets et j’indique ce qu’il me reste à approfondir.
           </p>
 
           <div className="flex flex-wrap items-center gap-2.5 pt-2 text-xs font-mono">
             <span className="px-3 py-1 rounded-full bg-bgElevated border border-borderSubtle text-inkSecondary">
-              {globalStats.total} AC documentés
+              {totalACs} AC documentés
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-accentGreen bg-accentGreen text-onAccentGreen font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
-              {globalStats.maitrise} Maîtrisés
+            <span className="px-3 py-1 rounded-full border border-accentGreen/45 text-accentGreen bg-bgBase">
+              3 compétences Niveau 2 (RACDV)
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-accentGreen/60 text-accentGreen bg-bgBase">
-              <span className="w-1.5 h-1.5 rounded-full border border-accentGreen" aria-hidden="true" />
-              {globalStats.acquis} Acquis
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-accentPink/60 text-accentPink bg-bgBase">
-              <span className="w-1.5 h-1.5 rounded-full bg-accentPink/75" aria-hidden="true" />
-              {globalStats.en_cours} En cours d’acquisition
+            <span className="px-3 py-1 rounded-full border border-accentPink/45 text-accentPink bg-bgBase">
+              3 majeures RACDV
             </span>
           </div>
         </motion.div>
 
-        {/* Controls: View mode + Level filter */}
+        {/* Controls: View mode */}
         <section
-          className="surface-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-          aria-label="Options d'affichage et filtres"
+          className="surface-card p-4 flex flex-wrap items-center justify-between gap-4"
+          aria-label="Mode d'affichage"
         >
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Mode de vue">
             <button
@@ -307,39 +214,8 @@ export default function LearningPortfolio() {
               }`}
             >
               <Table2 size={15} />
-              Vue Matrice ({globalStats.total} AC × {projectsData.length} projets)
+              Vue Matrice ({totalACs} AC × {projectsData.length} projets)
             </button>
-          </div>
-
-          <div
-            className="flex flex-wrap items-center gap-1.5"
-            role="group"
-            aria-label="Filtrer par niveau d'acquisition"
-          >
-            <span className="text-[11px] font-mono uppercase tracking-wider text-inkMuted mr-1">
-              Niveau :
-            </span>
-            {LEVEL_FILTERS.map((flt) => {
-              const active = levelFilter === flt.id;
-              return (
-                <button
-                  key={flt.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setLevelFilter(flt.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-inkPrimary text-bgBase border-inkPrimary font-semibold'
-                      : 'bg-bgElevated/70 text-inkSecondary border-borderSubtle hover:text-inkPrimary hover:border-borderStrong'
-                  }`}
-                >
-                  {flt.label}{' '}
-                  <span className={active ? 'opacity-80' : 'text-inkMuted'}>
-                    ({filterCount(flt.id)})
-                  </span>
-                </button>
-              );
-            })}
           </div>
         </section>
 
@@ -351,114 +227,95 @@ export default function LearningPortfolio() {
                   Matrice AC × Projets
                 </h2>
                 <p className="text-sm text-inkSecondary mt-0.5">
-                  Cliquez sur un AC pour ouvrir sa réflexion détaillée, ou sur un point vert pour consulter la fiche projet associée.
+                  Cliquez sur un AC pour ouvrir sa réflexion détaillée, ou sur un repère vert pour consulter la fiche projet associée.
                 </p>
               </div>
               <span className="font-mono text-xs text-inkMuted">
-                {matrixRows.length} / {globalStats.total} AC affichés
+                {matrixRows.length} AC · {projectsData.length} projets
               </span>
             </div>
 
-            {matrixRows.length === 0 ? (
-              <div className="p-8 text-center space-y-3 border border-borderSubtle rounded-xl bg-bgElevated/40">
-                <p className="text-sm text-inkSecondary">
-                  Aucun AC ne correspond au filtre sélectionné.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setLevelFilter('all')}
-                  className="px-3.5 py-2 rounded-lg bg-inkPrimary text-bgBase text-xs font-semibold cursor-pointer"
-                >
-                  Réinitialiser le filtre
-                </button>
-              </div>
-            ) : (
-              <div className="overflow-x-auto -mx-2 px-2">
-                <table className="w-full min-w-[760px] border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-borderStrong text-[11px] font-mono uppercase tracking-wider text-inkMuted">
-                      <th className="py-3 pr-4">Compétence & AC</th>
-                      <th className="py-3 px-3">Niveau</th>
-                      {projectsData.map((proj) => (
-                        <th key={proj.slug} className="py-3 px-2 text-center font-normal">
-                          <Link
-                            to={`/projets/${proj.slug}`}
-                            className="inline-block text-inkSecondary hover:text-accentPink transition-colors font-semibold normal-case tracking-normal"
-                            title={proj.title}
-                          >
-                            {SHORT_PROJECT_LABELS[proj.slug] || proj.title}
-                          </Link>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-borderSubtle text-sm">
-                    {matrixRows.map(({ comp, ac }) => (
-                      <tr key={ac.id} className="hover:bg-bgElevated/45 transition-colors">
-                        <td className="py-3 pr-4 align-top">
-                          <button
-                            type="button"
-                            onClick={() => handleJumpToAC(comp.code, ac.id)}
-                            className="text-left group cursor-pointer space-y-1"
-                          >
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span
-                                className={`px-1.5 py-0.5 rounded font-mono text-[10px] border ${
-                                  comp.stopsAtLevel2
-                                    ? 'border-accentGreen/45 text-accentGreen'
-                                    : 'border-accentPink/45 text-accentPink'
-                                }`}
-                              >
-                                {comp.code}
-                              </span>
-                              <span className="font-mono text-xs font-semibold text-inkPrimary group-hover:text-accentPink transition-colors">
-                                {ac.code}
-                              </span>
-                              {ac.ceCodes?.map((ce) => (
-                                <span
-                                  key={ce}
-                                  title={ceTextMap[ce] || ce}
-                                  className="px-1.5 py-0.5 rounded bg-bgElevated border border-borderSubtle font-mono text-[10px] text-inkMuted"
-                                >
-                                  {ce}
-                                </span>
-                              ))}
-                            </div>
-                            <p className="text-xs sm:text-[13px] text-inkSecondary group-hover:text-inkPrimary transition-colors leading-snug max-w-md">
-                              {ac.title}
-                            </p>
-                          </button>
-                        </td>
-                        <td className="py-3 px-3 align-middle">
-                          <LevelBadge level={ac.level} compact />
-                        </td>
-                        {projectsData.map((proj) => {
-                          const linked = ac.projectSlugs.includes(proj.slug);
-                          return (
-                            <td key={proj.slug} className="py-3 px-2 text-center align-middle">
-                              {linked ? (
-                                <Link
-                                  to={`/projets/${proj.slug}`}
-                                  aria-label={`${ac.id} illustré par ${proj.title}`}
-                                  title={`Voir ${proj.title}`}
-                                  className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-accentGreen/15 border border-accentGreen/50 text-accentGreen hover:bg-accentGreen hover:text-onAccentGreen transition-colors"
-                                >
-                                  <Check size={14} strokeWidth={2.5} />
-                                </Link>
-                              ) : (
-                                <span className="text-inkMuted/35 font-mono text-xs" aria-hidden="true">
-                                  ·
-                                </span>
-                              )}
-                            </td>
-                          );
-                        })}
-                      </tr>
+            <div className="overflow-x-auto -mx-2 px-2">
+              <table className="w-full min-w-[720px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-borderStrong text-[11px] font-mono uppercase tracking-wider text-inkMuted">
+                    <th className="py-3 pr-4">Compétence & AC</th>
+                    {projectsData.map((proj) => (
+                      <th key={proj.slug} className="py-3 px-2 text-center font-normal">
+                        <Link
+                          to={`/projets/${proj.slug}`}
+                          className="inline-block text-inkSecondary hover:text-accentPink transition-colors font-semibold normal-case tracking-normal"
+                          title={proj.title}
+                        >
+                          {SHORT_PROJECT_LABELS[proj.slug] || proj.title}
+                        </Link>
+                      </th>
                     ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-borderSubtle text-sm">
+                  {matrixRows.map(({ comp, ac }) => (
+                    <tr key={ac.id} className="hover:bg-bgElevated/45 transition-colors">
+                      <td className="py-3 pr-4 align-top">
+                        <button
+                          type="button"
+                          onClick={() => handleJumpToAC(comp.code, ac.id)}
+                          className="text-left group cursor-pointer space-y-1"
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`px-1.5 py-0.5 rounded font-mono text-[10px] border ${
+                                comp.stopsAtLevel2
+                                  ? 'border-accentGreen/45 text-accentGreen'
+                                  : 'border-accentPink/45 text-accentPink'
+                              }`}
+                            >
+                              {comp.code}
+                            </span>
+                            <span className="font-mono text-xs font-semibold text-inkPrimary group-hover:text-accentPink transition-colors">
+                              {ac.code}
+                            </span>
+                            {ac.ceCodes?.map((ce) => (
+                              <span
+                                key={ce}
+                                title={ceTextMap[ce] || ce}
+                                className="px-1.5 py-0.5 rounded bg-bgElevated border border-borderSubtle font-mono text-[10px] text-inkMuted"
+                              >
+                                {ce}
+                              </span>
+                            ))}
+                          </div>
+                          <p className="text-xs sm:text-[13px] text-inkSecondary group-hover:text-inkPrimary transition-colors leading-snug max-w-md">
+                            {ac.title}
+                          </p>
+                        </button>
+                      </td>
+                      {projectsData.map((proj) => {
+                        const linked = ac.projectSlugs.includes(proj.slug);
+                        return (
+                          <td key={proj.slug} className="py-3 px-2 text-center align-middle">
+                            {linked ? (
+                              <Link
+                                to={`/projets/${proj.slug}`}
+                                aria-label={`${ac.id} illustré par ${proj.title}`}
+                                title={`Voir ${proj.title}`}
+                                className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-accentGreen/15 border border-accentGreen/50 text-accentGreen hover:bg-accentGreen hover:text-onAccentGreen transition-colors"
+                              >
+                                <Check size={14} strokeWidth={2.5} />
+                              </Link>
+                            ) : (
+                              <span className="text-inkMuted/35 font-mono text-xs" aria-hidden="true">
+                                ·
+                              </span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         ) : (
           <>
@@ -582,8 +439,7 @@ export default function LearningPortfolio() {
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <h3 className="font-display text-xl sm:text-2xl font-bold text-inkPrimary">
-                      Apprentissages Critiques ({visibleACs.length}
-                      {levelFilter !== 'all' ? ` / ${activeComp.criticalLearnings.length}` : ''})
+                      Apprentissages Critiques ({visibleACs.length})
                     </h3>
                     {visibleACs.length > 0 && (
                       <button
@@ -596,70 +452,55 @@ export default function LearningPortfolio() {
                     )}
                   </div>
 
-                  {visibleACs.length === 0 ? (
-                    <div className="surface-card p-7 text-center space-y-3">
-                      <p className="text-sm text-inkSecondary">
-                        Aucun AC de {activeComp.code} n’a le niveau sélectionné.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setLevelFilter('all')}
-                        className="px-4 py-2 rounded-xl bg-inkPrimary text-bgBase text-xs font-semibold cursor-pointer hover:opacity-90 transition-opacity"
-                      >
-                        Afficher tous les niveaux
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {visibleACs.map((ac) => {
-                        const isOpen = isACOpen(ac.id);
-                        const panelId = `${ac.id}-panel`;
-                        const linkedProjects = ac.projectSlugs
-                          .map((s) => getProjectBySlug(s))
-                          .filter(Boolean);
+                  <div className="space-y-3">
+                    {visibleACs.map((ac) => {
+                      const isOpen = isACOpen(ac.id);
+                      const panelId = `${ac.id}-panel`;
+                      const linkedProjects = ac.projectSlugs
+                        .map((s) => getProjectBySlug(s))
+                        .filter(Boolean);
 
-                        return (
-                          <div
-                            key={ac.id}
-                            id={ac.id}
-                            className={`scroll-mt-24 surface-card overflow-hidden transition-colors ${
-                              isOpen ? 'border-borderStrong' : ''
-                            }`}
+                      return (
+                        <div
+                          key={ac.id}
+                          id={ac.id}
+                          className={`scroll-mt-24 surface-card overflow-hidden transition-colors ${
+                            isOpen ? 'border-borderStrong' : ''
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => toggleAC(ac.id)}
+                            aria-expanded={isOpen}
+                            aria-controls={panelId}
+                            className="w-full p-5 sm:p-6 flex items-start sm:items-center justify-between gap-4 text-left cursor-pointer hover:bg-bgElevated/40 transition-colors"
                           >
-                            <button
-                              type="button"
-                              onClick={() => toggleAC(ac.id)}
-                              aria-expanded={isOpen}
-                              aria-controls={panelId}
-                              className="w-full p-5 sm:p-6 flex items-start sm:items-center justify-between gap-4 text-left cursor-pointer hover:bg-bgElevated/40 transition-colors"
-                            >
-                              <div className="space-y-1.5 flex-grow">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-mono text-xs font-semibold text-accentPink">
-                                    {ac.code}
+                            <div className="space-y-1.5 flex-grow">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-mono text-xs font-semibold text-accentPink">
+                                  {ac.code}
+                                </span>
+                                {ac.ceCodes?.map((ceCode) => (
+                                  <span
+                                    key={ceCode}
+                                    title={ceTextMap[ceCode] || ceCode}
+                                    className="px-2 py-0.5 rounded-md bg-bgElevated border border-borderSubtle font-mono text-[10.5px] text-inkSecondary"
+                                  >
+                                    {ceCode}
                                   </span>
-                                  <LevelBadge level={ac.level} />
-                                  {ac.ceCodes?.map((ceCode) => (
-                                    <span
-                                      key={ceCode}
-                                      title={ceTextMap[ceCode] || ceCode}
-                                      className="px-2 py-0.5 rounded-md bg-bgElevated border border-borderSubtle font-mono text-[10.5px] text-inkSecondary"
-                                    >
-                                      {ceCode}
-                                    </span>
-                                  ))}
-                                </div>
-                                <h4 className="font-display font-bold text-base sm:text-lg text-inkPrimary leading-snug">
-                                  {ac.title}
-                                </h4>
+                                ))}
                               </div>
-                              <ChevronDown
-                                size={19}
-                                className={`text-inkMuted shrink-0 mt-1 sm:mt-0 transition-transform duration-200 ${
-                                  isOpen ? 'rotate-180 text-inkPrimary' : ''
-                                }`}
-                              />
-                            </button>
+                              <h4 className="font-display font-bold text-base sm:text-lg text-inkPrimary leading-snug">
+                                {ac.title}
+                              </h4>
+                            </div>
+                            <ChevronDown
+                              size={19}
+                              className={`text-inkMuted shrink-0 mt-1 sm:mt-0 transition-transform duration-200 ${
+                                isOpen ? 'rotate-180 text-inkPrimary' : ''
+                              }`}
+                            />
+                          </button>
 
                             {isOpen && (
                               <div
@@ -733,11 +574,10 @@ export default function LearningPortfolio() {
                                 )}
                               </div>
                             )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </motion.section>
             </AnimatePresence>
@@ -757,8 +597,7 @@ export default function LearningPortfolio() {
             </span>
           </div>
           <p className="text-xs text-zinc-700 leading-relaxed">
-            Dossier complet des 6 compétences de niveau 2 ({globalStats.total} Apprentissages Critiques :{' '}
-            {globalStats.maitrise} Maîtrisés, {globalStats.acquis} Acquis, {globalStats.en_cours} En cours d’acquisition).
+            Dossier complet des 6 compétences de niveau 2 ({totalACs} Apprentissages Critiques).
           </p>
         </header>
 
@@ -800,7 +639,6 @@ export default function LearningPortfolio() {
                           <span className="font-mono text-[10px] font-bold text-[#c43384]">
                             {comp.code} · {ac.code}
                           </span>
-                          <PrintLevelTag level={ac.level} />
                           {ac.ceCodes?.map((ce) => (
                             <span
                               key={ce}

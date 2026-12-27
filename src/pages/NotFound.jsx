@@ -19,7 +19,7 @@ export default function NotFound() {
             Rien à cette adresse
           </h1>
           <p className="text-sm sm:text-base text-inkSecondary leading-relaxed max-w-md mx-auto">
-            La page que tu cherches n&apos;existe pas ou a été déplacée. Tu peux repartir de l&apos;accueil, parcourir mes projets ou tenter une partie d&apos;IUT Guessr.
+            La page que vous cherchez n&apos;existe pas ou a été déplacée. Vous pouvez repartir de l&apos;accueil, parcourir mes projets ou lancer une partie d&apos;IUT Guessr.
           </p>
         </div>
 

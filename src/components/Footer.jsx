@@ -11,7 +11,6 @@ import {
   Mail,
   RefreshCw,
   Server,
-  Shield,
   X,
 } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
@@ -234,14 +233,9 @@ function StatusModal({ status, loading, onRefresh, onClose }) {
           <span className="font-mono text-[11px] text-inkMuted">
             Déploiement continu sur push main
           </span>
-          <Link
-            to="/admin"
-            onClick={onClose}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-inkSecondary hover:text-inkPrimary transition-colors"
-          >
-            <Shield size={13} />
-            Espace Admin
-          </Link>
+          <span className="font-mono text-[11px] text-inkMuted">
+            matis-chedru.fr
+          </span>
         </div>
       </div>
     </div>
@@ -372,12 +366,6 @@ export default function Footer() {
             </Link>
             <Link to="/contact" className="hover:text-inkPrimary transition-colors">
               Contact
-            </Link>
-            <Link
-              to="/admin"
-              className="text-xs font-mono text-inkMuted hover:text-inkPrimary transition-colors"
-            >
-              Admin
             </Link>
           </nav>
 

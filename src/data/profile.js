@@ -24,12 +24,12 @@ export const profileData = {
 
   story: [
     "J'ai fait une bonne partie du collège et du lycée au CNED pendant que je vivais en Asie du Sud-Est. Travailler seul à distance oblige vite à s'organiser quand on bloque. De retour à La Réunion, j'ai passé un Bac STI2D option SIN (mention Bien), puis commencé un BTS SIO SLAM où j'ai pris mes premières bases en Java, PHP et SQL.",
-    "Ensuite, je suis parti au Québec pour une première année de DEC Informatique au Cégep Beauce-Appalaches. J'y ai découvert le C# et parlé anglais tous les jours. Comme des changements administratifs rendaient la reconnaissance du diplôme incertaine en France, je suis rentré pour rejoindre le BUT Informatique à Montpellier, en parcours RACDV.",
-    "Ce qui me plaît en informatique, c'est surtout de bricoler des trucs qui servent vraiment. À côté des cours, je fais tourner mes services sous Linux et Docker sur mon Raspberry Pi, je participe à des game jams et je fais de la photo. Ça finit souvent par se croiser, comme pour mes scripts Python de tri photo ou IUT Guessr.",
+    "Ensuite, je suis parti au Québec pour une première année de DEC Informatique au Cégep Beauce-Appalaches. J'y ai découvert le C# et vécu une première expérience seul à l'étranger. Comme des changements administratifs rendaient la reconnaissance du diplôme incertaine en France, je suis rentré pour rejoindre le BUT Informatique à Montpellier, en parcours RACDV.",
+    "Ce que j'aime en informatique, c'est construire des projets complets qui servent vraiment, pas seulement enchaîner des exercices isolés. En dehors des cours, j'héberge mes propres services sous Linux et Docker sur un Raspberry Pi, je participe à des game jams et je fais de la photo. Ces centres d'intérêt se croisent souvent : c'est comme ça que sont nés mon script Python de tri photo et IUT Guessr.",
   ],
 
   postButGoal:
-    "Après le BUT, je veux bosser comme développeur. Logiciel, web (back-end ou full-stack) ou jeu vidéo, les trois m'intéressent et je ne veux pas m'enfermer trop tôt dans une case. Je veux surtout bosser en équipe sur du concret et continuer à apprendre.",
+    "Après le BUT, je vise un poste de développeur. Logiciel, web (back-end ou full-stack) ou jeu vidéo, les trois domaines m'intéressent et je ne veux pas m'enfermer trop tôt dans une seule spécialité. Je cherche surtout une équipe avec de vrais projets techniques sur lesquels continuer à progresser.",
 
   skillGroups: [
     {
@@ -65,7 +65,7 @@ export const profileData = {
       degree: 'DEC Informatique (1re année)',
       school: 'Cégep Beauce-Appalaches, Saint-Georges (Québec)',
       period: '2024 - 2025',
-      details: 'Développement logiciel (C#), bases de données et immersion anglophone.',
+      details: 'Développement logiciel (C#) et bases de données.',
     },
     {
       degree: 'BTS SIO - Option SLAM (1er semestre)',
@@ -100,7 +100,7 @@ export const profileData = {
 
   languages: [
     { name: 'Français', level: 'Langue maternelle' },
-    { name: 'Anglais', level: 'B2 (technique et courant, 1 an au Canada)' },
+    { name: 'Anglais', level: 'B2 (technique et courant)' },
   ],
 
   interests: [
@@ -118,8 +118,8 @@ export const profileData = {
       context: 'IUT de Montpellier-Sète | Équipe de 6 (Agile Scrum)',
       stack: ['PHP 8.4', 'PostgreSQL', 'Docker', 'Bulma', 'Scrum'],
       highlights: [
-        "Appli MVC PHP maison développée en équipe de 6 (sprints Scrum, GitLab, revues avec le client PREA) pour centraliser les diplômés des 8 départements de l'IUT.",
-        "Ma part (~21 %) : Docker et déploiement webinfo, blocage anti brute-force, candidature publique + suivi, doublons multi-départements (ON CONFLICT), révision et module Offres complet.",
+        "Application MVC PHP codée sans framework en équipe de 6 (4 sprints Scrum, GitLab, revues avec le client PREA) pour centraliser les diplômés des 8 départements de l'IUT.",
+        "Ma part (~21 %) : environnement Docker et mise en ligne sur le serveur de l'IUT, connexion anti brute-force, candidature avec suivi, gestion des doublons multi-départements, revue des demandes et module Offres complet.",
       ],
     },
     dominion: {
@@ -130,7 +130,7 @@ export const profileData = {
       stack: ['Java 21', 'JavaFX', 'WebSockets', 'JUnit 5'],
       highlights: [
         'Moteur de deck-building en Java (MVC, Observer, Façade) relié à un client graphique JavaFX via WebSockets Tyrus.',
-        'Contrôleur de partie, refactoring des cartes d’attaque (AttackCard) et vérification des règles avec JUnit 5.',
+        'Contrôleur de partie, factorisation des cartes d’attaque en orienté objet et vérification des règles avec JUnit 5.',
       ],
     },
     portfolio: {
@@ -140,8 +140,8 @@ export const profileData = {
       context: 'Projet personnel',
       stack: ['React 19', 'Node 20', 'Express 5', 'SQLite', 'Docker', 'Cloudflare Tunnel'],
       highlights: [
-        'Site React 19 (fond 3D Three.js, galerie photo EXIF avec upload mobile, CV Studio A4, espace admin) relié à une API Node 20 / Express 5, SQLite (sql.js) et Sharp.',
-        'Déployé sous Docker sur Raspberry Pi via GitHub Actions (runner self-hosted), exposé par Cloudflare Tunnel (zéro port ouvert) avec sauvegardes quotidiennes SQLite vers Google Drive (rclone + systemd).',
+        'Application React 19 (fond 3D Three.js, galerie photo avec lecture EXIF et import mobile, CV Studio A4) reliée à un serveur Node 20 / Express 5, SQLite et Sharp.',
+        'Déployé sous Docker sur Raspberry Pi via GitHub Actions, exposé en HTTPS par Cloudflare Tunnel (zéro port ouvert) avec sauvegardes nocturnes sur Google Drive.',
       ],
     },
     blackjack: {

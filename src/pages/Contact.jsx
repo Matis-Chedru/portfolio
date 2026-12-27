@@ -145,7 +145,7 @@ export default function Contact() {
       if (res.status === 429) {
         setSubmitError(
           data.error ||
-            'Trop de messages envoyés en peu de temps. Réessaie dans quelques minutes ou écris-moi directement par email.'
+            'Trop de messages envoyés en peu de temps. Réessayez dans quelques minutes ou écrivez-moi directement par email.'
         );
         setShowMailtoFallback(true);
         return;
@@ -156,7 +156,7 @@ export default function Contact() {
           setSubmitError(data.error);
         } else {
           setSubmitError(
-            'Le serveur de contact est indisponible pour le moment. Tu peux m’envoyer ton message directement par email.'
+            'Le serveur de contact est indisponible pour le moment. Vous pouvez m’envoyer votre message directement par email.'
           );
           setShowMailtoFallback(true);
         }
@@ -167,7 +167,7 @@ export default function Contact() {
       setForm(INITIAL_FORM);
     } catch {
       setSubmitError(
-        'Impossible de joindre le serveur. Tu peux ouvrir ta messagerie avec ton texte déjà prêt.'
+        'Impossible de joindre le serveur. Vous pouvez ouvrir votre messagerie avec votre texte déjà prêt.'
       );
       setShowMailtoFallback(true);
     } finally {
@@ -184,13 +184,13 @@ export default function Contact() {
         className="space-y-4 border-l-2 border-accentPink pl-5 sm:pl-6"
       >
         <p className="font-mono text-xs uppercase tracking-widest text-accentPink">
-          Échanger &amp; collaborer
+          Me contacter
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-bold text-inkPrimary">
           Contact
         </h1>
         <p className="max-w-2xl text-inkSecondary text-sm sm:text-base leading-relaxed">
-          Je cherche un <strong>stage de développeur (avril à juillet 2027)</strong> ou une <strong>alternance (2027-2028)</strong> autour de Montpellier ou en hybride. Tu peux m’écrire ici directement pour parler d’un poste ou d’un projet.
+          Je cherche un <strong>stage de développeur (avril à juillet 2027)</strong> ou une <strong>alternance (2027-2028)</strong> autour de Montpellier ou en hybride. Vous pouvez m’écrire ici directement pour parler d’un poste ou d’un projet.
         </p>
       </motion.div>
 
@@ -307,7 +307,7 @@ export default function Contact() {
                   Message envoyé et enregistré
                 </h2>
                 <p className="text-sm text-inkSecondary max-w-md mx-auto">
-                  Merci pour ton message. Il est bien arrivé dans ma boîte de réception, je te réponds dès que possible.
+                  Merci pour votre message. Il est bien arrivé dans ma boîte de réception, je vous réponds dès que possible.
                 </p>
               </div>
               <button
@@ -356,7 +356,7 @@ export default function Contact() {
                     maxLength={120}
                     value={form.name}
                     onChange={handleChange}
-                    placeholder="Ton nom"
+                    placeholder="Votre nom"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border border-borderStrong text-sm text-inkPrimary placeholder:text-inkMuted focus:outline-none focus:border-accentGreen transition-colors"
                   />
                 </label>
@@ -422,7 +422,7 @@ export default function Contact() {
                   maxLength={3000}
                   value={form.message}
                   onChange={handleChange}
-                  placeholder="Trop beau le portfolio ! J’aimerais te proposer un stage ou un projet..."
+                  placeholder="Bonjour Matis, je vous contacte au sujet d’un stage ou d’un projet..."
                   className="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border border-borderStrong text-sm text-inkPrimary placeholder:text-inkMuted focus:outline-none focus:border-accentGreen transition-colors resize-y"
                 />
               </label>
@@ -468,7 +468,7 @@ export default function Contact() {
               </div>
 
               <p className="text-[11px] text-inkMuted leading-relaxed pt-1 border-t border-borderSubtle">
-                Les informations servent uniquement à te répondre. Elles ne sont ni partagées ni réutilisées ailleurs.
+                Les informations servent uniquement à vous répondre. Elles ne sont ni partagées ni réutilisées ailleurs.
               </p>
             </form>
           )}

@@ -2,7 +2,7 @@ export const projectsData = [
   {
     slug: 'portfolio-auto-heberge',
     title: 'Portfolio auto-hébergé',
-    subtitle: 'Site React / Express 5 / SQLite hébergé chez moi sur Raspberry Pi, derrière un tunnel Cloudflare, avec CI/CD et backups Drive.',
+    subtitle: 'Site React, Express et SQLite hébergé chez moi sur Raspberry Pi, déployé automatiquement depuis GitHub et sauvegardé chaque nuit.',
     category: 'Personnel',
     contextBadge: 'Projet personnel · En ligne',
     coverImage: '/photos/waves-cliff.webp',
@@ -25,53 +25,53 @@ export const projectsData = [
     ],
     featured: true,
     summary:
-      "Site codé sans template et hébergé sur mon Raspberry Pi à la maison. Le front React 19 tourne avec un back-end Node 20 / Express 5 et SQLite dans un seul conteneur Docker, exposé sur matis-chedru.fr via Cloudflare Tunnel, déployé automatiquement depuis GitHub et sauvegardé chaque nuit sur Google Drive.",
+        "J'ai codé ce portfolio de zéro sans partir d'un template, puis je l'ai mis en ligne directement depuis mon Raspberry Pi à la maison. Le site tourne dans un conteneur Docker derrière un tunnel Cloudflare, se met à jour tout seul dès que je pousse sur GitHub et sauvegarde ses données sur Google Drive.",
     context:
-      "Je ne voulais ni d'un template générique ni d'un hébergement tout géré où tout est caché. L'idée était de monter mon propre site de A à Z sur un Raspberry Pi, de comprendre une vraie mise en prod (nom de domaine, reverse tunnel, conteneurisation, sécurité, sauvegardes) et de pouvoir ajouter mes photos depuis mon téléphone sans toucher au code.",
+        "Je ne voulais ni utiliser un template tout fait ni poser mon site sur un hébergeur qui gère tout en coulisses. L'objectif était de comprendre concrètement comment fonctionne une mise en production complète, du nom de domaine jusqu'aux sauvegardes. Je voulais aussi pouvoir ajouter mes photos depuis mon téléphone sans avoir à toucher au code.",
     objectives: [
-      'Avoir une identité visuelle propre (mode sombre Nuit et mode clair Papier, vague 3D en fond, navigation rapide Ctrl+K).',
-      'Gérer mes photos et mes messages de contact depuis une vraie base SQLite avec un espace admin protégé.',
-      'Exposer le site en HTTPS sur matis-chedru.fr sans ouvrir aucun port sur ma box.',
-      'Déployer sur push main et sauvegarder la base automatiquement hors du Pi.',
+      'Construire une interface sobre avec un thème sombre, un thème clair et une navigation rapide au clavier.',
+      'Stocker mes photos et les messages du formulaire de contact dans une base SQLite gérée depuis un espace privé.',
+      'Rendre le site accessible en HTTPS sur matis-chedru.fr sans ouvrir aucun port sur ma box internet.',
+      'Automatiser la mise en ligne à chaque push sur main et planifier des sauvegardes hors du Raspberry Pi.',
     ],
     personalContribution: [
       {
-        title: 'Front-end React 19 & outils intégrés',
+        title: 'Interface React et outils du site',
         detail:
-          "Thèmes sombre/clair par variables CSS RGB, scène Three.js légère en fond (mise en pause quand l'onglet est caché), galerie photo avec lecture EXIF côté navigateur et upload multi-photos sur mobile, CV Studio A4 imprimable, recherche Ctrl+K et tableau de bord /admin.",
+            "J'ai mis en place le changement de thème (Nuit et Papier) avec des variables CSS, un fond 3D léger en Three.js qui se met en pause dès qu'on change d'onglet, et une barre de recherche accessible avec Ctrl+K. Le site embarque aussi ma galerie photo avec envoi depuis mobile, un outil pour générer mon CV au format A4 et un espace d'administration.",
       },
       {
-        title: "API Express 5, SQLite & traitement d'images",
+        title: 'Serveur Express, base SQLite et gestion des images',
         detail:
-          "Un seul serveur Node 20 sert le build Vite et les routes API (/api/photos, /api/contact, /api/status, /api/admin/backup). Les photos uploadées passent par Multer puis Sharp (conversion WebP haute qualité, redimensionnement max 2800 px et suppression des coordonnées GPS EXIF). Auth admin par jeton HMAC, headers Helmet/CSP, rate-limiting par vraie IP client (cf-connecting-ip) et alertes contact sur Discord.",
+            "Plutôt que de séparer le front et le back sur plusieurs services, un seul serveur Node 20 diffuse le site compilé et gère l'API. Quand j'envoie des photos, elles sont passées en WebP avec Sharp, redimensionnées à 2800 px maximum et nettoyées de leurs coordonnées GPS. L'accès admin est protégé par un jeton signé, avec des en-têtes de sécurité, une limitation de requêtes basée sur la vraie IP du visiteur et des notifications Discord pour les nouveaux messages.",
       },
       {
-        title: 'Docker, CI/CD self-hosted & Cloudflare Tunnel',
+        title: 'Conteneur Docker, tunnel Cloudflare et déploiement auto',
         detail:
-          "Dockerfile multi-stage (node:20-slim), conteneur limité à 512 Mo de RAM et bindé uniquement sur 127.0.0.1:3000. Le trafic passe par un Cloudflare Tunnel vers matis-chedru.fr (HTTPS, HTTP/3, redirection www). À chaque push sur main, le runner GitHub Actions sur le Pi reconstruit l'image, vérifie /api/health et purge le vieux cache Docker.",
+            "L'application est construite via un Dockerfile multi-stage puis lancée dans un conteneur plafonné à 512 Mo de RAM, qui n'écoute qu'en local. C'est un tunnel Cloudflare qui expose matis-chedru.fr en HTTPS. Sur le Pi, un runner GitHub Actions reconstruit le conteneur à chaque mise à jour de la branche main, vérifie que le serveur répond bien avant de valider, puis nettoie l'ancien cache Docker.",
       },
       {
-        title: 'Backups automatiques hors site',
+        title: 'Sauvegardes nocturnes hors du Raspberry Pi',
         detail:
-          "Les données vivent hors du dépôt dans /home/matis/portfolio-data. Un timer systemd lance chaque nuit à 3h un script qui fait un snapshot SQLite propre (.backup() en Python), l'envoie avec les uploads sur Google Drive via rclone (rétention 30 jours) et prévient sur Discord en cas de souci.",
+            "Les données et les images sont stockées dans un dossier indépendant du dépôt pour survivre aux redéploiements. Chaque nuit à 3h, un timer systemd lance un script Python qui fait une copie propre de la base SQLite à chaud, synchronise le tout vers Google Drive via rclone avec 30 jours d'historique, et m'envoie une alerte sur Discord en cas d'échec.",
       },
     ],
-    contributionShare: '100 % solo (front-end, API, Docker, déploiement Pi & backups)',
+    contributionShare: 'Projet réalisé seul de bout en bout (code, Docker, serveur Pi et sauvegardes)',
     technicalHighlights: [
       {
-        title: 'Un seul conteneur léger',
+        title: 'Tout faire tenir sur un Raspberry Pi',
         detail:
-          "Express sert le front compilé et l'API, avec SQLite embarqué (sql.js). Pas besoin de lancer un serveur de base séparé, ce qui garde la RAM du Pi très calme.",
+            "En embarquant SQLite directement dans le serveur Express, j'évite de faire tourner un moteur de base de données en plus. Le conteneur reste léger et laisse de la marge pour les autres services qui tournent sur le Pi.",
       },
       {
-        title: 'Zéro port ouvert sur la box',
+        title: 'Le bug des droits root sur les données',
         detail:
-          'Cloudflare Tunnel établit une connexion sortante depuis le Pi. Le serveur écoute seulement sur localhost:3000 et reste invisible depuis internet en direct.',
+            "Au départ, le dossier de données se trouvait dans le répertoire de travail du runner GitHub. Docker y écrivait en root, ce qui faisait planter les déploiements suivants au moment du checkout. Sortir les données dans un volume dédié à côté du dépôt a réglé le problème proprement.",
       },
       {
-        title: 'Données séparées du code',
+        title: 'Alléger la page dès l’arrivée',
         detail:
-          "Au début, le dossier data dans le workspace du runner appartenait à root et cassait les déploiements suivants. Tout a été déplacé dans /home/matis/portfolio-data avec un .env dédié.",
+            "Three.js et le générateur de CV pèsent assez lourd. J'ai découpé le build Vite par morceaux pour que ces scripts ne se chargent que quand le visiteur en a besoin, ce qui garde le premier affichage rapide.",
       },
     ],
     proofs: [
@@ -79,38 +79,38 @@ export const projectsData = [
         type: 'architecture',
         title: 'Chaîne complète de production sur Raspberry Pi',
         caption:
-          "Du navigateur jusqu'aux sauvegardes hors site sur Google Drive. Clique sur une brique pour voir le détail.",
+            "Du navigateur jusqu'aux sauvegardes sur Google Drive. Cliquez sur une brique pour voir le détail.",
         image: null,
         items: [
           {
-            label: 'Navigateur (React 19)',
-            detail: 'SPA Vite avec code splitting, Three.js, CV Studio A4, galerie EXIF et Ctrl+K',
-            more: "Build découpé par chunks (bundle principal allégé), thèmes Nuit et Papier, lecture EXIF directement dans le navigateur et envoi multi-photos depuis téléphone.",
+            label: 'Front React & Vite',
+            detail: "L'interface du site, la galerie photo et le générateur de CV.",
+            more: "Le build est découpé pour éviter de charger Three.js et l'éditeur de CV dès l'arrivée sur la page. Côté galerie, la lecture des infos EXIF se fait directement dans le navigateur pour alléger l'envoi depuis téléphone.",
           },
           {
-            label: 'Cloudflare Tunnel',
-            detail: 'matis-chedru.fr en HTTPS / HTTP/3, redirection www, 0 port ouvert',
-            more: "Le démon cloudflared sur le Pi ouvre un tunnel sortant vers Cloudflare. Le trafic arrive ensuite en local sur 127.0.0.1:3000 sans exposer la box internet.",
+            label: 'Tunnel Cloudflare',
+            detail: 'Expose matis-chedru.fr en HTTPS sans ouvrir de port sur la box.',
+            more: "Le service cloudflared sur le Pi ouvre une connexion sortante chiffrée vers Cloudflare, qui renvoie le trafic en local sur le port 3000. Mon adresse IP reste masquée et la box reste fermée.",
           },
           {
-            label: 'Express 5 & Sécurité',
-            detail: 'API REST, auth HMAC, Helmet/CSP, Multer, Sharp et rate-limiting',
-            more: "Express lit la vraie IP visiteur via trust proxy et cf-connecting-ip. Sharp passe les uploads en WebP haute qualité tout en retirant les métadonnées GPS.",
+            label: 'Serveur Express & sécurité',
+            detail: "Sert l'application, les routes API et le traitement des photos.",
+            more: "Comme tout passe par Cloudflare, Express lit l'en-tête cf-connecting-ip pour appliquer le rate-limiting sur la vraie IP du visiteur. Sharp compresse chaque photo en WebP et retire les données GPS avant stockage.",
           },
           {
-            label: 'SQLite + Volume Pi',
-            detail: 'Base sql.js persistée dans /home/matis/portfolio-data',
-            more: "Les photos, les messages de contact et les fichiers uploadés sont stockés hors du dossier git du runner pour survivre aux redéploiements et éviter les soucis de droits.",
+            label: 'SQLite & volume dédié',
+            detail: 'Stockage léger de la base et des photos hors du code source.',
+            more: "Sortir la base et les images du dossier du runner évite qu'elles soient écrasées lors d'un redéploiement et supprime les conflits de permissions entre Docker et Git.",
           },
           {
-            label: 'GitHub Actions (Pi)',
-            detail: 'Runner self-hosted : build, docker compose up, healthcheck et purge',
-            more: "À chaque push sur main, le workflow charge le .env du Pi, reconstruit l'image, teste /api/health avant de valider et nettoie le vieux cache Docker (cap à 2 Go).",
+            label: 'Déploiement GitHub Actions',
+            detail: 'Reconstruction automatique du conteneur à chaque push sur main.',
+            more: "Le runner installé sur le Pi reconstruit l'image, vérifie que la route de santé répond bien et purge les anciens caches Docker. Ça m'a évité de saturer la carte SD après avoir déjà accumulé 15 Go d'images inutiles.",
           },
           {
-            label: 'Backups Google Drive',
-            detail: 'Snapshot Python sqlite3 .backup() + rclone + timer systemd à 3h',
-            more: "Le script réalise une copie SQLite cohérente à chaud, synchronise les uploads vers Google Drive (rétention 30 jours) et envoie une alerte Discord si un backup échoue.",
+            label: 'Sauvegardes Google Drive',
+            detail: 'Copie automatique de la base et des uploads chaque nuit à 3h.',
+            more: "Au lieu de copier le fichier SQLite brutalement au risque de le corrompre, un script Python utilise .backup() pour faire un snapshot propre, puis rclone envoie le tout sur Drive avec 30 jours d'historique.",
           },
         ],
       },
@@ -118,25 +118,25 @@ export const projectsData = [
         type: 'metrics',
         title: 'Repères de production',
         caption:
-          'Quelques chiffres concrets de la configuration qui tourne actuellement sur matis-chedru.fr.',
+            'Quelques chiffres concrets de la configuration qui tourne actuellement sur matis-chedru.fr.',
         image: null,
         stats: [
-          { value: '512 Mo', label: 'limite RAM du conteneur' },
+          { value: '512 Mo', label: 'plafond RAM du conteneur' },
           { value: '0', label: 'port ouvert sur la box' },
-          { value: '30 j', label: 'rétention backups Drive' },
-          { value: 'RPi', label: 'runner CI/CD self-hosted' },
+          { value: '30 jours', label: 'd’historique sur Drive' },
+          { value: '1', label: 'seul conteneur pour front et API' },
         ],
       },
     ],
     learnings: {
       technical: [
-        'Monter une vraie chaîne de mise en prod sur un Raspberry Pi : Docker multi-stage, runner self-hosted, healthcheck et purge de cache (15 Go récupérés sur la carte SD).',
-        'Sécuriser une API derrière Cloudflare : trust proxy, lecture de cf-connecting-ip pour le rate-limiting, HMAC, CSP Helmet et nettoyage des EXIF GPS avec Sharp.',
-        'Mettre en place des backups SQLite propres sans corrompre la base à chaud (.backup()) puis les envoyer sur Drive via rclone et systemd.',
+        "Gérer une mise en production complète sur une machine perso, y compris les détails qu'on ne voit pas en local comme la purge du cache Docker (15 Go libérés sur la carte SD).",
+        "Sécuriser un serveur placé derrière un proxy Cloudflare : récupérer la vraie IP client pour le rate-limiting, signer l'accès admin et nettoyer les métadonnées des images.",
+        'Automatiser des sauvegardes SQLite propres à chaud sans couper le site, puis les surveiller avec une alerte Discord.',
       ],
       human: [
-        "Arrêter de pousser à l'aveugle sur main : travailler par branche, tester en local, puis déployer quand c'est validé.",
-        "Simplifier quand un truc ne marche pas au lieu de s'acharner (j'ai testé 4 fonds 3D avant de garder le plus propre).",
+        "Arrêter de coder directement sur main : prendre le réflexe de passer par des branches, tester en local et déployer seulement quand c'est stable.",
+        "Savoir faire plus simple quand une idée complique tout pour rien. J'ai testé quatre fonds 3D différents avant de garder le plus sobre.",
       ],
     },
     competenceRefs: [
@@ -158,153 +158,148 @@ export const projectsData = [
   {
     slug: 'sae-alumni-prea',
     title: 'Plateforme Alumni - PREA',
-    subtitle: 'Application web de gestion des anciens diplômés des 8 départements de l’IUT',
+    subtitle: 'Application web pour centraliser les anciens diplômés des 8 départements de l’IUT.',
     category: 'Académique',
     contextBadge: 'SAÉ 3.A · BUT 2 S3',
-    coverImage: '/projects/alumni-ea.png',
+    coverImage: '/photos/west-coast.webp',
     period: 'Sept. - Déc. 2026',
-    duration: '1 semestre (3 sprints Scrum)',
+    duration: '1 semestre (4 sprints Scrum)',
     team: 'Équipe de 6 étudiants',
     client: 'M. Vignal - PREA (IUT de Montpellier-Sète)',
     stack: ['PHP 8.4', 'PostgreSQL', 'Docker', 'Bulma 1.0', 'JS ES6', 'PL/pgSQL', 'GitLab'],
     featured: true,
     summary:
-      "Application MVC PHP codée sans framework en équipe de 6 (Scrum). Elle centralise les anciens diplômés des 8 départements de l'IUT, gère les candidatures et les doublons, et diffuse les offres et événements dans le respect du RGPD.",
+        "Développée à 6 en PHP sans framework, cette application permet au PREA de réunir les anciens étudiants de l'IUT au même endroit, de gérer les inscriptions et les doublons, et de publier des offres et des événements dans le respect du RGPD.",
     context:
-      "Commande réelle du Pôle Relations Entreprises et Alternance (PREA) de l'IUT de Montpellier-Sète. Avant ce projet, les suivis d'anciens étaient éparpillés dans plusieurs fichiers. Le but était de réunir les 8 départements sur une même plateforme avec des droits selon le rôle (visiteur, alumni, admin département, PREA, admin), conforme au RGPD et déployée sur le serveur webinfo de l'IUT.",
+        "Le Pôle Relations Entreprises et Alternance (PREA) de l'IUT de Montpellier-Sète nous a commandé un outil pour remplacer des suivis d'anciens étudiants éparpillés dans plusieurs fichiers. Il fallait réunir les 8 départements sur une même plateforme, séparer les accès selon le profil (visiteur, alumni, responsable de département, PREA, admin), respecter le RGPD et déployer le tout sur le serveur webinfo de l'IUT.",
     objectives: [
-      'Centraliser les anciens diplômés et leurs parcours, même quand ils ont fait plusieurs départements.',
-      'Permettre de déposer une candidature spontanée et de la suivre via un token unique.',
-      'Repérer et traiter manuellement les doublons (homonymes ou double diplôme).',
-      'Gérer la publication et la consultation d’événements et d’offres (stage, alternance, emploi).',
-      'Protéger l’application et les données (RBAC, anti brute-force, A2F, requêtes préparées PDO, RGPD).',
+      "Centraliser les profils des anciens diplômés, y compris ceux passés par plusieurs départements de l'IUT.",
+      'Proposer un formulaire de candidature spontanée avec un suivi de demande par lien unique.',
+      'Détecter les doublons potentiels pour laisser un humain trancher entre un homonyme et un double diplôme.',
+      'Permettre de publier et consulter des événements et des offres (stage, alternance, emploi) ciblés par département.',
+      'Sécuriser les comptes et les données (gestion des rôles, protection contre la force brute, double authentification et requêtes préparées).',
     ],
     personalContribution: [
       {
-        title: 'Environnement Docker & déploiement webinfo',
+        title: 'Environnement Docker et mise en ligne sur webinfo',
         detail:
-          "Mise en place du Dockerfile et du docker-compose.yml (Apache, PHP 8.4, pdo_pgsql, Mailpit pour tester les mails en local) et débogage du déploiement sur le serveur webinfo de l'IUT (chemins relatifs en sous-répertoire, droits sur var/cache, envoi de mails et A2F).",
+            "J'ai monté la configuration Docker (Apache, PHP 8.4, PostgreSQL et Mailpit pour tester les e-mails en local) pour que toute l'équipe travaille dans le même environnement. J'ai aussi géré une bonne partie du débogage lors du déploiement sur le serveur de l'IUT, où il a fallu adapter les chemins relatifs, les droits d'écriture sur le cache et l'envoi des mails de double authentification.",
       },
       {
-        title: 'Sécurité & connexion',
+        title: 'Connexion et protection anti brute-force',
         detail:
-          "Création de l'interface de connexion et ajout d'un blocage progressif anti brute-force après plusieurs échecs.",
+            "J'ai réalisé la page de connexion et ajouté un blocage progressif après plusieurs mots de passe ratés pour limiter les tentatives automatisées.",
       },
       {
-        title: 'Candidature spontanée & suivi',
+        title: 'Candidature spontanée et gestion des doublons',
         detail:
-          "Formulaire public avec filtrage JS des diplômes par département et affichage conditionnel des parcours, suivi d'une page de confirmation et d'un suivi par token unique.",
+            "J'ai codé le formulaire public avec le filtrage des diplômes par département en JavaScript, suivi d'une page de suivi par token. Côté validation, j'ai développé la détection de doublons entre les comptes existants et les demandes en attente : un comparateur dans une modale permet soit de fusionner un nouveau diplôme sur le bon compte (par exemple un ancien passé par INFO puis GEA), soit de créer une fiche séparée s'il s'agit d'un homonyme.",
       },
       {
-        title: 'Doublons & parcours multi-départements',
+        title: 'Charte graphique, tableau de bord et revue des demandes',
         detail:
-          "Création d'AlumniParcours et AlumniParcoursRepository (ON CONFLICT DO UPDATE). Détection des doublons entre comptes existants et candidatures en attente, comparateur dans une modale <dialog>, fusion de diplômes multi-départements (ex. INFO + GEA) ou création d'une fiche séparée pour les homonymes.",
+            "J'ai intégré la feuille de style commune, retravaillé le tableau de bord pour qu'il s'adapte au rôle connecté, et développé la page qui sert à examiner les candidatures avec recherche, filtres, tri sur plusieurs colonnes, pagination et actions groupées.",
       },
       {
-        title: 'Charte graphique, tableau de bord & révision',
+        title: 'Modules Événements et Offres',
         detail:
-          "Intégration de charte.css et des layouts, refonte du tableau de bord hub.php selon le rôle, et création de la vue de révision des candidatures (recherche, filtres, tri multi-colonnes, pagination, actions groupées).",
+            "J'ai conçu l'affichage des événements en cartes avec leur barre de filtres, leur fenêtre de détail et la corbeille admin. Pour les offres, j'ai pris en charge la partie complète, de la base de données jusqu'à l'interface : formulaire avec sélection de plusieurs départements, expiration automatique à 60 jours, double confirmation avant suppression et archivage logique en base.",
       },
       {
-        title: 'Module Événements (UI) & Module Offres complet (UI + BD)',
+        title: 'Tests sur la base de données',
         detail:
-          "Affichage des événements en cartes avec CriteriaBar, modale de détail et suppression admin avec onglet dédié aux publications supprimées. Pour les Offres : formulaire de création avec autocomplete multi-départements, validation des dates (+60 jours par défaut), double confirmation et archivage logique en base, avec l'entité Offre, BuilderOffre et OffreRepository (surcharge de save() pour cibler_departement_offre).",
-      },
-      {
-        title: 'Recette & tests BDD',
-        detail:
-          "Vérification et tests d'intégration des triggers PL/pgSQL et des clés étrangères PostgreSQL sur publications, evenements, offres et cibler_*.",
+            "J'ai vérifié le bon fonctionnement des triggers PL/pgSQL et des clés étrangères lors de la recette, en particulier sur les liens entre publications, événements, offres et départements ciblés.",
       },
     ],
-    contributionShare: '~21-22 % du projet (dépôt GitLab en équipe de 6)',
+    contributionShare: 'Environ 21 à 22 % du projet (dépôt GitLab en équipe de 6)',
     technicalHighlights: [
       {
-        title: 'Architecture PHP 8.4 maison',
+        title: 'Un framework MVC léger codé à la main',
         detail:
-          "MVC orienté objet sans framework : autoloader PSR-4, routage et RBAC par attributs PHP 8, conteneur d'injection de dépendances par réflexion, Repository transactionnel (JoinableRepository), Builder et DTO.",
+            "On n'avait pas le droit aux frameworks comme Symfony ou Laravel. L'application repose donc sur notre propre base PHP 8.4 : chargement automatique des classes, routes et droits déclarés par attributs, et injection de dépendances par réflexion.",
       },
       {
-        title: 'Base PostgreSQL avancée (SAE3_Q1C)',
+        title: 'Héritage de tables sous PostgreSQL',
         detail:
-          "Héritage de tables (utilisateur -> alumni/admindep/prea/administrateur, publications -> offres/evenements), tables d'association (alumni_parcours, cibler_departement_*), vues SQL, contraintes CHECK, ON DELETE CASCADE et triggers PL/pgSQL.",
+            "Pour éviter de dupliquer les colonnes entre les différents types d'utilisateurs et de publications, la base utilise l'héritage natif de PostgreSQL, complété par des vues, des contraintes de vérification et des triggers PL/pgSQL.",
       },
       {
-        title: 'Travail en Agile Scrum',
+        title: 'Quatre sprints Scrum face à un vrai commanditaire',
         detail:
-          "3 sprints avec daily meetings, tableau Trello (User Stories, points d'effort, valeur client, burndown/burnup/vélocité), revues de sprint devant M. Vignal et workflow GitLab en branches feature/* + Merge Requests.",
+            "On s'est organisés en 4 sprints avec points quotidiens, tableau Trello estimé en points d'effort et démonstrations régulières devant M. Vignal. Sur GitLab, chaque fonctionnalité passait par sa propre branche et une Merge Request relue avant fusion.",
       },
     ],
     proofs: [
       {
         type: 'image',
-        title: 'Modèle Entité-Association (base PostgreSQL SAE3_Q1C)',
+        title: 'Modèle Entité-Association de la base PostgreSQL',
         caption:
-          "Schéma relationnel du projet : héritage des comptes utilisateurs et des publications, table d'association alumni_parcours pour les doubles diplômes et ciblage par département.",
+            "Structure relationnelle du projet : héritage des comptes utilisateurs et des publications, gestion des doubles diplômes et ciblage par département.",
         image: '/projects/alumni-ea.png',
       },
       {
         type: 'architecture',
-        title: 'Architecture MVC maison & pipeline sécurisé',
+        title: 'Architecture MVC maison',
         caption:
-          "Découpage en couches entre le routage, l'injection de dépendances, la logique métier et PostgreSQL. Cliquez sur une brique pour voir le détail technique.",
+            "Comment une requête traverse l'application, du navigateur jusqu'à PostgreSQL. Cliquez sur une brique pour voir le détail.",
         image: null,
         items: [
           {
-            label: 'Client (Navigateur)',
-            detail: 'HTML5, charte.css, Bulma 1.0, JS ES6, modales <dialog>',
-            more: "Layouts unifiés avec charte.css, filtrage dynamique des diplômes par département, autocomplete multi-départements pour la création d'offres et modales <dialog> natives pour comparer les doublons avant fusion.",
+            label: 'Interface navigateur',
+            detail: 'Vues HTML, Bulma et JavaScript natif sans framework front.',
+            more: "Le filtrage des diplômes par département, l'autocomplétion multi-départements sur les offres et le comparateur de doublons s'appuient sur du JS natif et les balises <dialog>, ce qui évite d'ajouter des dépendances côté client.",
           },
           {
-            label: 'Routeur & RBAC',
-            detail: 'Attributs PHP 8 sur les contrôleurs + blocage anti brute-force',
-            more: "Chaque méthode de contrôleur porte ses attributs de route et de rôle autorisé (visiteur, alumni, admin département, PREA, admin). La connexion applique un délai progressif en cas d'échecs répétés.",
+            label: 'Routeur & droits d’accès',
+            detail: "Vérifie l'URL demandée et le rôle avant d'exécuter un contrôleur.",
+            more: "Les routes et les rôles autorisés sont posés directement en attributs PHP 8 sur les méthodes. Ça évite d'oublier une vérification de permission dans un contrôleur et rend le code plus simple à relire à 6.",
           },
           {
-            label: 'DI Container',
-            detail: 'Résolution automatique des dépendances par réflexion',
-            more: "Conteneur léger basé sur ReflectionClass qui instancie les contrôleurs, services et repositories en chaîne sans framework externe.",
+            label: 'Injection de dépendances',
+            detail: 'Instancie automatiquement les contrôleurs et leurs services.',
+            more: 'Plutôt que de passer les repositories à la main partout, un petit conteneur basé sur ReflectionClass résout les dépendances en chaîne à chaque requête.',
           },
           {
-            label: 'Métier / DTO',
-            detail: 'Entités (Offre, AlumniParcours), Builders, DTO de validation',
-            more: "Validation stricte avant écriture : BuilderOffre impose une date d'expiration par défaut à +60 jours, contrôle les champs requis et construit des objets métier propres.",
+            label: 'Objets métier & validation',
+            detail: "Contrôle les données envoyées avant qu'elles touchent la base.",
+            more: "Sur les offres, un Builder vérifie les champs obligatoires et applique la date d'expiration par défaut à 60 jours. Les erreurs remontent proprement sur le formulaire sans perdre ce qui a déjà été saisi.",
           },
           {
-            label: 'Repositories',
-            detail: 'JoinableRepository transactionnel, PDO préparé, ON CONFLICT DO UPDATE',
-            more: "OffreRepository surcharge save() dans une transaction pour synchroniser la table cible cibler_departement_offre. AlumniParcoursRepository évite les doublons de diplôme avec ON CONFLICT DO UPDATE.",
+            label: 'Repositories & transactions',
+            detail: 'Centralise les requêtes SQL préparées et les écritures multiples.',
+            more: "L'enregistrement d'une offre passe dans une transaction pour synchroniser les départements ciblés en même temps. Pour les parcours alumni, ON CONFLICT DO UPDATE évite de créer des lignes en double lors d'une fusion.",
           },
           {
-            label: 'PostgreSQL',
-            detail: 'Héritage de tables, vues SQL, CHECK, triggers PL/pgSQL',
-            more: "Héritage natif PostgreSQL (utilisateur -> alumni/admindep/prea/administrateur, publications -> offres/evenements), clés étrangères ON DELETE CASCADE, archivage logique et triggers PL/pgSQL vérifiés en recette.",
+            label: 'Base PostgreSQL',
+            detail: 'Stocke les comptes, parcours, offres et événements des 8 départements.',
+            more: "L'héritage de tables factorise les champs communs entre les rôles et entre les publications. Les suppressions passent par un archivage logique côté applicatif, avec des triggers et contraintes pour garder la base cohérente.",
           },
         ],
       },
       {
         type: 'metrics',
-        title: 'Chiffres du projet Scrum',
+        title: 'En quelques chiffres',
         caption:
-          "Environnement local identique pour tous sous Docker et points réguliers avec le commanditaire (PREA).",
+            "Un semestre de travail en conditions proches d'un projet pro, avec des revues régulières devant le PREA.",
         image: null,
         stats: [
-          { value: '6', label: 'membres dans l’équipe Scrum' },
-          { value: '3', label: 'sprints avec revues client' },
-          { value: '8', label: 'départements IUT couverts' },
-          { value: '~22%', label: 'contribution personnelle' },
+          { value: '6', label: 'étudiants dans l’équipe' },
+          { value: '4', label: 'sprints avec revues client' },
+          { value: '8', label: 'départements de l’IUT couverts' },
+          { value: '~22 %', label: 'de contribution personnelle' },
         ],
       },
     ],
     learnings: {
       technical: [
-        "Travailler dans une architecture PHP 8.4 maison (attributs, réflexion, injection de dépendances) sans s'appuyer sur un framework.",
-        "Gérer des cas tordus en base de données : héritage PostgreSQL, transactions et triggers PL/pgSQL.",
-        "Déboguer un déploiement sur le serveur mutualisé de l'IUT (webinfo), avec ses contraintes de sous-répertoire et de droits fichiers.",
+        'Comprendre ce que font vraiment les frameworks en travaillant dans une architecture PHP maison (routage par attributs, réflexion et injection de dépendances).',
+        'Gérer des cas concrets en SQL avancé : transactions sur plusieurs tables, gestion de doublons, héritage PostgreSQL et triggers.',
+        "Déboguer un vrai déploiement sur un serveur mutualisé (webinfo), là où tout marchait pourtant très bien en local sous Docker.",
       ],
       human: [
-        "Écouter un vrai client (M. Vignal) et adapter ce qu'on livre après chaque revue de sprint.",
-        "Travailler à 6 sur GitLab (branches feature/*, revues de Merge Requests, conflits à régler proprement).",
-        "Savoir couper ce qui ne tient pas dans un sprint pour livrer une version qui tourne vraiment.",
+        'Échanger avec un vrai commanditaire (M. Vignal) et ajuster nos priorités après chaque démonstration de sprint.',
+        "Travailler à 6 sur le même dépôt GitLab : relire les Merge Requests des autres et régler les conflits sans casser le travail de l'équipe.",
+        'Accepter de mettre de côté des options secondaires en fin de sprint pour livrer une version propre et utilisable.',
       ],
     },
     competenceRefs: [
@@ -327,9 +322,10 @@ export const projectsData = [
   {
     slug: 'dominion-seaside',
     title: 'Dominion Seaside',
-    subtitle: 'Moteur de jeu de deck-building en Java 21 et client graphique JavaFX via WebSockets',
+    subtitle: 'Jeu de deck-building codé en Java 21 avec son interface JavaFX branchée par WebSockets.',
     category: 'Académique',
     contextBadge: 'SAÉ 2.01 · BUT 1 S2',
+    coverImage: '/photos/ocean-sun.webp',
     period: 'Mars - Juin 2026',
     duration: '1 semestre (2 phases)',
     team: 'Binôme (avec Tiphaine Greze)',
@@ -337,82 +333,98 @@ export const projectsData = [
     stack: ['Java 21', 'JavaFX 21', 'WebSockets (Tyrus)', 'Maven', 'JUnit 5', 'MVC'],
     featured: true,
     summary:
-      "Implémentation des règles de Dominion et de son extension Seaside en deux temps : le moteur Java testé avec JUnit 5, puis l'interface JavaFX branchée par WebSockets.",
+        "Adaptation en Java du jeu de cartes Dominion et de son extension Seaside, réalisée en binôme. On a d'abord codé toute la logique de jeu et ses tests unitaires, avant d'y brancher une interface JavaFX indépendante.",
     context:
-      "Gros projet de fin de BUT 1 pour passer des petits TPs à une vraie appli structurée. On a d'abord codé le moteur de jeu et les cartes spéciales (Duration, Reaction, Attack), puis on a ajouté une interface graphique JavaFX complètement séparée via WebSockets.",
+        "C'était le gros projet de fin de première année de BUT. On passait de petits exercices isolés à une vraie application structurée en deux temps : d'abord le moteur et les règles complexes des cartes Seaside (Duration, Reaction, Attack), puis l'interface graphique complètement séparée du moteur via WebSockets.",
     objectives: [
-      'Structurer les mécaniques de deck-building avec des patterns adaptés (MVC, Observer, Façade).',
-      'Ajouter les cartes de l’extension Seaside sans casser la boucle de jeu de base.',
-      'Vérifier les règles et les cas limites avec des tests unitaires JUnit 5.',
-      'Relier le moteur Java et le client JavaFX de façon asynchrone.',
+      'Organiser les règles de deck-building proprement en orienté objet (MVC, Observer et Façade).',
+      "Intégrer les cartes de l'extension Seaside sans alourdir ni casser la boucle de jeu de base.",
+      'Couvrir les cas tordus entre cartes avec des tests unitaires JUnit 5.',
+      'Faire communiquer le moteur Java et le client graphique de façon asynchrone.',
     ],
     personalContribution: [
       {
-        title: 'Contrôleur de partie & boucle de jeu',
+        title: 'Boucle de jeu et contrôle des tours',
         detail:
-          "Gestion du déroulement des tours, des méthodes playTurn() et cleanup(), et de l'enchaînement des actions des joueurs.",
+            "J'ai géré le déroulement complet d'un tour de jeu (phases d'action, d'achat et de nettoyage) ainsi que l'enchaînement entre les joueurs.",
       },
       {
-        title: 'Refactoring AttackCard',
+        title: 'Factorisation des cartes d’attaque',
         detail:
-          "Regroupement de la logique commune des cartes d'attaque dans une classe abstraite AttackCard pour éviter de copier-coller le même code partout.",
+            "Beaucoup de cartes d'attaque partageaient la même logique pour cibler les adversaires et gérer les réactions. J'ai regroupé ce comportement dans une classe abstraite AttackCard pour arrêter de dupliquer le même code sur chaque carte.",
       },
       {
-        title: 'Cartes & tests JUnit 5',
+        title: 'Implémentation de cartes et tests unitaires',
         detail:
-          "Codage de plusieurs cartes du jeu de base et de Seaside, puis écriture des tests dans CardsTestEtudiants pour vérifier leurs effets.",
+            "J'ai codé plusieurs cartes du jeu de base et de l'extension Seaside, puis écrit les tests JUnit 5 correspondants pour vérifier leurs effets combinés.",
       },
     ],
-    contributionShare: 'Binôme à 50/50 (cartes Duration/Reaction et pioche asynchrone par Tiphaine)',
+    contributionShare: 'Binôme à 50/50 (cartes Duration/Reaction et pioche asynchrone gérées par Tiphaine)',
     technicalHighlights: [
       {
-        title: 'Backend et Client bien séparés',
+        title: 'Moteur et interface totalement découplés',
         detail:
-          'Deux modules Maven distincts (dominion-backend et dominion-javafx) qui échangent en JSON par WebSockets Tyrus.',
+            "Le projet est divisé en deux modules Maven : dominion-backend d'un côté, dominion-javafx de l'autre. L'interface ne touche jamais aux données internes du jeu, tout passe par des messages JSON sur WebSockets.",
       },
       {
-        title: 'Architecture POO extensible',
+        title: 'Une hiérarchie POO pensée pour ajouter des cartes',
         detail:
-          'Hiérarchie de classes abstraites et polymorphisme pour isoler chaque catégorie de carte et son comportement.',
+            "En s'appuyant sur des classes abstraites et le polymorphisme, ajouter une nouvelle carte Seaside revient à décrire uniquement son effet spécifique sans retoucher le moteur.",
       },
     ],
     proofs: [
       {
         type: 'architecture',
-        title: 'Découpage Client / Serveur',
+        title: 'Séparation moteur et interface',
         caption:
-          "Le client JavaFX ne touche jamais directement aux listes internes du moteur : tout passe par WebSockets.",
+            'Comment le client JavaFX dialogue avec la logique de partie. Cliquez sur une brique pour voir le détail.',
         image: null,
         items: [
-          { label: 'dominion-backend', detail: 'Règles du jeu, cartes Seaside, états de partie, serveur Tyrus' },
-          { label: 'Protocole WebSocket', detail: 'Échanges d’états et de commandes joueur en asynchrone' },
-          { label: 'dominion-javafx', detail: 'Vues JavaFX (choix joueurs, plateau, zone de jeu) et Observer' },
-          { label: 'Tests JUnit 5', detail: 'Tests automatisés des interactions entre cartes (CardsTestEtudiants)' },
+          {
+            label: 'Moteur Java (backend)',
+            detail: 'Gère les règles, les piles de cartes, les tours et le serveur WebSocket.',
+            more: "Toutes les règles vivent dans ce module Maven. On pouvait lancer et tester une partie complète sans même ouvrir l'interface graphique.",
+          },
+          {
+            label: 'Échanges WebSocket',
+            detail: 'Fait transiter les commandes des joueurs et les mises à jour du plateau.',
+            more: "Le protocole asynchrone (Tyrus) permet au moteur de mettre un tour en pause en attendant qu'un joueur choisisse une carte à défausser ou une réaction.",
+          },
+          {
+            label: 'Client JavaFX',
+            detail: 'Affiche le plateau, la main du joueur et les écrans de sélection.',
+            more: "Les vues observent l'état envoyé par le serveur et se rafraîchissent automatiquement, sans contenir aucune règle métier.",
+          },
+          {
+            label: 'Tests JUnit 5',
+            detail: "Vérifie que les interactions entre cartes ne cassent pas d'un ajout à l'autre.",
+            more: "Dans un jeu comme Dominion, modifier une carte d'attaque peut vite casser une réaction codée deux semaines avant. Les tests ont servi de filet de sécurité pendant tout le semestre.",
+          },
         ],
       },
       {
         type: 'metrics',
-        title: 'Repères sur le dépôt',
+        title: 'Quelques repères',
         caption:
-          "Le dépôt GitHub public contient le diagramme UML squelette et des captures de l'interface JavaFX.",
+            "Le dépôt GitHub public inclut le diagramme UML de départ et des captures de l'interface.",
         image: null,
         stats: [
-          { value: '2', label: 'modules Maven distincts' },
-          { value: '21', label: 'version Java & JavaFX' },
-          { value: '97%', label: 'code Java dans le dépôt' },
-          { value: 'JUnit 5', label: 'tests unitaires' },
+          { value: '2', label: 'modules Maven séparés' },
+          { value: '2 phases', label: 'moteur puis interface JavaFX' },
+          { value: '97 %', label: 'de code Java sur le dépôt' },
+          { value: '50 / 50', label: 'répartition en binôme' },
         ],
       },
     ],
     learnings: {
       technical: [
-        "Appliquer pour de vrai l'héritage, les classes abstraites et les design patterns (MVC, Observer, Façade) sur un projet conséquent.",
-        "Voir concrètement à quoi servent les tests unitaires : sans eux, corriger une carte casse vite trois autres interactions.",
-        "Prendre en main JavaFX et la communication asynchrone par WebSockets.",
+        "Utiliser pour de vrai l'héritage, les classes abstraites et des patterns comme MVC ou Observer sur un projet qui dépasse quelques centaines de lignes.",
+        "Mesurer l'utilité réelle des tests unitaires : sur des règles qui s'imbriquent, sans tests on réintroduit des bugs à chaque modification.",
+        'Mettre en place une interface JavaFX qui discute en asynchrone avec un serveur via WebSockets.',
       ],
       human: [
-        "Découper les tâches proprement en binôme pour éviter de modifier les mêmes fichiers en même temps.",
-        "Faire un refactoring propre (AttackCard) à deux quand le code commence à grossir.",
+        'Mieux découper le travail en binôme pour éviter de modifier les mêmes classes en même temps.',
+        "Prendre le temps de faire un refactoring propre à deux quand le code commence à devenir lourd, plutôt que de continuer à empiler.",
       ],
     },
     competenceRefs: [
@@ -432,9 +444,10 @@ export const projectsData = [
   {
     slug: 'party-on-the-deathfloor',
     title: 'Party on the Deathfloor',
-    subtitle: 'Jeu 2D de gestion horrifique réalisé en 30h lors de la Code Game Jam 2026',
+    subtitle: 'Jeu 2D de gestion à ambiance horrifique créé en 30 heures pendant la Code Game Jam 2026.',
     category: 'Hackathon',
     contextBadge: 'Code Game Jam 2026',
+    coverImage: '/photos/fire-clouds.webp',
     period: 'Janv. 2026',
     duration: '30 heures non-stop',
     team: 'Équipe de 8 personnes',
@@ -442,55 +455,55 @@ export const projectsData = [
     stack: ['Godot', 'GDScript', 'Git', 'Game Design'],
     featured: false,
     summary:
-      "Jeu 2D de gestion et de survie à ambiance horrifique codé en 30 heures sous Godot avec une équipe de 8 personnes.",
+        "Prototype jouable développé en 30 heures sous Godot avec une équipe de 8 personnes, sur le principe d'un jeu 2D de gestion et de survie dans une ambiance horrifique.",
     context:
-      "30 heures pour imaginer, coder, sonoriser et livrer un jeu jouable sur un thème imposé. Avec la fatigue qui s'accumule sur le week-end, il faut se coordonner vite et accepter de couper ce qui ne rentre pas dans les temps.",
+        "On avait 30 heures d'affilée pour partir d'un thème imposé, inventer un concept, le coder et le sonoriser. Avec la fatigue qui monte au fil du week-end, il faut se coordonner vite et accepter de couper tout ce qui ne tiendra pas dans le chrono.",
     objectives: [
-      'Trouver une idée de jeu faisable en 30h autour du thème imposé.',
-      'Se synchroniser entre développeurs, game designers et créateurs visuels/sonores.',
-      'Rendre une version jouable qui ne plante pas avant la fin du chrono.',
+      'Trouver rapidement une boucle de jeu faisable en 30 heures autour du thème imposé.',
+      'Synchroniser le travail entre code, game design, graphismes et audio.',
+      'Livrer une version stable et jouable avant la fin du week-end.',
     ],
     personalContribution: [
       {
-        title: 'Gameplay sous Godot',
+        title: 'Mécaniques de gameplay sous Godot',
         detail:
-          "Codage de plusieurs mécaniques de gestion et d'interactions en GDScript dans la boucle de jeu.",
+            "J'ai codé une partie des interactions et de la logique de gestion en GDScript directement dans la boucle du jeu.",
       },
       {
-        title: 'Déclencheurs audio',
+        title: 'Intégration audio',
         detail:
-          "Branchement des sons sur les événements du jeu pour poser l'ambiance horrifique.",
+            "J'ai relié les effets sonores et les ambiances aux événements du jeu pour renforcer le côté horrifique au bon moment.",
       },
     ],
-    contributionShare: 'Travail en équipe de 8 (code, intégration gameplay & audio)',
+    contributionShare: 'Équipe de 8 personnes (développement gameplay et intégration audio de mon côté)',
     technicalHighlights: [
       {
-        title: 'Découpage rapide sous Godot',
+        title: 'Travailler à 8 sur le même projet Godot',
         detail:
-          "Séparation en scènes indépendantes et utilisation des signaux Godot pour avancer en parallèle sans se marcher dessus sur Git.",
+            "En découpant le jeu en scènes indépendantes reliées par des signaux Godot, chacun a pu avancer sur son bout sans passer son temps à régler des conflits Git.",
       },
     ],
     proofs: [
       {
         type: 'metrics',
-        title: 'Le format Game Jam',
-        caption: 'Un week-end court où il faut trancher vite pour finir avec un jeu jouable.',
+        title: 'En bref',
+        caption: "Un sprint court où il faut aller à l'essentiel pour rendre un jeu qui tourne.",
         image: null,
         stats: [
-          { value: '30h', label: 'de développement non-stop' },
-          { value: '8', label: 'coéquipiers' },
-          { value: 'Godot', label: 'moteur 2D / GDScript' },
+          { value: '30 h', label: 'de création en continu' },
+          { value: '8', label: 'personnes dans l’équipe' },
+          { value: '1', label: 'prototype jouable rendu à l’heure' },
         ],
       },
     ],
     learnings: {
       technical: [
-        'Organiser un projet Godot (scènes, signaux, audio) pour limiter les conflits Git à plusieurs.',
-        'Ajuster le gameplay rapidement après chaque petit playtest.',
+        'Découper un projet Godot en scènes et signaux propres pour limiter les conflits Git quand on est nombreux dessus.',
+        'Ajuster rapidement les paramètres de gameplay après chaque petit test en interne.',
       ],
       human: [
-        'Communiquer simplement avec des profils différents malgré le manque de sommeil.',
-        "Savoir abandonner les idées secondaires pour livrer un jeu complet à l'heure.",
+        'Se comprendre vite avec des profils différents (code, visuel, son) même en plein milieu de la nuit.',
+        "Couper les idées en trop dès qu'on voit qu'elles mettent en danger le rendu final.",
       ],
     },
     competenceRefs: [
@@ -507,9 +520,10 @@ export const projectsData = [
   {
     slug: 'village-numerique-resistant',
     title: 'Le Village Numérique Résistant',
-    subtitle: 'Application web gamifiée conçue en une nuit lors de la Nuit de l’Info 2025',
+    subtitle: 'Application web ludique réalisée en une nuit pour la Nuit de l’Info 2025.',
     category: 'Hackathon',
     contextBadge: 'Nuit de l’Info 2025',
+    coverImage: '/photos/hill-dusk.webp',
     period: 'Déc. 2025',
     duration: '1 nuit (~15 heures)',
     team: 'Équipe étudiante',
@@ -517,55 +531,55 @@ export const projectsData = [
     stack: ['Next.js', 'React', 'Docker', 'UI/UX'],
     featured: false,
     summary:
-      "Application web ludique codée en une nuit pour la Nuit de l'Info 2025 et déployée avec Docker.",
+        "Site web gamifié développé en équipe en une quinzaine d'heures pendant la Nuit de l'Info 2025, puis mis en ligne avec Docker avant le lever du jour.",
     context:
-      "Défi national qui réunit des équipes étudiantes du coucher au lever du soleil sur un sujet imposé. Le but : livrer un site en ligne et utilisable avant le matin.",
+        "Le principe de la Nuit de l'Info est simple : le sujet tombe en début de soirée et on a jusqu'au petit matin pour livrer une application web en ligne. Il faut vite cadrer l'idée, répartir les écrans et garder du temps pour le déploiement.",
     objectives: [
-      'Décortiquer le sujet vite et répartir les tâches pour la nuit.',
-      'Monter une interface claire avec un côté jeu.',
-      'Conteneuriser et mettre en ligne avant la fin du temps imparti.',
+      'Comprendre le sujet et se répartir les fonctionnalités dès la première heure.',
+      'Construire une interface claire avec une approche ludique.',
+      'Mettre le site en ligne proprement avant la clôture au matin.',
     ],
     personalContribution: [
       {
-        title: 'Front-end & intégration',
+        title: 'Intégration front-end sous Next.js',
         detail:
-          "Développement d'une partie de l'interface Next.js et intégration des composants interactifs.",
+            "J'ai développé une partie des pages et des composants interactifs de l'interface en Next.js et React.",
       },
       {
-        title: 'Conteneurisation Docker',
+        title: 'Mise en conteneur Docker',
         detail:
-          "Mise en place de Docker pour pouvoir déployer proprement sans perdre une heure sur des soucis d'environnement.",
+            "J'ai préparé la configuration Docker pour déployer le projet proprement sans perdre de temps en fin de nuit sur des problèmes d'environnement.",
       },
     ],
-    contributionShare: 'Travail d’équipe en sprint nocturne',
+    contributionShare: 'Travail en équipe sur un sprint d’une nuit',
     technicalHighlights: [
       {
-        title: 'Déploiement sous Docker',
+        title: 'Passer par Docker pour sécuriser le rendu',
         detail:
-          "Passer par un conteneur a évité les mauvaises surprises au moment de mettre le site en ligne à 6h du matin.",
+            "Conteneuriser l'application tôt dans la nuit nous a évité les mauvaises surprises classiques au moment de la mettre en ligne à 6h du matin.",
       },
     ],
     proofs: [
       {
         type: 'metrics',
-        title: 'Cadre de la nuit',
-        caption: 'Peu de temps pour hésiter : il faut livrer avant le lever du jour.',
+        title: 'Le format du défi',
+        caption: 'Une seule nuit pour concevoir, coder et mettre en production.',
         image: null,
         stats: [
-          { value: '15h', label: 'de développement de nuit' },
-          { value: 'Next.js', label: 'stack front-end' },
-          { value: 'Docker', label: 'mise en ligne fiable' },
+          { value: '15 h', label: 'de développement de nuit' },
+          { value: 'Next.js', label: 'découvert en conditions réelles' },
+          { value: 'Docker', label: 'pour un déploiement sans surprise' },
         ],
       },
     ],
     learnings: {
       technical: [
-        "Première utilisation concrète de Next.js sur un vrai rendu.",
-        "Déployer vite et proprement avec Docker sous la pression du chrono.",
+        'Mettre les mains dans Next.js pour la première fois sur un vrai projet à livrer.',
+        'Préparer un déploiement Docker rapide quand le temps est compté.',
       ],
       human: [
-        'Découper le travail proprement quand chaque heure compte.',
-        'Garder la tête froide et une bonne ambiance malgré la fatigue.',
+        'Répartir les tâches de façon réaliste quand chaque heure compte.',
+        'Rester efficace et garder une bonne entente en équipe malgré la nuit blanche.',
       ],
     },
     competenceRefs: [
@@ -583,9 +597,10 @@ export const projectsData = [
   {
     slug: 'blackjack-java-engine',
     title: 'Blackjack Engine & IA Monte-Carlo',
-    subtitle: 'Moteur de Blackjack console en Java, passé du procédural à la POO avec IA probabiliste',
+    subtitle: 'Moteur de Blackjack en Java passé du procédural à la POO, avec une IA basée sur Monte-Carlo.',
     category: 'Académique',
     contextBadge: 'SAÉ 1.01 & 1.02 · BUT 1 S1',
+    coverImage: '/photos/palm-twilight.webp',
     period: 'Oct. 2025 - Janv. 2026',
     duration: '1 semestre',
     team: 'Binôme (avec Tiphaine Greze)',
@@ -593,60 +608,77 @@ export const projectsData = [
     stack: ['Java 17', 'POO', 'Probabilités', 'Simulation Monte-Carlo', 'CLI'],
     featured: false,
     summary:
-      "Jeu de Blackjack complet en console (sabot de 1 à 8 jeux, règles casino). Le dépôt garde la version procédurale de départ à côté de la refonte POO, qui inclut une IA basée sur 100 000 simulations Monte-Carlo.",
+        "Un jeu de Blackjack complet en console (sabot de 1 à 8 paquets et règles de casino), développé en binôme. Le dépôt conserve volontairement la première version procédurale à côté de la refonte en orienté objet, accompagnée d'une IA probabiliste.",
     context:
-      "Premier projet de dev et de maths en BUT 1. On a volontairement laissé l'ancien code procédural (src/legacy) à côté de la nouvelle version objet (src/oop) pour montrer la différence d'organisation entre le début et la fin du semestre.",
+        "Premier vrai projet de développement et de probabilités en BUT 1. On a laissé l'ancien code procédural (src/legacy) dans le dépôt à côté de la version finale en POO (src/oop) pour rendre visible l'évolution de notre façon de structurer un programme sur un semestre.",
     objectives: [
-      'Gérer un sabot de plusieurs paquets et les règles complètes (Hit, Stand, Double Down, Insurance, Surrender).',
-      'Vérifier les saisies console pour que le programme ne plante pas sur une mauvaise entrée.',
-      'Coder une IA qui calcule l’espérance de gain à partir de parties simulées.',
+      'Reproduire les règles complètes du Blackjack en console (Hit, Stand, Double Down, Insurance, Surrender) sur un sabot de plusieurs paquets.',
+      "Blinder les saisies clavier pour éviter qu'une mauvaise entrée fasse planter la partie.",
+      "Ajouter une IA capable d'estimer le meilleur coup à jouer à partir de simulations.",
     ],
     personalContribution: [
       {
-        title: 'Boucle de jeu, joueurs & mises',
+        title: 'Déroulement des parties, mises et saisies',
         detail:
-          "Classes BlackjackGame et Player, gestion des mises, calcul des gains/remboursements et contrôle des saisies console.",
+            "J'ai codé les classes BlackjackGame et Player, la gestion des mises, le calcul des gains ou remboursements et la validation de toutes les entrées utilisateur en console.",
       },
       {
-        title: 'Intégration de l’IA',
+        title: 'Branchement de l’IA dans le jeu',
         detail:
-          "Branchement de la matrice d'espérance de gain (Monte-Carlo) dans le jeu interactif et le mode simulation.",
+            "J'ai relié la matrice d'espérance de gain calculée par Monte-Carlo au déroulement des parties, aussi bien en mode interactif qu'en mode simulation.",
       },
     ],
-    contributionShare: 'Binôme avec Tiphaine Greze (classes Card, Shoe, Hand, Dealer et matrices Monte-Carlo)',
+    contributionShare: 'Binôme avec Tiphaine Greze (classes Card, Shoe, Hand, Dealer et matrices Monte-Carlo de son côté)',
     technicalHighlights: [
       {
-        title: 'Avant / Après : Legacy -> POO',
+        title: 'Comparer avant et après dans le même dépôt',
         detail:
-          'Passage de deux gros fichiers procéduraux (src/legacy/) à 10 classes métier séparées (src/oop/).',
+            'Passer de deux gros fichiers procéduraux dans src/legacy/ à dix classes spécialisées dans src/oop/ montre concrètement ce que change le découpage orienté objet sur la lisibilité.',
       },
       {
-        title: 'Simulation Monte-Carlo',
+        title: 'Prendre une décision par 100 000 simulations',
         detail:
-          "Pré-calcul de 100 000 tours de croupier pour estimer l'espérance de gain de chaque coup possible.",
+            "L'IA pré-calcule 100 000 tours de croupier selon la méthode de Monte-Carlo pour estimer l'espérance de gain de chaque coup et choisir l'option la plus rentable.",
       },
     ],
     proofs: [
       {
         type: 'architecture',
-        title: 'Refonte src/legacy -> src/oop',
-        caption: 'La différence de structure entre le début et la fin du Semestre 1.',
+        title: 'Passage de src/legacy à src/oop',
+        caption:
+            'Comment le programme a été découpé entre le début et la fin du semestre. Cliquez sur une brique pour voir le détail.',
         image: null,
         items: [
-          { label: 'src/legacy/', detail: 'Blackjack.java & ExtendedBlackjack.java (première version procédurale)' },
-          { label: 'Modèle cartes', detail: 'Card, CardSequence, Shoe (sabot 1 à 8 jeux), Hand' },
-          { label: 'Acteurs & partie', detail: 'Player, Dealer, BlackjackGame, UserInterface, BlackjackMain' },
-          { label: 'IA', detail: 'IA.java - choix du coup maximisant l’espérance (100k simulations)' },
+          {
+            label: 'Version initiale (src/legacy)',
+            detail: 'Les deux fichiers procéduraux écrits en début de semestre.',
+            more: "Tout était empilé dans quelques grosses méthodes dans Blackjack.java et ExtendedBlackjack.java. Garder ce dossier montre d'où on est partis avant de passer à l'objet.",
+          },
+          {
+            label: 'Cartes et sabot',
+            detail: 'Les classes Card, CardSequence, Shoe et Hand.',
+            more: 'Isoler le sabot (1 à 8 paquets) et le calcul des mains a simplifié la gestion des As et des règles spéciales sans polluer le reste du code.',
+          },
+          {
+            label: 'Partie et interface console',
+            detail: 'Player, Dealer, BlackjackGame, UserInterface et BlackjackMain.',
+            more: "Séparer l'affichage console de la logique de partie a permis d'enchaîner des milliers de tours automatiques pour tester l'IA sans bloquer sur les saisies.",
+          },
+          {
+            label: 'IA Monte-Carlo',
+            detail: 'Estime le coup le plus rentable à partir de 100 000 tirages simulés.',
+            more: "Plutôt que de coder un tableau de règles figé à la main, IA.java s'appuie sur les probabilités issues des simulations pour maximiser l'espérance de gain.",
+          },
         ],
       },
     ],
     learnings: {
       technical: [
-        'Découper un programme Java en classes qui ont chacune un rôle précis, au lieu de tout empiler dans main.',
-        'Appliquer un calcul de probabilités (espérance de gain) dans du vrai code.',
+        'Découper un programme Java en petites classes qui ont chacune un seul rôle, au lieu de tout tasser dans le main.',
+        "Utiliser des probabilités et l'espérance de gain dans du code concret plutôt que seulement sur feuille.",
       ],
       human: [
-        'Prendre de bonnes habitudes sur Git en binôme dès le premier semestre.',
+        'Prendre de bonnes habitudes de travail sur Git en binôme dès le premier semestre.',
       ],
     },
     competenceRefs: [
@@ -667,7 +699,7 @@ export const otherProjects = [
     title: 'CV Studio',
     category: 'Outil web personnel',
     description:
-      'Outil React que j’ai fait pour générer mes CV en A4 à partir des mêmes données et exporter en PDF proprement depuis le navigateur.',
+        'Outil codé en React pour générer mes différents CV au format A4 depuis une seule base de données, puis les exporter en PDF directement depuis le navigateur.',
     stack: ['React', 'Tailwind CSS', 'CSS @page'],
     internalLink: '/cv',
     github: null,
@@ -676,7 +708,7 @@ export const otherProjects = [
     title: 'projet-renommage-photos',
     category: 'Script d’automatisation',
     description:
-      'Script Python qui renomme et trie mes photos/vidéos par lots de 500 fichiers (.jpg, .dng, .heic, .mov, .mp4) à partir des dates EXIF via ExifTool.',
+        'Script Python qui renomme et classe mes photos et vidéos (.jpg, .dng, .heic, .mov, .mp4) par lots de 500 fichiers en lisant leurs dates EXIF avec ExifTool.',
     stack: ['Python', 'ExifTool', 'tqdm'],
     internalLink: null,
     github: 'https://github.com/Matis-Chedru/projet-renommage-photos',
@@ -685,7 +717,7 @@ export const otherProjects = [
     title: 'SmartMedia-Organizer',
     category: 'Ébauche logicielle',
     description:
-      'Début d’application Java 21 / JavaFX en MVC pour trier et ranger une bibliothèque média locale.',
+        "Début d'application desktop en Java 21 et JavaFX (architecture MVC) pensée pour trier et organiser une bibliothèque média en local.",
     stack: ['Java 21', 'JavaFX', 'Maven', 'MVC'],
     internalLink: null,
     github: 'https://github.com/Matis-Chedru/SmartMedia-Organizer',
@@ -694,7 +726,7 @@ export const otherProjects = [
     title: 'Projets pré-BUT (La Confiserie Payet & Chatière IoT)',
     category: 'BTS SIO & Bac STI2D',
     description:
-      'Avant l’IUT : site vitrine réalisé pour un commerçant (La Confiserie Payet) et prototype de chatière connectée en Terminale (Arduino, NFC, capteur IR, caméra et appli Android).',
+        "Deux projets réalisés avant l'IUT : un site vitrine pour un commerçant (La Confiserie Payet) et un prototype de chatière connectée en Terminale avec Arduino, lecteur NFC, capteur infrarouge, caméra et appli Android.",
     stack: ['HTML/CSS/PHP', 'Arduino', 'NFC', 'Android'],
     internalLink: null,
     github: null,

@@ -1,21 +1,3 @@
-export const levelMeta = {
-  maitrise: {
-    label: 'Maîtrisé',
-    short: 'Maîtrisé',
-    tone: 'green',
-  },
-  acquis: {
-    label: 'Acquis',
-    short: 'Acquis',
-    tone: 'greenSoft',
-  },
-  en_cours: {
-    label: "En cours d'acquisition",
-    short: 'En cours',
-    tone: 'pink',
-  },
-};
-
 export const competenciesData = [
   // 3 compétences qui s'arrêtent au Niveau 2 en RACDV
   {
@@ -36,43 +18,40 @@ export const competenciesData = [
         id: 'C3-N2-AC1',
         code: 'AC 1',
         title: 'Concevoir et développer des applications communicantes',
-        level: 'acquis',
         ceCodes: ['CE3.02', 'CE3.03'],
         reflection:
-          "Sur Dominion Seaside (SAÉ 2.01), on a séparé le moteur Java et l'interface JavaFX dans deux modules Maven qui discutent par WebSockets (Tyrus). Sur mon portfolio, j'ai aussi monté une API REST complète sous Node 20 et Express 5 qui échange en JSON et multipart (Multer) avec le front-end React pour la galerie photo, les messages de contact et le statut serveur.",
+          "Sur Dominion Seaside (SAÉ 2.01), on a séparé le moteur de jeu Java et l'interface JavaFX en deux modules Maven qui échangent de façon asynchrone par WebSockets. Sur mon portfolio, un serveur Node et Express diffuse le site React tout en exposant les routes API pour la galerie photo, l'envoi depuis téléphone, le formulaire de contact et le statut du Raspberry Pi.",
         nextStep:
-          'Documenter mes API REST avec OpenAPI / Swagger et ajouter des tests d’intégration réseau automatisés en stage.',
+          "Documenter mes API REST avec OpenAPI et ajouter des tests d'intégration automatisés sur les échanges réseau en stage.",
         projectSlugs: ['dominion-seaside', 'portfolio-auto-heberge', 'sae-alumni-prea'],
         externalLinks: [
           { label: 'Dominion-Project (GitHub)', url: 'https://github.com/Matis-Chedru/Dominion-Project' },
-          { label: 'Portfolio API Express (GitHub)', url: 'https://github.com/Matis-Chedru/portfolio' },
+          { label: 'Portfolio auto-hébergé (GitHub)', url: 'https://github.com/Matis-Chedru/portfolio' },
         ],
       },
       {
         id: 'C3-N2-AC2',
         code: 'AC 2',
         title: 'Utiliser des serveurs et des services réseaux virtualisés',
-        level: 'maitrise',
         ceCodes: ['CE3.02', 'CE3.03', 'CE3.04'],
         reflection:
-          "C'est un point que je pratique en cours et chez moi. Pour la SAÉ 3.A Alumni, j'ai monté la stack Docker (Apache, PHP 8.4, pdo_pgsql, Mailpit) et réglé les problèmes de déploiement sur le serveur webinfo de l'IUT. À côté, j'héberge ce portfolio dans un conteneur Docker Node 20 / Express 5 avec volume SQLite (sql.js) et uploads Multer sur mon Raspberry Pi, mis à jour automatiquement par un runner GitHub Actions self-hosted. J'avais aussi utilisé Docker pendant la Nuit de l'Info 2025.",
+          "Pour la SAÉ Alumni, j'ai monté la stack Docker (Apache, PHP 8.4, PostgreSQL et Mailpit pour tester les e-mails en local) afin que toute l'équipe travaille dans le même environnement, puis j'ai aidé à déboguer la mise en ligne sur le serveur de l'IUT. À la maison, j'héberge ce portfolio dans un conteneur Docker plafonné à 512 Mo sur mon Raspberry Pi, exposé en HTTPS via un tunnel Cloudflare, redéployé automatiquement depuis GitHub avec contrôle de santé et sauvegardé chaque nuit sur Google Drive. J'avais aussi conteneurisé notre rendu pendant la Nuit de l'Info 2025.",
         nextStep:
-          'Ajouter un peu plus de suivi sur mon Raspberry Pi : centralisation des logs, healthchecks Docker et rotation automatique des sauvegardes SQLite.',
+          "Mettre en place un monitoring externe avec alertes en cas de coupure, puis pratiquer l'orchestration avec Kubernetes sur un environnement de test.",
         projectSlugs: ['sae-alumni-prea', 'portfolio-auto-heberge', 'village-numerique-resistant'],
         externalLinks: [
-          { label: 'Dockerfile & CI/CD Raspberry Pi', url: 'https://github.com/Matis-Chedru/portfolio' },
+          { label: 'Docker & CI/CD Raspberry Pi (GitHub)', url: 'https://github.com/Matis-Chedru/portfolio' },
         ],
       },
       {
         id: 'C3-N2-AC3',
         code: 'AC 3',
         title: 'Sécuriser les services et données d’un système',
-        level: 'acquis',
         ceCodes: ['CE3.01', 'CE3.03'],
         reflection:
-          "Sur la SAÉ 3.A Alumni, j'ai codé un blocage progressif anti brute-force sur la connexion, utilisé le système RBAC par attributs PHP 8 avec requêtes préparées PDO et échappement XSS, et aidé à déboguer l'A2F et les droits fichiers sur webinfo. Sur l'API Express 5 de ce portfolio, j'ai ajouté une authentification par jeton signé HMAC, un rate-limiting sur la connexion et le contact, ainsi qu'un filtrage strict des fichiers uploadés via Multer.",
+          "Sur la plateforme Alumni, j'ai codé un blocage progressif anti brute-force sur la connexion, utilisé le contrôle d'accès par rôles déclaré par attributs PHP 8 avec requêtes préparées PDO et échappement des sorties, et aidé à régler la double authentification sur le serveur de l'IUT. Sur ce portfolio, aucun port n'est ouvert sur ma box grâce au tunnel Cloudflare : le serveur tourne en local avec jeton signé HMAC, en-têtes de sécurité Helmet/CSP, limitation de requêtes basée sur la vraie IP du visiteur et suppression automatique des coordonnées GPS EXIF sur les photos envoyées.",
         nextStep:
-          'Aller plus loin que les réflexes de base : tester mes applis selon la checklist OWASP, configurer des en-têtes CSP stricts et automatiser la rotation des secrets.',
+          'Vérifier mes applications avec une grille OWASP complète et intégrer une analyse automatique des dépendances vulnérables dans la CI.',
         projectSlugs: ['sae-alumni-prea', 'portfolio-auto-heberge'],
       },
     ],
@@ -95,48 +74,44 @@ export const competenciesData = [
         id: 'C4-N2-AC1',
         code: 'AC 1',
         title: 'Optimiser les modèles de données de l’entreprise',
-        level: 'maitrise',
         ceCodes: ['CE4.03', 'CE4.04'],
         reflection:
-          "La base PostgreSQL de la plateforme Alumni repose sur l'héritage de tables (utilisateur -> alumni/admindep/prea/administrateur, publications -> offres/evenements), des tables d'association (alumni_parcours, cibler_departement_*) et des contraintes CHECK / ON DELETE CASCADE. J'ai écrit AlumniParcoursRepository avec ON CONFLICT DO UPDATE pour fusionner proprement les anciens étudiants passés par plusieurs départements, et j'ai vérifié les triggers PL/pgSQL. Sur mon portfolio, j'ai choisi SQLite (sql.js) pour garder un stockage relationnel léger, rapide et sauvegardable en un clic sur Raspberry Pi.",
+          "Sur la plateforme Alumni, la base PostgreSQL utilise l'héritage de tables pour factoriser les champs communs entre les rôles utilisateurs et entre les types de publications. J'ai géré la fusion des anciens diplômés passés par plusieurs départements avec ON CONFLICT DO UPDATE pour éviter les doublons, et vérifié en recette les triggers PL/pgSQL et les clés étrangères. Sur ce portfolio, j'ai choisi SQLite embarqué pour éviter de faire tourner un moteur de base séparé sur Raspberry Pi, avec une copie propre à chaud vers Google Drive chaque nuit.",
         nextStep:
-          'Apprendre à lire les plans d’exécution SQL (EXPLAIN ANALYZE) et choisir les bons index sur de grosses tables.',
+          'Lire des plans d’exécution SQL (EXPLAIN ANALYZE) et choisir des index adaptés sur des volumes de données plus importants.',
         projectSlugs: ['sae-alumni-prea', 'portfolio-auto-heberge'],
       },
       {
         id: 'C4-N2-AC2',
         code: 'AC 2',
         title: 'Assurer la confidentialité des données (intégrité et sécurité)',
-        level: 'acquis',
         ceCodes: ['CE4.01', 'CE4.04'],
         reflection:
-          "Comme la plateforme Alumni manipule des données personnelles d'anciens étudiants, le RGPD était incontournable. On a cloisonné les vues par rôle, utilisé des tokens uniques pour suivre une candidature sans compte, opté pour l'archivage logique sur les offres et vérifié toutes les clés étrangères côté PostgreSQL. Sur le portfolio, la boîte de réception SQLite et le téléchargement de sauvegarde sont protégés par jeton HMAC côté serveur.",
+          "Comme la plateforme Alumni traite des données personnelles d'anciens étudiants, le respect du RGPD a guidé nos choix : vues séparées selon le rôle connecté, suivi d'une candidature par lien unique sans créer de compte, archivage logique des offres et contrôle strict des clés étrangères côté PostgreSQL. Sur mon portfolio, chaque photo envoyée est nettoyée de ses coordonnées GPS EXIF avant d'être enregistrée, et les messages du formulaire de contact restent privés derrière un accès signé.",
         nextStep:
-          'Prendre l’habitude de prévoir dès le début la durée de conservation et l’anonymisation automatique des données en base.',
+          'Prévoir dès la conception des durées de conservation et des scripts de purge ou d’anonymisation automatique.',
         projectSlugs: ['sae-alumni-prea', 'portfolio-auto-heberge'],
       },
       {
         id: 'C4-N2-AC3',
         code: 'AC 3',
         title: 'Organiser la restitution de données à travers la programmation et la visualisation',
-        level: 'acquis',
         ceCodes: ['CE4.04'],
         reflection:
-          "J'ai codé toute la vue de révision des candidatures Alumni (recherche, filtres, tri multi-colonnes, pagination, actions groupées) ainsi que l'affichage en cartes avec CriteriaBar pour les événements et les offres. En BUT 1 (SAÉ 2.04), j'avais aussi écrit des vues SQL statistiques sous Oracle avec plusieurs jointures.",
+          "J'ai développé la page qui permet d'examiner les candidatures Alumni avec recherche, filtres, tri sur plusieurs colonnes, pagination et actions groupées, ainsi que les vues filtrables des événements et des offres. En première année (SAÉ 2.04), j'avais aussi écrit des vues SQL statistiques sous Oracle à partir de plusieurs jointures.",
         nextStep:
-          'Ajouter des graphiques simples (tableaux de bord) quand c’est utile pour lire les chiffres plus vite.',
+          'Construire de petits tableaux de bord graphiques quand des chiffres parlent plus vite en courbe qu’en tableau.',
         projectSlugs: ['sae-alumni-prea'],
       },
       {
         id: 'C4-N2-AC4',
         code: 'AC 4',
         title: 'Manipuler des données hétérogènes',
-        level: 'en_cours',
         ceCodes: ['CE4.02', 'CE4.04'],
         reflection:
-          "Je croise déjà plusieurs formats au quotidien : métadonnées EXIF, RAW, HEIC et MP4 en Python (projet-renommage-photos), uploads binaires Multer + EXIF + base SQLite (sql.js) sur mon portfolio, imports CSV vers Oracle (SAÉ 2.04) et flux JSON sur les WebSockets de Dominion. Par contre, je n'ai pas encore vraiment utilisé de base NoSQL documentaire comme MongoDB sur un vrai projet complet.",
+          "Je manipule régulièrement plusieurs formats différents : métadonnées EXIF, photos RAW/HEIC et vidéos classées en Python (projet-renommage-photos), conversion WebP avec Sharp et stockage SQLite sur mon portfolio, échanges JSON sur les WebSockets de Dominion et imports CSV vers Oracle en SAÉ 2.04. En revanche, je n'ai pas encore monté de vrai projet complet autour d'une base NoSQL comme MongoDB.",
         nextStep:
-          'Essayer MongoDB ou monter un vrai flux qui croise API REST et fichiers externes au S4 ou en stage.',
+          'Utiliser MongoDB ou croiser plusieurs sources externes (API REST et fichiers) sur un projet au S4 ou en stage.',
         projectSlugs: ['portfolio-auto-heberge', 'dominion-seaside'],
         externalLinks: [
           { label: 'projet-renommage-photos (GitHub)', url: 'https://github.com/Matis-Chedru/projet-renommage-photos' },
@@ -162,48 +137,44 @@ export const competenciesData = [
         id: 'C5-N2-AC1',
         code: 'AC 1',
         title: 'Identifier les processus présents dans une organisation en vue d’améliorer les systèmes d’information',
-        level: 'acquis',
         ceCodes: ['CE5.01', 'CE5.04'],
         reflection:
-          "Travailler pour le PREA (SAÉ 3.A) m'a montré à quel point un annuaire Alumni touche plusieurs personnes : les secrétariats de 8 départements, le PREA, les admins et les anciens eux-mêmes. Il fallait d'abord bien comprendre tout le circuit (candidature -> détection doublon -> validation -> publication) avant de toucher au code.",
+          "Travailler pour le PREA sur la SAÉ Alumni m'a montré à quel point un outil d'anciens diplômés implique des acteurs différents : les 8 départements de l'IUT, le PREA, les administrateurs et les diplômés eux-mêmes. Il a fallu bien comprendre tout le circuit (dépôt de demande, repérage d'un doublon, validation, puis diffusion d'offres et d'événements) avant de coder les écrans.",
         nextStep:
-          'Poser ces flux à plat avec un schéma BPMN ou de séquence plus tôt dans le projet.',
+          'Poser ces circuits sur un schéma BPMN ou de séquence dès le début du projet pour valider les cas limites plus tôt.',
         projectSlugs: ['sae-alumni-prea'],
       },
       {
         id: 'C5-N2-AC2',
         code: 'AC 2',
         title: 'Formaliser les besoins du client et de l’utilisateur',
-        level: 'acquis',
         ceCodes: ['CE5.01', 'CE5.02'],
         reflection:
-          "Entre mon site pour un commerçant en BTS (La Confiserie Payet), l'interview Escape Game (SAÉ 1.05) et surtout les User Stories revues avec M. Vignal pour la SAÉ 3.A (comme la différence entre homonyme et double diplôme), j'ai appris à poser des questions simples et précises pour éviter les malentendus.",
+          "Après un site vitrine réalisé pour un commerçant en BTS (La Confiserie Payet) et un recueil de besoins par interview en BUT 1 (SAÉ 1.05), la SAÉ Alumni nous a confrontés à un vrai commanditaire. Les échanges avec M. Vignal nous ont permis de clarifier des règles métier précises, comme la différence entre un homonyme et un ancien passé par deux départements.",
         nextStep:
-          'Écrire des critères d’acceptation plus carrés pour limiter les retours de dernière minute en fin de sprint.',
+          'Rédiger des critères d’acceptation plus précis sur chaque User Story pour éviter les retours de dernière minute en revue de sprint.',
         projectSlugs: ['sae-alumni-prea'],
       },
       {
         id: 'C5-N2-AC3',
         code: 'AC 3',
         title: 'Identifier les critères de faisabilité d’un projet informatique',
-        level: 'acquis',
         ceCodes: ['CE5.03', 'CE5.04'],
         reflection:
-          "En SAÉ 3.A, estimer en points d'effort et en valeur client nous a aidés à trier ce qui tenait vraiment dans 3 sprints. Les formats courts comme la Code Game Jam (30h) et la Nuit de l'Info (15h) rappellent vite la même chose : mieux vaut un périmètre réduit qui tourne qu'une longue liste de fonctionnalités à moitié finies.",
+          "En SAÉ Alumni, estimer nos tâches en points d'effort et en valeur client sur Trello nous a aidés à trier ce qui tenait réellement dans nos 4 sprints. Les formats courts comme la Code Game Jam (30h) et la Nuit de l'Info (15h) confirment la même règle : mieux vaut couper des options secondaires tôt pour livrer une version qui tourne vraiment.",
         nextStep:
-          'Compter plus large pour le temps passé sur l’infra et les déploiements serveur (comme webinfo) dans les estimations.',
+          'Prévoir une marge réaliste dans les estimations pour la partie déploiement serveur et les imprévus techniques.',
         projectSlugs: ['sae-alumni-prea', 'party-on-the-deathfloor', 'village-numerique-resistant'],
       },
       {
         id: 'C5-N2-AC4',
         code: 'AC 4',
         title: 'Définir et mettre en œuvre une démarche de suivi de projet',
-        level: 'maitrise',
         ceCodes: ['CE5.01', 'CE5.04'],
         reflection:
-          "Après les GANTT et PERT de BUT 1 (SAÉ 2.05), la SAÉ 3.A nous a fait pratiquer Scrum en vrai : sprints de plusieurs semaines, tableau Trello (User Stories, effort, valeur client, burndown, burnup, vélocité), daily meetings, rétrospectives et revues avec le client. Côté code, on travaillait en branches feature/* et Merge Requests sur GitLab.",
+          "Après les plannings GANTT et PERT de BUT 1 (SAÉ 2.05), la SAÉ Alumni nous a fait pratiquer Scrum sur 4 sprints : points quotidiens, tableau Trello suivi par vélocité et burndown, rétrospectives et démonstrations régulières devant le client. Côté code, chaque fonctionnalité passait par une branche dédiée et une Merge Request relue sur GitLab.",
         nextStep:
-          'Essayer une fois le rôle de Scrum Master pour avoir une vue plus large sur le planning de toute l’équipe.',
+          'Tenir une fois le rôle de Scrum Master pour mieux voir la coordination globale sur l’ensemble d’une équipe.',
         projectSlugs: ['sae-alumni-prea', 'village-numerique-resistant'],
       },
     ],
@@ -228,36 +199,33 @@ export const competenciesData = [
         id: 'C1-N2-AC1',
         code: 'AC 1',
         title: 'Élaborer et implémenter les spécifications fonctionnelles et non fonctionnelles à partir des exigences',
-        level: 'maitrise',
         ceCodes: ['CE1.01', 'CE1.06'],
         reflection:
-          "Que ce soit les modules Candidatures, Révision, Événements et Offres (interface, back-end et base) sur la SAÉ 3.A ou le moteur Dominion Seaside en Java 21, je sais partir d'un besoin exprimé et coder la fonctionnalité complète sans oublier les droits, la sécurité et le responsive.",
+          "Sur la SAÉ Alumni (candidatures, gestion des doublons, revue des demandes, événements et module Offres complet) comme sur le moteur Dominion Seaside en Java 21, je sais partir d'un besoin exprimé et développer la fonctionnalité de bout en bout, de la base de données jusqu'à l'interface, en intégrant les droits d'accès et les cas d'erreur.",
         nextStep:
-          'Prendre en main un framework back-end utilisé en entreprise (Spring Boot) pour préparer le Niveau 3.',
+          'Prendre en main Spring Boot sur un projet back-end Java pour préparer le Niveau 3 et le travail en entreprise.',
         projectSlugs: ['sae-alumni-prea', 'dominion-seaside'],
       },
       {
         id: 'C1-N2-AC2',
         code: 'AC 2',
         title: 'Appliquer des principes d’accessibilité et d’ergonomie',
-        level: 'acquis',
         ceCodes: ['CE1.01', 'CE1.04'],
         reflection:
-          "J'y fais beaucoup plus attention qu'en première année. Sur ce portfolio, j'ai retravaillé la lisibilité, retiré le select-none global qui empêchait de copier le texte, ajouté un mode clair bien contrasté, respecté prefers-reduced-motion sur le relief 3D et ajouté un vrai menu mobile. Sur la SAÉ 3.A, j'ai suivi la charte, utilisé des modales <dialog> et mis des retours clairs après chaque action.",
+          "J'y fais beaucoup plus attention qu'en première année. Sur ce portfolio, j'ai travaillé les contrastes entre le mode sombre et le mode clair, ajouté une navigation rapide au clavier (Ctrl+K), adapté l'interface sur mobile et mis en pause l'animation 3D quand l'utilisateur préfère réduire les mouvements. Sur la SAÉ Alumni, j'ai suivi la charte graphique de l'IUT et utilisé des fenêtres natives <dialog> pour les comparaisons et confirmations.",
         nextStep:
-          'Vérifier systématiquement la navigation au clavier et les attributs ARIA avec Lighthouse ou axe sur mes prochains projets.',
+          'Vérifier systématiquement mes pages avec Lighthouse et au clavier seul avant chaque mise en ligne.',
         projectSlugs: ['portfolio-auto-heberge', 'sae-alumni-prea'],
       },
       {
         id: 'C1-N2-AC3',
         code: 'AC 3',
         title: 'Adopter de bonnes pratiques de conception et de programmation',
-        level: 'acquis',
         ceCodes: ['CE1.04', 'CE1.06'],
         reflection:
-          "Sur mon dépôt Blackjack, j'ai laissé exprès la version procédurale (src/legacy) à côté de la refonte objet (src/oop) : l'écart saute aux yeux. Sur Dominion, j'ai factorisé les cartes d'attaque dans AttackCard. Sur Alumni, j'ai suivi l'architecture MVC, PSR-4, les Builders, DTO et Repositories du projet.",
+          "Sur le dépôt Blackjack, on a gardé l'ancienne version procédurale (src/legacy) à côté de la refonte orientée objet (src/oop) pour montrer la différence de lisibilité. Sur Dominion, j'ai factorisé le comportement commun des cartes d'attaque dans une classe abstraite pour arrêter de dupliquer du code. Sur Alumni, j'ai travaillé dans une architecture MVC maison en PHP 8.4 découpée en contrôleurs, objets métier et repositories.",
         nextStep:
-          'Passer progressivement à TypeScript sur mes projets front-end et mieux documenter mes dépôts.',
+          'Passer progressivement à TypeScript sur mes projets React et soigner davantage la documentation technique.',
         projectSlugs: ['dominion-seaside', 'blackjack-java-engine', 'sae-alumni-prea'],
         externalLinks: [
           { label: 'blackjack-java-engine (GitHub)', url: 'https://github.com/Matis-Chedru/blackjack-java-engine' },
@@ -268,15 +236,14 @@ export const competenciesData = [
         id: 'C1-N2-AC4',
         code: 'AC 4',
         title: 'Vérifier et valider la qualité de l’application par les tests',
-        level: 'en_cours',
         ceCodes: ['CE1.03', 'CE1.04'],
         reflection:
-          "J'ai écrit des tests unitaires JUnit 5 sur Dominion (CardsTestEtudiants) et testé les triggers PostgreSQL sur la SAÉ Alumni. Par contre, en React et en PHP, je teste encore trop souvent à la main. Je sais que je dois m'améliorer là-dessus.",
+          "J'ai écrit des tests unitaires JUnit 5 sur Dominion pour éviter de casser des interactions entre cartes au fil des ajouts, et testé les triggers PostgreSQL lors de la recette de la SAÉ Alumni. Côté web (React et PHP), je vérifie encore trop souvent à la main : c'est un point sur lequel je dois prendre de meilleurs réflexes.",
         nextStep:
-          'Ajouter des tests automatisés (PHPUnit, Vitest ou Playwright) lancés directement dans GitHub Actions.',
+          'Ajouter des tests automatisés (PHPUnit, Vitest ou Playwright) lancés directement dans GitHub Actions avant déploiement.',
         projectSlugs: ['dominion-seaside', 'sae-alumni-prea'],
         externalLinks: [
-          { label: 'Tests JUnit 5 - Dominion-Project', url: 'https://github.com/Matis-Chedru/Dominion-Project' },
+          { label: 'Dominion-Project (GitHub)', url: 'https://github.com/Matis-Chedru/Dominion-Project' },
         ],
       },
     ],
@@ -299,25 +266,23 @@ export const competenciesData = [
         id: 'C2-N2-AC1',
         code: 'AC 1',
         title: 'Choisir des structures de données complexes adaptées au problème',
-        level: 'acquis',
         ceCodes: ['CE2.01', 'CE2.02'],
         reflection:
-          "Sur Dominion Seaside, gérer les piles de cartes (pioche, défausse, main, cartes Duration) et leurs effets en chaîne demandait de choisir les bonnes collections dès le départ. Entre Blackjack et les graphes en SAÉ 2.02, j'ai aussi appris à mieux représenter l'état d'un problème en mémoire.",
+          "Sur Dominion Seaside, gérer les différentes piles de cartes (pioche, défausse, main, cartes à effet différé) demandait de choisir les bonnes structures dès le départ pour ne pas rendre la boucle de jeu illisible. Entre Blackjack et les graphes en SAÉ 2.02, j'ai aussi appris à mieux représenter l'état d'un problème en mémoire.",
         nextStep:
-          'Prendre l’habitude de noter et justifier la complexité en temps et en mémoire de mes choix dans la doc.',
+          'Prendre l’habitude de justifier la complexité en temps et en mémoire de mes choix de structures.',
         projectSlugs: ['dominion-seaside', 'blackjack-java-engine'],
       },
       {
         id: 'C2-N2-AC2',
         code: 'AC 2',
         title: 'Utiliser des techniques algorithmiques adaptées pour des problèmes complexes',
-        level: 'en_cours',
         ceCodes: ['CE2.02', 'CE2.03', 'CE2.04'],
         reflection:
-          "La théorie pure reste ce qui me demande le plus de travail, mais je m'en sors bien dès qu'un algo sert à un cas précis : 100 000 simulations Monte-Carlo pour l'IA du Blackjack, formule de Haversine dans IUT Guessr, ou graphes (Kosaraju, Dijkstra) en SAÉ 2.02.",
+          "La théorie pure reste ce qui me demande le plus d'efforts, mais j'avance bien dès qu'un algorithme répond à un cas concret : 100 000 simulations Monte-Carlo pour l'IA du Blackjack, calcul de distance GPS par formule de Haversine sur mon jeu IUT Guessr, ou parcours de graphes (Kosaraju, Dijkstra) en SAÉ 2.02.",
         nextStep:
-          'Continuer à bosser l’algorithmique et les structures avancées en BUT 2 et 3 (RACDV).',
-        projectSlugs: ['blackjack-java-engine', 'portfolio-auto-heberge'],
+          'Continuer à consolider mes bases en algorithmique et structures avancées en BUT 2 et 3.',
+        projectSlugs: ['blackjack-java-engine'],
         externalLinks: [
           { label: 'IA Monte-Carlo - blackjack-java-engine', url: 'https://github.com/Matis-Chedru/blackjack-java-engine' },
         ],
@@ -326,24 +291,22 @@ export const competenciesData = [
         id: 'C2-N2-AC3',
         code: 'AC 3',
         title: 'Comprendre les enjeux et moyens de sécurisation des données et du code',
-        level: 'acquis',
         ceCodes: ['CE2.01', 'CE2.04'],
         reflection:
-          "Mis en pratique directement sur la SAÉ 3.A : blocage progressif anti brute-force, requêtes préparées PDO contre les injections SQL, échappement des sorties contre les XSS, gestion des rôles RBAC et suivi par token unique. Sur le portfolio, le serveur Express 5 applique des requêtes paramétrées SQLite, un jeton signé HMAC et un rate-limiting.",
+          "J'ai mis ces notions en pratique sur la SAÉ Alumni (protection anti brute-force, requêtes préparées PDO contre les injections SQL, échappement XSS, contrôle des rôles et liens de suivi par token unique) puis sur ce portfolio (requêtes SQLite paramétrées, authentification HMAC, limitation de requêtes par IP réelle derrière Cloudflare et en-têtes CSP).",
         nextStep:
-          'Ajouter un outil d’analyse statique automatique dans ma CI.',
+          'Ajouter un outil d’analyse statique dans mes dépôts pour repérer les erreurs de sécurité dès le développement.',
         projectSlugs: ['sae-alumni-prea', 'portfolio-auto-heberge'],
       },
       {
         id: 'C2-N2-AC4',
         code: 'AC 4',
         title: 'Évaluer l’impact environnemental et sociétal des solutions proposées',
-        level: 'en_cours',
         ceCodes: ['CE2.03', 'CE2.04'],
         reflection:
-          "J'applique déjà quelques bons réflexes : images et 34 panoramas convertis en WebP, lazy loading, respect de prefers-reduced-motion et hébergement du portfolio (Node 20 + SQLite sans serveur BDD lourd) sur un simple Raspberry Pi basse conso. En BUT 1 (SAÉ 1.06), j'avais aussi fait une analyse PESTEL sur l'impact de l'IA. Il me manque encore de vraies mesures chiffrées (poids de page, consommation, profilage).",
+          "J'essaie déjà de garder mes sites légers : découpage du build React pour ne charger Three.js et le générateur de CV qu'au besoin, conversion des photos en WebP avec Sharp, pause de l'animation 3D quand l'onglet n'est pas actif, et hébergement dans un seul conteneur plafonné à 512 Mo sur un Raspberry Pi basse consommation. En BUT 1 (SAÉ 1.06), j'avais aussi mené une analyse PESTEL sur l'impact de l'IA. Il me manque encore de vraies mesures chiffrées de bout en bout.",
         nextStep:
-          'Passer mes pages dans EcoIndex et Lighthouse pour mesurer concrètement leur poids et fixer des limites.',
+          'Passer mes pages dans EcoIndex et Lighthouse pour mesurer concrètement leur poids et leur empreinte.',
         projectSlugs: ['portfolio-auto-heberge'],
       },
     ],
@@ -366,48 +329,44 @@ export const competenciesData = [
         id: 'C6-N2-AC1',
         code: 'AC 1',
         title: 'Comprendre la diversité, la structure et la dimension de l’informatique dans une organisation (ESN, DSI, …)',
-        level: 'en_cours',
         ceCodes: ['CE6.01', 'CE6.03'],
         reflection:
-          "Ma vision vient encore surtout de l'IUT, même si le projet avec le PREA m'a permis de discuter avec un vrai service métier. Je n'ai pas encore fait de stage en entreprise informatique : c'est exactement ce que je cherche pour avril à juillet 2027.",
+          "Ma vision vient encore surtout de la formation, même si la SAÉ Alumni m'a permis d'échanger avec un vrai service métier (le PREA). Je n'ai pas encore fait de stage en entreprise informatique : c'est justement ce que je recherche pour la période avril à juillet 2027.",
         nextStep:
-          'Découvrir de l’intérieur comment fonctionne une équipe pro (ESN ou service interne) pendant mon stage de S4.',
+          'Découvrir de l’intérieur le fonctionnement d’une équipe en ESN, studio ou service interne pendant mon stage de S4.',
         projectSlugs: ['sae-alumni-prea'],
       },
       {
         id: 'C6-N2-AC2',
         code: 'AC 2',
         title: 'Appliquer une démarche pour intégrer une équipe informatique au sein d’une organisation',
-        level: 'acquis',
         ceCodes: ['CE6.01', 'CE6.02'],
         reflection:
-          "En équipe de 6 sur GitLab (conventions de branches, Merge Requests, revues de code) comme pendant la Nuit de l'Info, je commence toujours par lire l'existant et m'aligner sur les règles du groupe avant d'envoyer mes premiers commits.",
+          "Sur la SAÉ Alumni à 6 sur GitLab (conventions de branches, Merge Requests, revues de code) comme pendant la Nuit de l'Info, je commence toujours par lire l'existant et m'aligner sur les règles du groupe avant de pousser mes premiers commits.",
         nextStep:
-          'Prendre le coup de main pour m’intégrer vite dans une grosse base de code existante en entreprise.',
+          'Apprendre à prendre mes marques vite sur une base de code existante plus grande en entreprise.',
         projectSlugs: ['sae-alumni-prea', 'village-numerique-resistant'],
       },
       {
         id: 'C6-N2-AC3',
         code: 'AC 3',
         title: 'Mobiliser les compétences interpersonnelles pour intégrer une équipe informatique',
-        level: 'maitrise',
         ceCodes: ['CE6.01', 'CE6.04'],
         reflection:
-          "Entre mes binômes en Java (Blackjack, Dominion), l'équipe de 6 en SAÉ Alumni, la Code Game Jam (8 personnes de profils différents) et un projet de jeu indé mené sur le côté avec des devs et des graphistes, j'aime bosser en groupe, débloquer les soucis calmement et faire avancer le projet ensemble.",
+          "Entre mes binômes en Java (Blackjack et Dominion), l'équipe de 6 sur la SAÉ Alumni, la Code Game Jam (8 personnes avec des profils code, graphisme et son) et un projet de jeu indé mené sur le côté avec d'autres devs et graphistes, j'aime travailler en équipe, régler les blocages calmement et faire avancer le projet ensemble.",
         nextStep:
-          'Continuer à bien documenter mes choix techniques pour que le reste de l’équipe puisse reprendre mon code facilement.',
+          'Continuer à mieux documenter mes choix techniques pour que le reste de l’équipe puisse reprendre mon code sans friction.',
         projectSlugs: ['sae-alumni-prea', 'party-on-the-deathfloor', 'dominion-seaside'],
       },
       {
         id: 'C6-N2-AC4',
         code: 'AC 4',
         title: 'Rendre compte de son activité professionnelle',
-        level: 'acquis',
         ceCodes: ['CE6.02', 'CE6.04'],
         reflection:
-          "Entre les daily meetings, les revues de sprint devant M. Vignal (SAÉ 3.A), les README de mes dépôts GitHub (Dominion, Blackjack) et ce portfolio, j'essaie toujours d'expliquer clairement ce que j'ai fait, sans gonfler mon rôle ni cacher les points où j'ai galéré.",
+          "Entre les points quotidiens, les démonstrations de sprint devant M. Vignal (SAÉ Alumni), les README de mes dépôts GitHub (Dominion et Blackjack) et ce portfolio, j'essaie toujours de présenter clairement ce que j'ai fait, sans gonfler mon rôle ni masquer ce qui m'a posé problème.",
         nextStep:
-          'Faire des points d’avancement encore plus courts et directs pendant mon stage.',
+          'Faire des points d’avancement encore plus synthétiques en conditions réelles pendant mon stage.',
         projectSlugs: ['sae-alumni-prea', 'dominion-seaside'],
         externalLinks: [
           { label: 'Dominion-Project (GitHub)', url: 'https://github.com/Matis-Chedru/Dominion-Project' },

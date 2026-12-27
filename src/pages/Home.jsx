@@ -250,7 +250,7 @@ export default function Home() {
                 Ce que j’en retiens
               </p>
               <p className="text-sm text-inkSecondary leading-relaxed">
-                Débarquer dans un pays inconnu et enchaîner les boulots de terrain, ça apprend vite à tenir le rythme pendant les rushs et à bosser avec des gens très différents.
+                Arriver dans un pays inconnu et enchaîner plusieurs postes sur place apprend vite à tenir le rythme pendant les rushs et à travailler avec des personnes très différentes.
               </p>
             </div>
           </div>

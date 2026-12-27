@@ -869,7 +869,7 @@ export default function Photos() {
             Chambre Noire
           </h1>
           <p className="max-w-2xl text-sm sm:text-base text-inkSecondary leading-relaxed">
-            {photos.length} photo{photos.length > 1 ? 's' : ''} prises surtout au Nikon D5300, entre La Réunion et Montpellier. La photo m&apos;a aussi donné envie de coder des trucs autour : un script Python de tri par dates EXIF et les 34 panoramas d&apos;IUT Guessr.
+            {photos.length} photo{photos.length > 1 ? 's' : ''} prises surtout au Nikon D5300, entre La Réunion et Montpellier. La photo m&apos;a aussi donné l&apos;idée de quelques projets de code : un script Python de tri par dates EXIF et les 34 panoramas d&apos;IUT Guessr.
           </p>
         </div>
 
@@ -919,7 +919,7 @@ export default function Photos() {
         <div className="surface-card mb-5 px-4 py-3 flex items-start gap-3 border-amber-500/50 text-xs sm:text-sm text-inkPrimary">
           <AlertTriangle size={16} className="text-amber-500 shrink-0 mt-0.5" />
           <p className="text-inkSecondary">
-            Mot de passe par défaut actif. Définis <code className="font-mono text-accentPink">ADMIN_PASSWORD</code> dans le fichier <code className="font-mono text-accentPink">.env</code> du Raspberry Pi.
+            Mot de passe par défaut actif. Pensez à configurer un mot de passe dédié sur le serveur.
           </p>
         </div>
       )}
@@ -933,7 +933,7 @@ export default function Photos() {
               Mode gestion actif
             </span>
             <span className="hidden md:inline text-inkMuted">
-              Ajoute une ou plusieurs photos depuis ton téléphone, réordonne ou édite les clichés.
+              Ajoutez une ou plusieurs photos depuis votre téléphone, réordonnez ou éditez les clichés.
             </span>
           </div>
           <div className="flex items-center gap-3 font-mono text-[11px] text-inkMuted">
@@ -1378,7 +1378,7 @@ export default function Photos() {
                       Mode lecture seule détecté
                     </p>
                     <p className="text-xs leading-relaxed">
-                      L’API photo ne répond pas ici (aperçu statique ou serveur arrêté). Lancez le backend avec <code className="font-mono text-accentPink">npm run server</code> ou via Docker pour gérer les photos.
+                      L’espace de gestion est indisponible sur cet aperçu statique.
                     </p>
                   </div>
                   <div className="flex justify-end gap-2">

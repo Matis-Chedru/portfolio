@@ -75,14 +75,6 @@ const STATIC_PAGES = [
     to: '/contact',
     keywords: 'contact email message stage alternance linkedin github',
   },
-  {
-    id: 'page-admin',
-    group: 'Pages',
-    title: 'Espace Admin',
-    subtitle: 'Gestion des photos, des messages et état du Raspberry Pi',
-    to: '/admin',
-    keywords: 'admin administration sqlite backup messages raspberry pi',
-  },
 ];
 
 function normalizeText(value) {
@@ -383,7 +375,7 @@ function CommandPaletteDialog({ onClose }) {
         <div ref={listRef} className="overflow-y-auto p-2 space-y-1">
           {filteredItems.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm text-inkMuted">
-              Aucun résultat pour &laquo; {query} &raquo;. Essaie un mot-clé comme Docker, PostgreSQL, Java, C3 ou CV.
+              Aucun résultat pour &laquo; {query} &raquo;. Essayez un mot-clé comme Docker, PostgreSQL, Java, C3 ou CV.
             </div>
           ) : (
             filteredItems.map((item, idx) => {
