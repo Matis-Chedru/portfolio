@@ -34,13 +34,13 @@ export default function Projects() {
         className="space-y-4 border-l-2 border-accentGreen pl-5 sm:pl-6"
       >
         <p className="font-mono text-xs uppercase tracking-widest text-accentGreen">
-          Réalisations
+          Réalisations · BUT 1 & BUT 2
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-bold text-inkPrimary">
           Projets
         </h1>
         <p className="max-w-2xl text-inkSecondary text-sm sm:text-base leading-relaxed">
-          Je suis en train de refaire les fiches de mes projets de cours avec de vraies captures. En attendant, voici le détail de ce portfolio auto-hébergé, plus quelques outils et scripts faits à côté.
+          Chaque projet a sa fiche : le contexte, ce que j’ai fait moi-même, les choix techniques, ce que j’en retiens et les compétences du BUT liées.
         </p>
       </motion.div>
 

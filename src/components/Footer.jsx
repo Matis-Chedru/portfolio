@@ -358,6 +358,9 @@ export default function Footer() {
             <Link to="/projets" className="hover:text-inkPrimary transition-colors">
               Projets
             </Link>
+            <Link to="/portfolio-apprentissage" className="hover:text-inkPrimary transition-colors">
+              Apprentissage
+            </Link>
             <Link to="/photographie" className="hover:text-inkPrimary transition-colors">
               Photos
             </Link>

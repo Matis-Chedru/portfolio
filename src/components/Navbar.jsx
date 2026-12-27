@@ -6,6 +6,7 @@ import { useTheme } from '../context/ThemeContext';
 const navLinks = [
   { label: 'Accueil', to: '/' },
   { label: 'Projets', to: '/projets' },
+  { label: 'Apprentissage', to: '/portfolio-apprentissage' },
   { label: 'Photos', to: '/photographie' },
   { label: 'Jeux', to: '/jeux' },
   { label: 'CV', to: '/cv' },

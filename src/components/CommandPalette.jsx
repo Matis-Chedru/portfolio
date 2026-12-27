@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
 import {
   ArrowRight,
+  BookOpen,
   Check,
   Compass,
   Copy,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { projectsData, otherProjects } from '../data/projects';
+import { competenciesData } from '../data/learningPortfolio';
 import { profileData } from '../data/profile';
 
 const STATIC_PAGES = [
@@ -29,9 +31,17 @@ const STATIC_PAGES = [
     id: 'page-projects',
     group: 'Pages',
     title: 'Projets',
-    subtitle: 'Portfolio auto-hébergé, outils et scripts personnels',
+    subtitle: 'Projets académiques, personnels et hackathons',
     to: '/projets',
-    keywords: 'projets code github réalisations portfolio outils',
+    keywords: 'projets sae code github réalisations portfolio outils',
+  },
+  {
+    id: 'page-learning',
+    group: 'Pages',
+    title: "Portfolio d'apprentissage",
+    subtitle: 'Compétences C1 à C6 et apprentissages critiques RACDV',
+    to: '/portfolio-apprentissage',
+    keywords: 'apprentissage competences c1 c2 c3 c4 c5 c6 ac racdv but2',
   },
   {
     id: 'page-photos',
@@ -163,6 +173,36 @@ function CommandPaletteDialog({ onClose }) {
       ),
     }));
 
+    const learningItems = [];
+    for (const comp of competenciesData) {
+      learningItems.push({
+        id: `comp-${comp.code}`,
+        group: 'Compétences',
+        type: 'competency',
+        title: `${comp.code} - ${comp.shortTitle}`,
+        subtitle: comp.fullTitle,
+        to: `/portfolio-apprentissage?comp=${comp.code}`,
+        searchBlob: normalizeText(
+          `${comp.code} ${comp.shortTitle} ${comp.fullTitle} ${comp.levelSubtitle} ${comp.essentialComponents.map((ce) => `${ce.code} ${ce.text}`).join(' ')}`
+        ),
+      });
+
+      for (const ac of comp.criticalLearnings) {
+        const acCompact = ac.code.replace(/\s+/g, '');
+        learningItems.push({
+          id: `ac-${ac.id}`,
+          group: 'Compétences',
+          type: 'ac',
+          title: `${comp.code} · ${ac.code} - ${ac.title}`,
+          subtitle: ac.reflection,
+          to: `/portfolio-apprentissage?comp=${comp.code}#${ac.id}`,
+          searchBlob: normalizeText(
+            `${comp.code} ${comp.shortTitle} ${ac.code} ${acCompact} ${ac.id} ${ac.title} ${ac.reflection} ${ac.nextStep} ${ac.projectSlugs.join(' ')}`
+          ),
+        });
+      }
+    }
+
     const actionItems = [
       {
         id: 'action-theme',
@@ -184,7 +224,7 @@ function CommandPaletteDialog({ onClose }) {
       },
     ];
 
-    return [...actionItems, ...pageItems, ...projectItems, ...otherProjectItems];
+    return [...actionItems, ...pageItems, ...projectItems, ...otherProjectItems, ...learningItems];
   }, [theme, emailCopied]);
 
   const filteredItems = useMemo(() => {
@@ -281,6 +321,9 @@ function CommandPaletteDialog({ onClose }) {
     if (item.type === 'project') {
       return <FolderGit2 size={15} className="text-accentPink shrink-0" />;
     }
+    if (item.type === 'competency' || item.type === 'ac') {
+      return <BookOpen size={15} className="text-accentGreen shrink-0" />;
+    }
     return <Compass size={15} className="text-inkMuted shrink-0" />;
   };
 
@@ -309,7 +352,7 @@ function CommandPaletteDialog({ onClose }) {
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
-            placeholder="Rechercher une page, un projet, Docker, photos, CV..."
+            placeholder="Rechercher une page, un projet, Docker, RGPD, JUnit, C1..."
             aria-label="Rechercher sur le portfolio"
             className="w-full bg-transparent text-sm sm:text-base text-inkPrimary placeholder:text-inkMuted focus:outline-none"
           />
@@ -340,7 +383,7 @@ function CommandPaletteDialog({ onClose }) {
         <div ref={listRef} className="overflow-y-auto p-2 space-y-1">
           {filteredItems.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm text-inkMuted">
-              Aucun résultat pour &laquo; {query} &raquo;. Essaie un mot-clé comme Docker, Photos, CV ou Contact.
+              Aucun résultat pour &laquo; {query} &raquo;. Essaie un mot-clé comme Docker, PostgreSQL, Java, C3 ou CV.
             </div>
           ) : (
             filteredItems.map((item, idx) => {

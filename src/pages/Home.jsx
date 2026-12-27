@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  BookOpen,
   Briefcase,
   Camera,
   FileText,
@@ -65,6 +66,13 @@ export default function Home() {
           >
             <FileText size={16} className="text-accentGreen" />
             CV & Export PDF
+          </Link>
+          <Link
+            to="/portfolio-apprentissage"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm surface-card text-inkPrimary hover:border-accentPink/60 transition-colors"
+          >
+            <BookOpen size={16} className="text-accentPink" />
+            Portfolio d’apprentissage
           </Link>
         </div>
       </motion.section>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -6,11 +6,9 @@ import {
   ArrowRight,
   BookOpen,
   Calendar,
-  Check,
   CheckCircle2,
   ChevronDown,
   Clock,
-  Copy,
   ExternalLink,
   Layers,
   Play,
@@ -23,82 +21,16 @@ import { GithubIcon } from '../components/BrandIcons';
 import { getProjectBySlug, projectsData } from '../data/projects';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
-function CopyCodeButton({ text, label = 'Copier' }) {
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const handleCopy = async () => {
-    let ok = false;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-        ok = true;
-      }
-    } catch {
-      ok = false;
-    }
-
-    if (!ok) {
-      try {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.setAttribute('readonly', '');
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        ok = document.execCommand('copy');
-        document.body.removeChild(textarea);
-      } catch {
-        ok = false;
-      }
-    }
-
-    if (ok) {
-      setCopied(true);
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => setCopied(false), 1800);
-    }
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-borderSubtle bg-bgElevated text-xs font-mono text-inkSecondary hover:text-inkPrimary hover:border-borderStrong transition-colors cursor-pointer"
-      aria-label={copied ? 'Code copié' : `${label} le code`}
-    >
-      {copied ? (
-        <>
-          <Check size={13} className="text-accentGreen" />
-          <span className="text-accentGreen">Copié</span>
-        </>
-      ) : (
-        <>
-          <Copy size={13} />
-          <span>{label}</span>
-        </>
-      )}
-    </button>
-  );
-}
-
 function ArchitectureProof({ items }) {
   const [activeIdx, setActiveIdx] = useState(null);
-  const hasInteractive = items.some((item) => item.more || item.code);
+  const hasInteractive = items.some((item) => item.more);
   const activeItem = activeIdx !== null ? items[activeIdx] : null;
 
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {items.map((item, idx) => {
-          const clickable = Boolean(item.more || item.code);
+          const clickable = Boolean(item.more);
           const isSelected = activeIdx === idx;
 
           if (!clickable) {
@@ -179,105 +111,6 @@ function ArchitectureProof({ items }) {
           {activeItem.more && (
             <p className="text-sm text-inkSecondary leading-relaxed">{activeItem.more}</p>
           )}
-          {activeItem.code && (
-            <div className="space-y-2">
-              <div className="flex justify-end">
-                <CopyCodeButton text={activeItem.code} />
-              </div>
-              <pre className="p-3.5 rounded-lg bg-bgElevated border border-borderSubtle overflow-x-auto text-xs font-mono leading-relaxed text-inkPrimary">
-                <code>{activeItem.code}</code>
-              </pre>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function DiffProof({ proof }) {
-  const [view, setView] = useState('split');
-
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div
-          className="inline-flex items-center p-1 rounded-xl bg-bgElevated border border-borderSubtle"
-          role="group"
-          aria-label="Mode d'affichage de la comparaison"
-        >
-          {[
-            { id: 'before', label: 'Avant' },
-            { id: 'after', label: 'Après' },
-            { id: 'split', label: 'Côte à côte', desktopOnly: true },
-          ].map((tab) => {
-            const active = view === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setView(tab.id)}
-                className={`${tab.desktopOnly ? 'hidden md:inline-flex' : 'inline-flex'} items-center px-3 py-1 rounded-lg text-xs font-mono transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-inkPrimary text-bgBase font-semibold'
-                    : 'text-inkSecondary hover:text-inkPrimary'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <CopyCodeButton
-          text={view === 'before' ? proof.before : proof.after}
-          label={view === 'before' ? 'Copier Avant' : 'Copier Après'}
-        />
-      </div>
-
-      {view === 'split' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="rounded-xl border border-accentPink/35 bg-bgBase overflow-hidden flex flex-col">
-            <div className="px-3.5 py-2 border-b border-borderSubtle bg-bgElevated/70 flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-semibold text-accentPink">
-                {proof.beforeLabel || 'Avant'}
-              </span>
-            </div>
-            <pre className="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-inkPrimary flex-grow">
-              <code>{proof.before}</code>
-            </pre>
-          </div>
-
-          <div className="rounded-xl border border-accentGreen/40 bg-bgBase overflow-hidden flex flex-col">
-            <div className="px-3.5 py-2 border-b border-borderSubtle bg-bgElevated/70 flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-semibold text-accentGreen">
-                {proof.afterLabel || 'Après'}
-              </span>
-            </div>
-            <pre className="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-inkPrimary flex-grow">
-              <code>{proof.after}</code>
-            </pre>
-          </div>
-        </div>
-      ) : (
-        <div
-          className={`rounded-xl border bg-bgBase overflow-hidden ${
-            view === 'before' ? 'border-accentPink/35' : 'border-accentGreen/40'
-          }`}
-        >
-          <div className="px-3.5 py-2 border-b border-borderSubtle bg-bgElevated/70">
-            <span
-              className={`font-mono text-[11px] font-semibold ${
-                view === 'before' ? 'text-accentPink' : 'text-accentGreen'
-              }`}
-            >
-              {view === 'before' ? proof.beforeLabel || 'Avant' : proof.afterLabel || 'Après'}
-            </span>
-          </div>
-          <pre className="p-4 overflow-x-auto text-xs sm:text-[13px] font-mono leading-relaxed text-inkPrimary">
-            <code>{view === 'before' ? proof.before : proof.after}</code>
-          </pre>
         </div>
       )}
     </div>
@@ -287,14 +120,9 @@ function DiffProof({ proof }) {
 function ProofArtifact({ proof, onZoomImage }) {
   return (
     <div className="surface-card p-5 sm:p-6 space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h3 className="font-display text-lg font-bold text-inkPrimary">{proof.title}</h3>
-          <p className="text-sm text-inkSecondary leading-relaxed">{proof.caption}</p>
-        </div>
-        {proof.type === 'code' && proof.snippet && (
-          <CopyCodeButton text={proof.snippet} />
-        )}
+      <div className="space-y-1">
+        <h3 className="font-display text-lg font-bold text-inkPrimary">{proof.title}</h3>
+        <p className="text-sm text-inkSecondary leading-relaxed">{proof.caption}</p>
       </div>
 
       {proof.image ? (
@@ -318,14 +146,8 @@ function ProofArtifact({ proof, onZoomImage }) {
             </span>
           </button>
         </figure>
-      ) : proof.type === 'diff' ? (
-        <DiffProof proof={proof} />
       ) : proof.type === 'architecture' ? (
         <ArchitectureProof items={proof.items} />
-      ) : proof.type === 'code' ? (
-        <pre className="p-4 rounded-xl bg-bgBase border border-borderSubtle overflow-x-auto text-xs sm:text-[13px] font-mono leading-relaxed text-inkPrimary">
-          <code>{proof.snippet}</code>
-        </pre>
       ) : proof.type === 'metrics' ? (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {proof.stats.map((stat, idx) => (
@@ -589,7 +411,7 @@ export default function ProjectDetail() {
               Preuves & traces commentées
             </h2>
             <p className="text-sm text-inkSecondary">
-              Architecture, extraits de config et chiffres clés.
+              Schémas d&apos;architecture, visuels et repères clés du projet.
             </p>
           </div>
           <div className="space-y-4">

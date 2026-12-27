@@ -27,7 +27,7 @@ const LEVEL_FILTERS = [
 const SHORT_PROJECT_LABELS = {
   'sae-alumni-prea': 'Alumni PREA',
   'dominion-seaside': 'Dominion',
-  'iut-guessr-portfolio': 'Portfolio & RPi',
+  'portfolio-auto-heberge': 'Portfolio & RPi',
   'party-on-the-deathfloor': 'Game Jam',
   'village-numerique-resistant': 'Nuit Info',
   'blackjack-java-engine': 'Blackjack',

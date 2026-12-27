@@ -42,7 +42,7 @@ export const competenciesData = [
           "Sur Dominion Seaside (SAÉ 2.01), on a séparé le moteur Java et l'interface JavaFX dans deux modules Maven qui discutent par WebSockets (Tyrus). Sur mon portfolio, j'ai aussi monté une API REST complète sous Node 20 et Express 5 qui échange en JSON et multipart (Multer) avec le front-end React pour la galerie photo, les messages de contact et le statut serveur.",
         nextStep:
           'Documenter mes API REST avec OpenAPI / Swagger et ajouter des tests d’intégration réseau automatisés en stage.',
-        projectSlugs: ['dominion-seaside', 'iut-guessr-portfolio', 'sae-alumni-prea'],
+        projectSlugs: ['dominion-seaside', 'portfolio-auto-heberge', 'sae-alumni-prea'],
         externalLinks: [
           { label: 'Dominion-Project (GitHub)', url: 'https://github.com/Matis-Chedru/Dominion-Project' },
           { label: 'Portfolio API Express (GitHub)', url: 'https://github.com/Matis-Chedru/portfolio' },
@@ -58,7 +58,7 @@ export const competenciesData = [
           "C'est un point que je pratique en cours et chez moi. Pour la SAÉ 3.A Alumni, j'ai monté la stack Docker (Apache, PHP 8.4, pdo_pgsql, Mailpit) et réglé les problèmes de déploiement sur le serveur webinfo de l'IUT. À côté, j'héberge ce portfolio dans un conteneur Docker Node 20 / Express 5 avec volume SQLite (sql.js) et uploads Multer sur mon Raspberry Pi, mis à jour automatiquement par un runner GitHub Actions self-hosted. J'avais aussi utilisé Docker pendant la Nuit de l'Info 2025.",
         nextStep:
           'Ajouter un peu plus de suivi sur mon Raspberry Pi : centralisation des logs, healthchecks Docker et rotation automatique des sauvegardes SQLite.',
-        projectSlugs: ['sae-alumni-prea', 'iut-guessr-portfolio', 'village-numerique-resistant'],
+        projectSlugs: ['sae-alumni-prea', 'portfolio-auto-heberge', 'village-numerique-resistant'],
         externalLinks: [
           { label: 'Dockerfile & CI/CD Raspberry Pi', url: 'https://github.com/Matis-Chedru/portfolio' },
         ],
@@ -73,7 +73,7 @@ export const competenciesData = [
           "Sur la SAÉ 3.A Alumni, j'ai codé un blocage progressif anti brute-force sur la connexion, utilisé le système RBAC par attributs PHP 8 avec requêtes préparées PDO et échappement XSS, et aidé à déboguer l'A2F et les droits fichiers sur webinfo. Sur l'API Express 5 de ce portfolio, j'ai ajouté une authentification par jeton signé HMAC, un rate-limiting sur la connexion et le contact, ainsi qu'un filtrage strict des fichiers uploadés via Multer.",
         nextStep:
           'Aller plus loin que les réflexes de base : tester mes applis selon la checklist OWASP, configurer des en-têtes CSP stricts et automatiser la rotation des secrets.',
-        projectSlugs: ['sae-alumni-prea', 'iut-guessr-portfolio'],
+        projectSlugs: ['sae-alumni-prea', 'portfolio-auto-heberge'],
       },
     ],
   },
@@ -101,7 +101,7 @@ export const competenciesData = [
           "La base PostgreSQL de la plateforme Alumni repose sur l'héritage de tables (utilisateur -> alumni/admindep/prea/administrateur, publications -> offres/evenements), des tables d'association (alumni_parcours, cibler_departement_*) et des contraintes CHECK / ON DELETE CASCADE. J'ai écrit AlumniParcoursRepository avec ON CONFLICT DO UPDATE pour fusionner proprement les anciens étudiants passés par plusieurs départements, et j'ai vérifié les triggers PL/pgSQL. Sur mon portfolio, j'ai choisi SQLite (sql.js) pour garder un stockage relationnel léger, rapide et sauvegardable en un clic sur Raspberry Pi.",
         nextStep:
           'Apprendre à lire les plans d’exécution SQL (EXPLAIN ANALYZE) et choisir les bons index sur de grosses tables.',
-        projectSlugs: ['sae-alumni-prea', 'iut-guessr-portfolio'],
+        projectSlugs: ['sae-alumni-prea', 'portfolio-auto-heberge'],
       },
       {
         id: 'C4-N2-AC2',
@@ -113,7 +113,7 @@ export const competenciesData = [
           "Comme la plateforme Alumni manipule des données personnelles d'anciens étudiants, le RGPD était incontournable. On a cloisonné les vues par rôle, utilisé des tokens uniques pour suivre une candidature sans compte, opté pour l'archivage logique sur les offres et vérifié toutes les clés étrangères côté PostgreSQL. Sur le portfolio, la boîte de réception SQLite et le téléchargement de sauvegarde sont protégés par jeton HMAC côté serveur.",
         nextStep:
           'Prendre l’habitude de prévoir dès le début la durée de conservation et l’anonymisation automatique des données en base.',
-        projectSlugs: ['sae-alumni-prea', 'iut-guessr-portfolio'],
+        projectSlugs: ['sae-alumni-prea', 'portfolio-auto-heberge'],
       },
       {
         id: 'C4-N2-AC3',
@@ -137,7 +137,7 @@ export const competenciesData = [
           "Je croise déjà plusieurs formats au quotidien : métadonnées EXIF, RAW, HEIC et MP4 en Python (projet-renommage-photos), uploads binaires Multer + EXIF + base SQLite (sql.js) sur mon portfolio, imports CSV vers Oracle (SAÉ 2.04) et flux JSON sur les WebSockets de Dominion. Par contre, je n'ai pas encore vraiment utilisé de base NoSQL documentaire comme MongoDB sur un vrai projet complet.",
         nextStep:
           'Essayer MongoDB ou monter un vrai flux qui croise API REST et fichiers externes au S4 ou en stage.',
-        projectSlugs: ['iut-guessr-portfolio', 'dominion-seaside'],
+        projectSlugs: ['portfolio-auto-heberge', 'dominion-seaside'],
         externalLinks: [
           { label: 'projet-renommage-photos (GitHub)', url: 'https://github.com/Matis-Chedru/projet-renommage-photos' },
         ],
@@ -246,7 +246,7 @@ export const competenciesData = [
           "J'y fais beaucoup plus attention qu'en première année. Sur ce portfolio, j'ai retravaillé la lisibilité, retiré le select-none global qui empêchait de copier le texte, ajouté un mode clair bien contrasté, respecté prefers-reduced-motion sur le relief 3D et ajouté un vrai menu mobile. Sur la SAÉ 3.A, j'ai suivi la charte, utilisé des modales <dialog> et mis des retours clairs après chaque action.",
         nextStep:
           'Vérifier systématiquement la navigation au clavier et les attributs ARIA avec Lighthouse ou axe sur mes prochains projets.',
-        projectSlugs: ['iut-guessr-portfolio', 'sae-alumni-prea'],
+        projectSlugs: ['portfolio-auto-heberge', 'sae-alumni-prea'],
       },
       {
         id: 'C1-N2-AC3',
@@ -317,7 +317,7 @@ export const competenciesData = [
           "La théorie pure reste ce qui me demande le plus de travail, mais je m'en sors bien dès qu'un algo sert à un cas précis : 100 000 simulations Monte-Carlo pour l'IA du Blackjack, formule de Haversine dans IUT Guessr, ou graphes (Kosaraju, Dijkstra) en SAÉ 2.02.",
         nextStep:
           'Continuer à bosser l’algorithmique et les structures avancées en BUT 2 et 3 (RACDV).',
-        projectSlugs: ['blackjack-java-engine', 'iut-guessr-portfolio'],
+        projectSlugs: ['blackjack-java-engine', 'portfolio-auto-heberge'],
         externalLinks: [
           { label: 'IA Monte-Carlo - blackjack-java-engine', url: 'https://github.com/Matis-Chedru/blackjack-java-engine' },
         ],
@@ -332,7 +332,7 @@ export const competenciesData = [
           "Mis en pratique directement sur la SAÉ 3.A : blocage progressif anti brute-force, requêtes préparées PDO contre les injections SQL, échappement des sorties contre les XSS, gestion des rôles RBAC et suivi par token unique. Sur le portfolio, le serveur Express 5 applique des requêtes paramétrées SQLite, un jeton signé HMAC et un rate-limiting.",
         nextStep:
           'Ajouter un outil d’analyse statique automatique dans ma CI.',
-        projectSlugs: ['sae-alumni-prea', 'iut-guessr-portfolio'],
+        projectSlugs: ['sae-alumni-prea', 'portfolio-auto-heberge'],
       },
       {
         id: 'C2-N2-AC4',
@@ -344,7 +344,7 @@ export const competenciesData = [
           "J'applique déjà quelques bons réflexes : images et 34 panoramas convertis en WebP, lazy loading, respect de prefers-reduced-motion et hébergement du portfolio (Node 20 + SQLite sans serveur BDD lourd) sur un simple Raspberry Pi basse conso. En BUT 1 (SAÉ 1.06), j'avais aussi fait une analyse PESTEL sur l'impact de l'IA. Il me manque encore de vraies mesures chiffrées (poids de page, consommation, profilage).",
         nextStep:
           'Passer mes pages dans EcoIndex et Lighthouse pour mesurer concrètement leur poids et fixer des limites.',
-        projectSlugs: ['iut-guessr-portfolio'],
+        projectSlugs: ['portfolio-auto-heberge'],
       },
     ],
   },
@@ -369,7 +369,7 @@ export const competenciesData = [
         level: 'en_cours',
         ceCodes: ['CE6.01', 'CE6.03'],
         reflection:
-          "Ma vision vient encore surtout de l'IUT, même si le projet avec le PREA m'a permis de discuter avec un vrai service métier. Je n'ai pas encore fait de stage en entreprise informatique : c'est exactement ce que je cherche pour janvier à avril 2027.",
+          "Ma vision vient encore surtout de l'IUT, même si le projet avec le PREA m'a permis de discuter avec un vrai service métier. Je n'ai pas encore fait de stage en entreprise informatique : c'est exactement ce que je cherche pour avril à juillet 2027.",
         nextStep:
           'Découvrir de l’intérieur comment fonctionne une équipe pro (ESN ou service interne) pendant mon stage de S4.',
         projectSlugs: ['sae-alumni-prea'],

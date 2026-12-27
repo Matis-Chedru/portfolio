@@ -115,37 +115,6 @@ export const projectsData = [
         ],
       },
       {
-        type: 'code',
-        title: 'Pipeline CI/CD (.github/workflows/deploy.yml)',
-        caption:
-          'Déploiement sur le runner self-hosted du Raspberry Pi avec healthcheck et nettoyage automatique du cache Docker.',
-        image: null,
-        language: 'yaml',
-        snippet: `name: Deploy to Raspberry Pi
-on:
-  push:
-    branches: [ main ]
-
-jobs:
-  deploy:
-    runs-on: self-hosted
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build and restart container
-        run: |
-          export PORTFOLIO_DATA_DIR="/home/matis/portfolio-data"
-          export GIT_SHA="\${GITHUB_SHA::7}"
-          set -a && . "$PORTFOLIO_DATA_DIR/.env" && set +a
-          docker compose build
-          docker compose up -d --remove-orphans
-      - name: Verify health endpoint
-        run: curl -sf http://127.0.0.1:3000/api/health
-      - name: Clean unused Docker images and build cache
-        run: |
-          docker image prune -f
-          docker builder prune --keep-storage 2GB -f`,
-      },
-      {
         type: 'metrics',
         title: 'Repères de production',
         caption:
@@ -170,7 +139,15 @@ jobs:
         "Simplifier quand un truc ne marche pas au lieu de s'acharner (j'ai testé 4 fonds 3D avant de garder le plus propre).",
       ],
     },
-    competenceRefs: [],
+    competenceRefs: [
+      { comp: 'C1', acId: 'C1-N2-AC2', label: 'C1 · AC2 - Thèmes, contraste & ergonomie' },
+      { comp: 'C3', acId: 'C3-N2-AC1', label: 'C3 · AC1 - API REST Express 5 & client React' },
+      { comp: 'C3', acId: 'C3-N2-AC2', label: 'C3 · AC2 - Docker, Cloudflare Tunnel & CI/CD Pi' },
+      { comp: 'C3', acId: 'C3-N2-AC3', label: 'C3 · AC3 - HMAC, Helmet/CSP & rate-limiting' },
+      { comp: 'C4', acId: 'C4-N2-AC1', label: 'C4 · AC1 - SQLite & backups Drive (rclone)' },
+      { comp: 'C4', acId: 'C4-N2-AC4', label: 'C4 · AC4 - Sharp, Multer & métadonnées EXIF' },
+      { comp: 'C2', acId: 'C2-N2-AC4', label: 'C2 · AC4 - Auto-hébergement léger sur RPi' },
+    ],
     links: {
       github: 'https://github.com/Matis-Chedru/portfolio',
       live: 'https://matis-chedru.fr',
@@ -178,9 +155,6 @@ jobs:
       note: null,
     },
   },
-];
-
-export const archivedProjects = [
   {
     slug: 'sae-alumni-prea',
     title: 'Plateforme Alumni - PREA',
@@ -284,9 +258,6 @@ export const archivedProjects = [
             label: 'Routeur & RBAC',
             detail: 'Attributs PHP 8 sur les contrôleurs + blocage anti brute-force',
             more: "Chaque méthode de contrôleur porte ses attributs de route et de rôle autorisé (visiteur, alumni, admin département, PREA, admin). La connexion applique un délai progressif en cas d'échecs répétés.",
-            code: `#[Route('/offres/creer', methods: ['GET', 'POST'])]
-#[RequireRole('prea', 'admindep', 'admin')]
-public function createOffer(): Response`,
           },
           {
             label: 'DI Container',
@@ -309,20 +280,6 @@ public function createOffer(): Response`,
             more: "Héritage natif PostgreSQL (utilisateur -> alumni/admindep/prea/administrateur, publications -> offres/evenements), clés étrangères ON DELETE CASCADE, archivage logique et triggers PL/pgSQL vérifiés en recette.",
           },
         ],
-      },
-      {
-        type: 'code',
-        title: 'Fusion multi-départements (PostgreSQL)',
-        caption:
-          "Pour éviter d'écraser ou dupliquer un diplômé passé par deux départements, alumni_parcours utilise un upsert idempotent.",
-        image: null,
-        language: 'sql',
-        snippet: `-- Principe utilisé dans AlumniParcoursRepository
-INSERT INTO alumni_parcours (utilisateur_id, departement_id, diplome, promotion)
-VALUES (:uid, :dept_id, :diplome, :promo)
-ON CONFLICT (utilisateur_id, departement_id, diplome)
-DO UPDATE SET
-  promotion = EXCLUDED.promotion;`,
       },
       {
         type: 'metrics',
@@ -421,51 +378,6 @@ DO UPDATE SET
     ],
     proofs: [
       {
-        type: 'diff',
-        title: 'Refactoring des cartes d’attaque (AttackCard)',
-        caption:
-          "Au début, chaque carte d'attaque recopiait la même boucle de vérification des défenses adverses (Douves, Phare). La factorisation dans une classe abstraite AttackCard a supprimé cette duplication.",
-        image: null,
-        language: 'java',
-        beforeLabel: 'Avant : garde dupliquée dans chaque carte',
-        afterLabel: 'Après : classe abstraite AttackCard',
-        before: `// Dans Milice.java, Sorciere.java, Voleur.java...
-@Override
-public void play(Player p) {
-    p.incrementMoney(2);
-    for (Player other : p.getOtherPlayers()) {
-        if (other.hasReactionCard("Douves") && other.revealMoat()) {
-            continue;
-        }
-        if (other.isProtectedByLighthouse()) {
-            continue;
-        }
-        other.discardDownTo(3);
-    }
-}`,
-        after: `// Factorisé une seule fois dans AttackCard.java
-public abstract class AttackCard extends ActionCard {
-    @Override
-    public final void play(Player p) {
-        applySelfEffect(p);
-        for (Player target : p.getOtherPlayers()) {
-            if (!target.isProtectedFromAttack()) {
-                applyAttackOn(target);
-            }
-        }
-    }
-
-    protected abstract void applySelfEffect(Player p);
-    protected abstract void applyAttackOn(Player target);
-}
-
-// Milice.java ne garde que son effet propre
-public class Milice extends AttackCard {
-    @Override protected void applySelfEffect(Player p) { p.incrementMoney(2); }
-    @Override protected void applyAttackOn(Player t) { t.discardDownTo(3); }
-}`,
-      },
-      {
         type: 'architecture',
         title: 'Découpage Client / Serveur',
         caption:
@@ -559,31 +471,6 @@ public class Milice extends AttackCard {
       },
     ],
     proofs: [
-      {
-        type: 'code',
-        title: 'Signaux Godot & déclencheurs audio (GDScript)',
-        caption:
-          "Pour travailler à 8 sans casser les scènes des autres, les événements de gameplay émettent des signaux consommés par le gestionnaire audio et l'interface.",
-        image: null,
-        language: 'gdscript',
-        snippet: `# Extrait de logique événementielle sous Godot (GDScript)
-extends Node
-
-signal tension_updated(level: float)
-signal incident_triggered(room_id: String, severity: int)
-
-@onready var ambience_player: AudioStreamPlayer = $AmbiencePlayer
-@onready var alert_sfx: AudioStreamPlayer2D = $AlertSfx
-
-func _ready() -> void:
-    incident_triggered.connect(_on_incident_triggered)
-
-func _on_incident_triggered(room_id: String, severity: int) -> void:
-    var target_pitch := clampf(1.0 + severity * 0.08, 1.0, 1.35)
-    ambience_player.pitch_scale = target_pitch
-    alert_sfx.play()
-    tension_updated.emit(minf(1.0, severity / 5.0))`,
-      },
       {
         type: 'metrics',
         title: 'Le format Game Jam',
@@ -740,47 +627,6 @@ func _on_incident_triggered(room_id: String, severity: int) -> void:
       },
     ],
     proofs: [
-      {
-        type: 'diff',
-        title: 'Comparaison Avant / Après : src/legacy -> src/oop',
-        caption:
-          "En début de S1, toute la partie tenait dans des tableaux et des boucles imbriquées dans main. La refonte POO sépare clairement les responsabilités entre Shoe, Hand, Player, Dealer et IA.",
-        image: null,
-        language: 'java',
-        beforeLabel: 'src/legacy/Blackjack.java (procédural)',
-        afterLabel: 'src/oop/BlackjackGame.java (objet)',
-        before: `// Tout mélangé dans main() avec des tableaux bruts
-int[] deck = initDeck(6);
-int deckIndex = 0;
-int playerScore = drawCard(deck, deckIndex++) + drawCard(deck, deckIndex++);
-int dealerScore = drawCard(deck, deckIndex++);
-
-while (playerScore < 21) {
-    System.out.print("Tirer (h) ou Rester (s) ? ");
-    String choice = scanner.nextLine();
-    if (choice.equals("h")) {
-        playerScore += drawCard(deck, deckIndex++);
-    } else {
-        break;
-    }
-}`,
-        after: `// Orchestration lisible par objets métier
-public void playRound(Player player) {
-    player.resetHand();
-    dealer.resetHand();
-    dealInitialCards(player);
-
-    while (!player.getHand().isBust()) {
-        Action choice = player.isBot()
-            ? ai.bestAction(player.getHand(), dealer.getVisibleCard())
-            : ui.askPlayerAction(player);
-
-        if (choice == Action.STAND) break;
-        applyAction(player, choice);
-    }
-    resolveBets(player);
-}`,
-      },
       {
         type: 'architecture',
         title: 'Refonte src/legacy -> src/oop',
