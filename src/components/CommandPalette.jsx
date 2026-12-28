@@ -10,6 +10,7 @@ import {
   FolderGit2,
   Moon,
   Search,
+  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
@@ -76,6 +77,16 @@ const STATIC_PAGES = [
     keywords: 'contact email message stage alternance linkedin github',
   },
 ];
+
+const TIPHAINE_EASTER_EGG = {
+  id: 'easter-egg-tiphaine',
+  group: 'Easter egg',
+  type: 'easter-egg',
+  title: 'Tiphaine',
+  subtitle: 'Une petite surprise...',
+  externalUrl:
+    'https://youtu.be/dQw4w9WgXcQ?si=nwu_7WadMMPl0IwJ',
+};
 
 function normalizeText(value) {
   return String(value || '')
@@ -231,7 +242,15 @@ function CommandPaletteDialog({ onClose }) {
     }
 
     const terms = trimmed.split(/\s+/).filter(Boolean);
-    return allItems.filter((item) => terms.every((term) => item.searchBlob.includes(term)));
+    const matches = allItems.filter((item) =>
+      terms.every((term) => item.searchBlob.includes(term))
+    );
+
+    if (trimmed === 'tiphaine') {
+      return [TIPHAINE_EASTER_EGG, ...matches];
+    }
+
+    return matches;
   }, [allItems, query]);
 
   const safeActiveIndex =
@@ -309,6 +328,9 @@ function CommandPaletteDialog({ onClose }) {
       ) : (
         <Copy size={15} className="text-accentGreen shrink-0" />
       );
+    }
+    if (item.type === 'easter-egg') {
+      return <Sparkles size={15} className="text-accentPink shrink-0" />;
     }
     if (item.type === 'project') {
       return <FolderGit2 size={15} className="text-accentPink shrink-0" />;
