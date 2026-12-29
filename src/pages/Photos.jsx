@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import exifr from 'exifr';
 import {
   AlertTriangle,
@@ -8,8 +8,11 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Film,
+  Flame,
   ImageOff,
   ImagePlus,
+  LayoutGrid,
   Loader2,
   Lock,
   LogOut,
@@ -24,6 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { useEasterEggs } from '../context/EasterEggContext';
 import {
   clearAdminToken,
   getAdminToken,
@@ -146,16 +150,93 @@ async function extractPhotoMetadata(file) {
   }
 }
 
+function formatFrameCode(index) {
+  const num = String(index + 1).padStart(2, '0');
+  return `${num}A`;
+}
+
+function shortExifLabel(camera) {
+  if (!camera) return 'EXIF N/A';
+  const parts = String(camera).split('·').map((s) => s.trim()).filter(Boolean);
+  if (parts.length <= 2) return parts.join(' · ');
+  return parts.slice(1, 4).join(' ');
+}
+
+function SprocketRow({ count = 14 }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex items-center justify-between gap-2 px-2 sm:px-3 py-1.5 overflow-hidden"
+    >
+      {Array.from({ length: count }).map((_, i) => (
+        <span
+          key={i}
+          className="h-3 w-4 sm:w-5 rounded-[3px] bg-[#1d191e] border border-white/10 shrink-0"
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function Photos() {
   useDocumentTitle('Chambre Noire');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { unlockEgg } = useEasterEggs();
 
   const [photos, setPhotos] = useState(DEFAULT_PHOTOS);
   const [apiAvailable, setApiAvailable] = useState(true);
   const [failedImages, setFailedImages] = useState(() => new Set());
 
-  // Visitor filters
+  // Visitor filters & view mode
   const [activeFormat, setActiveFormat] = useState('Tous');
   const [activeLocation, setActiveLocation] = useState('');
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'contact'
+  const [safelightLocal, setSafelightLocal] = useState(false);
+  const keyBufferRef = useRef('');
+
+  const safelightParam = searchParams.get('safelight') === '1';
+  const safelightMode = safelightLocal || safelightParam;
+
+  const activateSafelight = useCallback(() => {
+    setSafelightLocal(true);
+    unlockEgg('safelight');
+  }, [unlockEgg]);
+
+  const deactivateSafelight = useCallback(() => {
+    setSafelightLocal(false);
+    if (searchParams.get('safelight')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('safelight');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  // Typing "35mm" or "kodak" on /photographie toggles darkroom red safelight
+  useEffect(() => {
+    const handleKey = (e) => {
+      const target = e.target;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (typeof e.key !== 'string' || e.key.length !== 1) return;
+
+      keyBufferRef.current = (keyBufferRef.current + e.key.toLowerCase()).slice(-8);
+      if (keyBufferRef.current.endsWith('35mm') || keyBufferRef.current.endsWith('kodak')) {
+        keyBufferRef.current = '';
+        activateSafelight();
+      }
+    };
+
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [activateSafelight]);
 
   // Lightbox
   const [selectedIndex, setSelectedIndex] = useState(null);
@@ -852,17 +933,76 @@ export default function Photos() {
 
   const singlePreviewSrc = batchItems[0]?.previewUrl || editingPhoto?.src || '';
 
+  const contactStrips = useMemo(() => {
+    const strips = [];
+    for (let i = 0; i < filteredPhotos.length; i += 4) {
+      strips.push({
+        stripIndex: Math.floor(i / 4),
+        startIndex: i,
+        items: filteredPhotos.slice(i, i + 4),
+      });
+    }
+    return strips;
+  }, [filteredPhotos]);
+
   return (
-    <div className="w-full max-w-6xl pt-28 md:pt-36 pb-24">
+    <div className="w-full max-w-6xl pt-28 md:pt-36 pb-24 relative">
+      {/* Darkroom red inactinique safelight overlay */}
+      {safelightMode && (
+        <>
+          <div
+            aria-hidden="true"
+            className="fixed inset-0 z-[5] pointer-events-none transition-opacity duration-500"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 18%, rgba(210, 26, 26, 0.24), rgba(52, 4, 4, 0.72) 70%, rgba(18, 0, 0, 0.88))',
+              mixBlendMode: 'multiply',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="fixed inset-0 z-[6] pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(ellipse at 25% 15%, rgba(255, 68, 42, 0.14), transparent 55%), radial-gradient(ellipse at 80% 75%, rgba(185, 18, 18, 0.16), transparent 58%)',
+            }}
+          />
+          <div className="fixed bottom-5 right-5 z-[45] flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#240606]/95 border border-[#ff4d4d]/45 text-[#ffd9d9] shadow-2xl backdrop-blur-md">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#ff3b30] animate-pulse shrink-0" aria-hidden="true" />
+            <span className="font-mono text-xs flex items-center gap-1.5">
+              <Flame size={13} className="text-[#ff6b5a]" />
+              Lampe inactinique active
+            </span>
+            <button
+              type="button"
+              onClick={deactivateSafelight}
+              className="px-2.5 py-1 rounded-full bg-[#ff4d4d]/20 hover:bg-[#ff4d4d]/35 border border-[#ff4d4d]/50 text-[11px] font-mono text-white transition-colors cursor-pointer"
+            >
+              Rallumer la lumière
+            </button>
+          </div>
+        </>
+      )}
+
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
+        className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between relative z-10"
       >
-        <div className="space-y-3 border-l-2 border-accentPink pl-5 sm:pl-6">
-          <p className="font-mono text-xs uppercase tracking-widest text-accentPink">
+        <div
+          className={`space-y-3 border-l-2 pl-5 sm:pl-6 transition-colors ${
+            safelightMode ? 'border-[#ff4d4d]' : 'border-accentPink'
+          }`}
+        >
+          <p
+            onDoubleClick={activateSafelight}
+            title="Astuce labo : double-cliquez ici"
+            className={`font-mono text-xs uppercase tracking-widest cursor-pointer select-none ${
+              safelightMode ? 'text-[#ff6b5a]' : 'text-accentPink'
+            }`}
+          >
             Photographie
           </p>
           <h1 className="font-display text-4xl sm:text-5xl font-bold text-inkPrimary">
@@ -998,10 +1138,45 @@ export default function Photos() {
               })}
             </div>
 
-            <span className="font-mono text-xs text-inkMuted">
-              {filteredPhotos.length} cliché{filteredPhotos.length > 1 ? 's' : ''}
-              {isFiltered ? ` sur ${photos.length}` : ''}
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <div
+                className="inline-flex items-center p-1 rounded-xl border border-borderSubtle bg-bgElevated/70"
+                role="group"
+                aria-label="Mode d'affichage de la galerie"
+              >
+                <button
+                  type="button"
+                  aria-pressed={viewMode === 'grid'}
+                  onClick={() => setViewMode('grid')}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono transition-colors cursor-pointer ${
+                    viewMode === 'grid'
+                      ? 'bg-inkPrimary text-bgBase font-semibold'
+                      : 'text-inkSecondary hover:text-inkPrimary'
+                  }`}
+                >
+                  <LayoutGrid size={13} />
+                  Grille
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={viewMode === 'contact'}
+                  onClick={() => setViewMode('contact')}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono transition-colors cursor-pointer ${
+                    viewMode === 'contact'
+                      ? 'bg-inkPrimary text-bgBase font-semibold'
+                      : 'text-inkSecondary hover:text-inkPrimary'
+                  }`}
+                >
+                  <Film size={13} />
+                  Planche contact 35mm
+                </button>
+              </div>
+
+              <span className="font-mono text-xs text-inkMuted">
+                {filteredPhotos.length} cliché{filteredPhotos.length > 1 ? 's' : ''}
+                {isFiltered ? ` sur ${photos.length}` : ''}
+              </span>
+            </div>
           </div>
 
           {availableLocations.length > 0 && (
@@ -1089,8 +1264,134 @@ export default function Photos() {
             Voir toute la galerie
           </button>
         </div>
+      ) : viewMode === 'contact' ? (
+        <div
+          className={`relative z-10 rounded-2xl border p-4 sm:p-6 space-y-6 transition-all duration-500 ${
+            safelightMode
+              ? 'bg-[#120303] border-[#ff4d4d]/35 text-[#ffd9d9]'
+              : 'bg-[#0b0a0d] border-white/15 text-[#ebe5d8]'
+          }`}
+        >
+          {/* Analog lab contact sheet header */}
+          <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-white/10 pb-3 font-mono">
+            <div className="space-y-0.5">
+              <p
+                className={`text-xs sm:text-sm font-semibold tracking-wider uppercase ${
+                  safelightMode ? 'text-[#ff6b5a]' : 'text-[#e09f3e]'
+                }`}
+              >
+                Chambre Noire · Planche contact 35mm
+              </p>
+              <p className="text-[11px] text-white/55">
+                MATIS 400 · NIKON D5300 · FORMAT 24×36
+              </p>
+            </div>
+            <div className="text-[11px] text-white/60 flex items-center gap-3">
+              <span>{filteredPhotos.length} VUE{filteredPhotos.length > 1 ? 'S' : ''}</span>
+              <span>{contactStrips.length} BANDE{contactStrips.length > 1 ? 'S' : ''}</span>
+            </div>
+          </div>
+
+          {/* 35mm film strips */}
+          <div className="space-y-6">
+            {contactStrips.map((strip) => (
+              <div
+                key={strip.stripIndex}
+                className="rounded-xl bg-[#050406] border border-white/10 overflow-hidden shadow-xl"
+              >
+                <SprocketRow count={16} />
+
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 px-3 sm:px-5 py-2">
+                  {strip.items.map((photo, localIdx) => {
+                    const globalIdx = strip.startIndex + localIdx;
+                    const imgFailed = failedImages.has(photo.id);
+                    const frameCode = formatFrameCode(globalIdx);
+
+                    return (
+                      <div key={photo.id} className="space-y-1.5 group">
+                        <div className="flex items-center justify-between font-mono text-[10px] tracking-widest">
+                          <span className={safelightMode ? 'text-[#ff6b5a]' : 'text-[#e09f3e]'}>
+                            {frameCode}
+                          </span>
+                          <span className="text-white/40 truncate max-w-[110px]">
+                            {photo.location || photo.format}
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setSelectedIndex(globalIdx)}
+                          className={`block w-full aspect-[4/3] relative overflow-hidden rounded-[3px] border bg-[#121015] cursor-pointer transition-all focus:outline-none focus-visible:ring-2 ${
+                            safelightMode
+                              ? 'border-[#ff4d4d]/30 hover:border-[#ff4d4d] focus-visible:ring-[#ff4d4d]'
+                              : 'border-white/15 hover:border-[#e09f3e]/80 focus-visible:ring-[#e09f3e]'
+                          }`}
+                        >
+                          {imgFailed ? (
+                            <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-white/45 p-3">
+                              <ImageOff size={20} />
+                              <span className="text-[10px] font-mono truncate max-w-full">
+                                {photo.title}
+                              </span>
+                            </div>
+                          ) : (
+                            <img
+                              src={photo.src}
+                              alt={photo.title}
+                              loading="lazy"
+                              decoding="async"
+                              onError={() => markImageFailed(photo.id)}
+                              className="w-full h-full object-cover transition-all duration-300 group-hover:scale-[1.03]"
+                              style={
+                                safelightMode
+                                  ? { filter: 'grayscale(100%) sepia(100%) hue-rotate(-52deg) saturate(380%) brightness(0.76) contrast(1.22)' }
+                                  : undefined
+                              }
+                            />
+                          )}
+
+                          {/* Subtle grease-pencil selection mark on hover */}
+                          <span
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute inset-1.5 rounded-[5px] border-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ${
+                              safelightMode
+                                ? 'border-[#ff5a47]/80'
+                                : 'border-[#ff6b4a]/75'
+                            }`}
+                            style={{ transform: 'rotate(-0.6deg)' }}
+                          />
+                        </button>
+
+                        <div className="space-y-0.5 font-mono leading-tight">
+                          <p className="text-[11px] text-[#ebe5d8] truncate">
+                            {photo.title}
+                          </p>
+                          <p
+                            className={`text-[10px] truncate ${
+                              safelightMode ? 'text-[#ff8f80]/75' : 'text-[#e09f3e]/80'
+                            }`}
+                          >
+                            {shortExifLabel(photo.camera)}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center justify-between px-3 sm:px-5 pt-1 font-mono text-[9px] tracking-[0.22em] uppercase text-white/30">
+                  <span>MATIS 400</span>
+                  <span>
+                    STRIP {String(strip.stripIndex + 1).padStart(2, '0')} · ▷
+                  </span>
+                </div>
+                <SprocketRow count={16} />
+              </div>
+            ))}
+          </div>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredPhotos.map((photo, index) => {
             const imgFailed = failedImages.has(photo.id);
             const fullIndex = photos.findIndex((p) => p.id === photo.id);
@@ -1121,6 +1422,11 @@ export default function Photos() {
                       decoding="async"
                       onError={() => markImageFailed(photo.id)}
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                      style={
+                        safelightMode
+                          ? { filter: 'grayscale(100%) sepia(100%) hue-rotate(-52deg) saturate(380%) brightness(0.76) contrast(1.22)' }
+                          : undefined
+                      }
                     />
                   )}
 
@@ -1264,6 +1570,11 @@ export default function Photos() {
                 decoding="async"
                 onError={() => markImageFailed(selectedPhoto.id)}
                 className="max-h-[70vh] max-w-full object-contain rounded-lg shadow-2xl"
+                style={
+                  safelightMode
+                    ? { filter: 'grayscale(100%) sepia(100%) hue-rotate(-52deg) saturate(380%) brightness(0.84) contrast(1.18)' }
+                    : undefined
+                }
               />
               <figcaption className="text-center space-y-1 max-w-2xl px-4">
                 <p className="font-display font-bold text-white text-lg">
