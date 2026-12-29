@@ -227,7 +227,7 @@ export default function JourneyMap() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={goPrev}
@@ -236,7 +236,7 @@ export default function JourneyMap() {
           >
             <ChevronLeft size={16} />
           </button>
-          <span className="font-mono text-xs text-inkMuted min-w-[46px] text-center">
+          <span className="font-mono text-xs text-inkMuted min-w-[56px] text-center whitespace-nowrap">
             {activeStop.step} / 0{JOURNEY_STOPS.length}
           </span>
           <button
