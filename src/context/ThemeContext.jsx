@@ -12,7 +12,7 @@ function getInitialTheme() {
   if (typeof window === 'undefined') return 'dark';
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
+    if (saved === 'light' || saved === 'dark' || saved === 'gotham') return saved;
   } catch {
     // Ignore storage access errors
   }
@@ -25,10 +25,10 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute('data-theme', theme);
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
+    if (theme === 'light') {
       root.classList.remove('dark');
+    } else {
+      root.classList.add('dark');
     }
     try {
       window.localStorage.setItem(STORAGE_KEY, theme);
@@ -38,7 +38,10 @@ export function ThemeProvider({ children }) {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setTheme((prev) => {
+      if (prev === 'gotham') return 'dark';
+      return prev === 'dark' ? 'light' : 'dark';
+    });
   };
 
   return (

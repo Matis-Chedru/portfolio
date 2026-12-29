@@ -7,14 +7,19 @@ import {
   Check,
   Compass,
   Copy,
+  Flame,
   FolderGit2,
   Moon,
   Search,
   Sparkles,
   Sun,
+  Terminal,
+  UtensilsCrossed,
+  Waves,
   X,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useEasterEggs } from '../context/EasterEggContext';
 import { projectsData, otherProjects } from '../data/projects';
 import { competenciesData } from '../data/learningPortfolio';
 import { profileData } from '../data/profile';
@@ -115,7 +120,8 @@ async function copyTextWithFallback(text) {
 function CommandPaletteDialog({ onClose }) {
   const navigate = useNavigate();
   const lenis = useLenis();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme, toggleTheme } = useTheme();
+  const { unlockEgg, openTerminal, openRougail, toggleStormMode } = useEasterEggs();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [emailCopied, setEmailCopied] = useState(false);
@@ -246,12 +252,99 @@ function CommandPaletteDialog({ onClose }) {
       terms.every((term) => item.searchBlob.includes(term))
     );
 
+    const secretMatches = [];
+
     if (trimmed === 'tiphaine') {
-      return [TIPHAINE_EASTER_EGG, ...matches];
+      secretMatches.push(TIPHAINE_EASTER_EGG);
+    }
+
+    if (trimmed === 'gotham' || trimmed === 'batman' || trimmed === 'bruce') {
+      secretMatches.push({
+        id: 'easter-egg-gotham',
+        group: 'Easter egg',
+        type: 'easter-egg',
+        actionId: 'toggle-gotham',
+        title: theme === 'gotham' ? 'Quitter le mode Gotham' : 'Activer le protocole Gotham',
+        subtitle:
+          theme === 'gotham'
+            ? 'Revenir au thème habituel'
+            : 'Le Raspberry Pi veille sur la ville (thème Batman).',
+      });
+    }
+
+    if (
+      trimmed.startsWith('sudo rm') ||
+      trimmed === 'neofetch' ||
+      trimmed === 'whoami' ||
+      trimmed === 'ssh' ||
+      trimmed === 'terminal' ||
+      trimmed === 'ctf' ||
+      trimmed === 'help'
+    ) {
+      secretMatches.push({
+        id: 'easter-egg-terminal',
+        group: 'Terminal',
+        type: 'terminal',
+        actionId: 'open-terminal',
+        terminalCmd: query.trim(),
+        title: `Exécuter "${query.trim()}" dans le mini-terminal`,
+        subtitle:
+          trimmed.startsWith('sudo rm')
+            ? 'Ouvrir le shell pi-matis (à vos risques et périls)'
+            : 'Ouvrir le terminal bac à sable de pi-matis',
+      });
+    }
+
+    if (trimmed === 'rougail' || trimmed === '974' || trimmed === 'reunion' || trimmed === 'saucisse') {
+      secretMatches.push({
+        id: 'easter-egg-rougail',
+        group: 'Easter egg',
+        type: 'rougail',
+        actionId: 'open-rougail',
+        title: 'Recette du rougail saucisse (974)',
+        subtitle: 'Saucisses fumées créoles, curcuma, thym frais et tomates compotées.',
+      });
+    }
+
+    if (trimmed === 'poutine' || trimmed === 'quebec' || trimmed === 'saint-georges' || trimmed === 'cegep') {
+      secretMatches.push({
+        id: 'easter-egg-poutine',
+        group: 'Easter egg',
+        type: 'easter-egg',
+        to: '/',
+        title: 'Souvenir de Saint-Georges (Québec)',
+        subtitle: 'Un an de DEC Info, des jobs étudiants et beaucoup de neige.',
+      });
+    }
+
+    if (trimmed === '35mm' || trimmed === 'kodak' || trimmed === 'inactinique' || trimmed === 'labo') {
+      secretMatches.push({
+        id: 'easter-egg-safelight',
+        group: 'Easter egg',
+        type: 'safelight',
+        to: '/photographie?safelight=1',
+        title: 'Chambre Noire · Lampe inactinique',
+        subtitle: 'Passer la galerie photo sous lumière rouge de labo argentique.',
+      });
+    }
+
+    if (trimmed === 'tempete' || trimmed === 'storm' || trimmed === 'konami' || trimmed === 'houle') {
+      secretMatches.push({
+        id: 'easter-egg-storm',
+        group: 'Easter egg',
+        type: 'storm',
+        actionId: 'toggle-storm',
+        title: 'Houle tempête 3D',
+        subtitle: 'Basculer la vague d’arrière-plan en grosse houle.',
+      });
+    }
+
+    if (secretMatches.length > 0) {
+      return [...secretMatches, ...matches];
     }
 
     return matches;
-  }, [allItems, query]);
+  }, [allItems, query, theme]);
 
   const safeActiveIndex =
     filteredItems.length === 0 ? 0 : Math.min(activeIndex, filteredItems.length - 1);
@@ -263,6 +356,36 @@ function CommandPaletteDialog({ onClose }) {
 
   const executeItem = async (item) => {
     if (!item) return;
+
+    if (item.id === 'easter-egg-tiphaine') {
+      unlockEgg('tiphaine');
+    }
+
+    if (item.actionId === 'toggle-gotham') {
+      const next = theme === 'gotham' ? 'dark' : 'gotham';
+      setTheme(next);
+      if (next === 'gotham') unlockEgg('gotham');
+      onClose();
+      return;
+    }
+
+    if (item.actionId === 'open-terminal') {
+      onClose();
+      openTerminal(item.terminalCmd || '');
+      return;
+    }
+
+    if (item.actionId === 'open-rougail') {
+      onClose();
+      openRougail();
+      return;
+    }
+
+    if (item.actionId === 'toggle-storm') {
+      toggleStormMode();
+      onClose();
+      return;
+    }
 
     if (item.actionId === 'toggle-theme') {
       toggleTheme();
@@ -328,6 +451,18 @@ function CommandPaletteDialog({ onClose }) {
       ) : (
         <Copy size={15} className="text-accentGreen shrink-0" />
       );
+    }
+    if (item.type === 'terminal') {
+      return <Terminal size={15} className="text-accentGreen shrink-0" />;
+    }
+    if (item.type === 'rougail') {
+      return <UtensilsCrossed size={15} className="text-accentPink shrink-0" />;
+    }
+    if (item.type === 'safelight') {
+      return <Flame size={15} className="text-[#ff5a47] shrink-0" />;
+    }
+    if (item.type === 'storm') {
+      return <Waves size={15} className="text-accentGreen shrink-0" />;
     }
     if (item.type === 'easter-egg') {
       return <Sparkles size={15} className="text-accentPink shrink-0" />;

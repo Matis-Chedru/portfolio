@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
 import {
@@ -11,10 +11,12 @@ import {
   Mail,
   RefreshCw,
   Server,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
 import { profileData } from '../data/profile';
+import { useEasterEggs } from '../context/EasterEggContext';
 
 const STACK_ITEMS = [
   'React 19 & Vite',
@@ -149,8 +151,20 @@ function TelemetryChart({ history }) {
   );
 }
 
-function StatusModal({ status, loading, onRefresh, onClose }) {
+function StatusModal({ status, loading, onRefresh, onClose, onOverheat }) {
   const lenis = useLenis();
+  const tileClicksRef = useRef([]);
+
+  const handleTileClick = () => {
+    const now = Date.now();
+    const recent = tileClicksRef.current.filter((ts) => now - ts < 3500);
+    recent.push(now);
+    tileClicksRef.current = recent;
+    if (recent.length >= 6) {
+      tileClicksRef.current = [];
+      onOverheat?.();
+    }
+  };
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -239,7 +253,11 @@ function StatusModal({ status, loading, onRefresh, onClose }) {
           {status?.ok ? (
             <div className="grid grid-cols-2 gap-3">
               {status.cpuTempC != null && (
-                <div className="p-3.5 rounded-xl border border-borderSubtle bg-bgElevated/50 space-y-1">
+                <button
+                  type="button"
+                  onClick={handleTileClick}
+                  className="p-3.5 rounded-xl border border-borderSubtle bg-bgElevated/50 space-y-1 text-left cursor-pointer hover:border-borderStrong transition-colors"
+                >
                   <p className="font-mono text-[11px] text-inkMuted flex items-center gap-1.5">
                     <Cpu size={13} className="text-accentPink" />
                     Température CPU
@@ -247,10 +265,14 @@ function StatusModal({ status, loading, onRefresh, onClose }) {
                   <p className="font-display text-xl font-bold text-inkPrimary">
                     {Number(status.cpuTempC).toFixed(1)}°C
                   </p>
-                </div>
+                </button>
               )}
 
-              <div className="p-3.5 rounded-xl border border-borderSubtle bg-bgElevated/50 space-y-1">
+              <button
+                type="button"
+                onClick={handleTileClick}
+                className="p-3.5 rounded-xl border border-borderSubtle bg-bgElevated/50 space-y-1 text-left cursor-pointer hover:border-borderStrong transition-colors"
+              >
                 <p className="font-mono text-[11px] text-inkMuted flex items-center gap-1.5">
                   <Clock size={13} className="text-accentGreen" />
                   Uptime
@@ -258,7 +280,7 @@ function StatusModal({ status, loading, onRefresh, onClose }) {
                 <p className="font-display text-xl font-bold text-inkPrimary">
                   {uptimeLabel || 'N/A'}
                 </p>
-              </div>
+              </button>
 
               {status.memoryUsedMb != null && status.memoryTotalMb != null && (
                 <div className="col-span-2 p-3.5 rounded-xl border border-borderSubtle bg-bgElevated/50 space-y-2">
@@ -379,9 +401,74 @@ async function loadServerStatus(signal) {
 
 export default function Footer() {
   const location = useLocation();
+  const { unlockedCount, totalSecrets, openSecretsModal, unlockEgg } = useEasterEggs();
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+
+  // Playful Pi overheat gag
+  const [fakeTemp, setFakeTemp] = useState(null);
+  const [overheatMessage, setOverheatMessage] = useState('');
+  const heatClicksRef = useRef([]);
+  const coolTimerRef = useRef(null);
+
+  const triggerOverheatCooldown = useCallback(() => {
+    if (coolTimerRef.current) window.clearTimeout(coolTimerRef.current);
+    coolTimerRef.current = window.setTimeout(() => {
+      setFakeTemp(null);
+      setOverheatMessage('');
+      heatClicksRef.current = [];
+      coolTimerRef.current = null;
+    }, 4500);
+  }, []);
+
+  const triggerFullOverheat = useCallback(() => {
+    setFakeTemp(112);
+    setOverheatMessage(
+      '112°C ! Doucement sur les clics, on va pouvoir faire mijoter un rougail directement sur le processeur.'
+    );
+    unlockEgg('overheat');
+    triggerOverheatCooldown();
+  }, [unlockEgg, triggerOverheatCooldown]);
+
+  const handleHeatPillClick = () => {
+    const now = Date.now();
+    const recent = heatClicksRef.current.filter((ts) => now - ts < 3200);
+    recent.push(now);
+    heatClicksRef.current = recent;
+
+    const count = recent.length;
+    if (count < 4) {
+      return;
+    }
+
+    const temps = {
+      4: 68,
+      5: 76,
+      6: 85,
+      7: 94,
+      8: 103,
+      9: 108,
+    };
+
+    if (count >= 10) {
+      triggerFullOverheat();
+      return;
+    }
+
+    const nextTemp = temps[count] || 76;
+    setFakeTemp(nextTemp);
+    if (count >= 8) {
+      setOverheatMessage('Aïe, le ventilateur (inexistant) commence à suer...');
+    }
+    triggerOverheatCooldown();
+  };
+
+  useEffect(() => {
+    return () => {
+      if (coolTimerRef.current) window.clearTimeout(coolTimerRef.current);
+    };
+  }, []);
 
   const handleRefresh = useCallback(async () => {
     setLoading(true);
@@ -410,9 +497,15 @@ export default function Footer() {
     return null;
   }
 
+  const isHot = fakeTemp !== null && fakeTemp >= 85;
+  const isOverheated = fakeTemp !== null && fakeTemp >= 112;
+
   const getPillLabel = () => {
+    if (fakeTemp !== null) {
+      return `Pi en ligne · ${fakeTemp}°C${isOverheated ? ' (AU SECOURS)' : ''}`;
+    }
     if (!status?.ok) {
-      return 'Sous le capot';
+      return 'Pi · aperçu statique';
     }
     const uptime = formatUptime(status.uptimeSec);
     if (status.isPi) {
@@ -448,19 +541,64 @@ export default function Footer() {
               <Server size={13} className="text-accentGreen shrink-0" />
               <span>Auto-hébergé sur Raspberry Pi (Docker, Cloudflare Tunnel &amp; SQLite)</span>
             </p>
-            <button
-              type="button"
-              onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-borderSubtle bg-bgElevated/60 hover:border-borderStrong text-[11px] font-mono text-inkSecondary hover:text-inkPrimary transition-colors cursor-pointer"
-            >
-              <span
-                className={`w-2 h-2 rounded-full shrink-0 ${
-                  status?.ok ? 'bg-accentGreen' : 'bg-inkMuted/70'
+            <div className="relative flex flex-wrap items-center gap-2">
+              {overheatMessage && (
+                <div
+                  role="status"
+                  className="absolute bottom-full left-0 mb-2 w-72 max-w-[85vw] p-3 rounded-xl border border-orange-500/60 bg-[#230c06] text-orange-100 text-xs font-mono leading-relaxed shadow-2xl z-20"
+                >
+                  {overheatMessage}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={handleHeatPillClick}
+                className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[11px] font-mono transition-all cursor-pointer ${
+                  isOverheated
+                    ? 'pi-shake border-red-500 bg-red-600/25 text-red-200 shadow-[0_0_20px_rgba(239,68,68,0.5)]'
+                    : isHot
+                      ? 'border-orange-500/80 bg-orange-500/20 text-orange-200 shadow-[0_0_12px_rgba(249,115,22,0.35)]'
+                      : 'border-borderSubtle bg-bgElevated/60 hover:border-borderStrong text-inkSecondary hover:text-inkPrimary'
                 }`}
-                aria-hidden="true"
-              />
-              <span>{getPillLabel()}</span>
-            </button>
+              >
+                <span
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    isOverheated
+                      ? 'bg-red-500 animate-ping'
+                      : isHot
+                        ? 'bg-orange-400 animate-pulse'
+                        : status?.ok
+                          ? 'bg-accentGreen'
+                          : 'bg-inkMuted/70'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>{getPillLabel()}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-borderSubtle bg-bgElevated/60 hover:border-accentGreen/60 text-[11px] font-mono text-inkSecondary hover:text-inkPrimary transition-colors cursor-pointer"
+              >
+                <Activity size={12} className="text-accentGreen" />
+                <span>Sous le capot</span>
+              </button>
+
+              {unlockedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={openSecretsModal}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-accentPink/50 bg-bgElevated/75 hover:border-accentPink text-[11px] font-mono text-accentPink transition-colors cursor-pointer"
+                >
+                  <Sparkles size={11} />
+                  <span>
+                    {unlockedCount}/{totalSecrets} secrets
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
 
           <nav
@@ -523,6 +661,10 @@ export default function Footer() {
           loading={loading}
           onRefresh={handleRefresh}
           onClose={() => setModalOpen(false)}
+          onOverheat={() => {
+            setModalOpen(false);
+            triggerFullOverheat();
+          }}
         />
       )}
     </>

@@ -3,8 +3,16 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { useLocation } from 'react-router-dom';
 import * as THREE from 'three';
 import { useTheme } from '../context/ThemeContext';
+import { useEasterEggs } from '../context/EasterEggContext';
 
-function sampleWave(x, y, t) {
+function sampleWave(x, y, t, storm) {
+  if (storm) {
+    const swell1 = Math.sin(x * 0.28 + t * 1.15) * Math.cos(y * 0.22 - t * 0.65) * 2.55;
+    const swell2 = Math.sin(x * 0.16 - y * 0.31 + t * 0.85) * 1.85;
+    const chop = Math.cos(x * 0.62 + y * 0.45 - t * 1.6) * 0.72;
+    const surge = Math.sin(Math.hypot(x * 0.2, y * 0.25) - t * 0.95) * 1.05;
+    return swell1 + swell2 + chop + surge;
+  }
   const ridge1 = Math.sin(x * 0.24 + t * 0.22) * Math.cos(y * 0.26 - t * 0.16) * 1.45;
   const ridge2 = Math.sin(x * 0.14 - y * 0.21 + t * 0.12) * 1.05;
   const detail = Math.cos(x * 0.48 + y * 0.34 - t * 0.28) * 0.38;
@@ -12,7 +20,7 @@ function sampleWave(x, y, t) {
   return ridge1 + ridge2 + detail + bowl;
 }
 
-function updateWaveGeometry(geo, t, palette, tempColor) {
+function updateWaveGeometry(geo, t, palette, tempColor, storm) {
   const posAttr = geo.attributes.position;
   const colAttr = geo.attributes.color;
   const posArr = posAttr.array;
@@ -20,20 +28,22 @@ function updateWaveGeometry(geo, t, palette, tempColor) {
   const count = posAttr.count;
 
   // Seuil de transition entre vert et rose (0.52 à l'origine -> 0.35 pour plus de rose)
-  const split = 0.35;
+  const split = storm ? 0.44 : 0.35;
+  const rangeHalf = storm ? 3.2 : 2.2;
 
   for (let i = 0; i < count; i++) {
     const ix = i * 3;
     const x = posArr[ix];
     const y = posArr[ix + 1];
-    const z = sampleWave(x, y, t);
+    const z = sampleWave(x, y, t, storm);
     posArr[ix + 2] = z;
 
-    // Plage resserrée (-2.2 à +2.2 au lieu de -2.8 à +2.8) pour atteindre le rose plus facilement
-    const h = THREE.MathUtils.clamp((z + 2.2) / 4.4, 0, 1);
+    const h = THREE.MathUtils.clamp((z + rangeHalf) / (rangeHalf * 2), 0, 1);
 
     if (h < split) {
       tempColor.lerpColors(palette.valley, palette.mid, h / split);
+    } else if (storm && h > 0.84) {
+      tempColor.lerpColors(palette.peak, palette.foam, (h - 0.84) / 0.16);
     } else {
       tempColor.lerpColors(palette.mid, palette.peak, (h - split) / (1 - split));
     }
@@ -47,7 +57,7 @@ function updateWaveGeometry(geo, t, palette, tempColor) {
   colAttr.needsUpdate = true;
 }
 
-function TopoWave({ theme, isHome, isHiddenRoute, isMobile }) {
+function TopoWave({ theme, stormMode, isHome, isHiddenRoute, isMobile }) {
   const groupRef = useRef(null);
   const meshRef = useRef(null);
   const tempColorRef = useRef(new THREE.Color());
@@ -82,25 +92,38 @@ function TopoWave({ theme, isHome, isHiddenRoute, isMobile }) {
   }, []);
 
   const palette = useMemo(() => {
+    if (theme === 'gotham') {
+      return {
+        valley: new THREE.Color('#0a0d16'),
+        mid: new THREE.Color('#2b4c73'),
+        peak: new THREE.Color('#f5c518'),
+        foam: new THREE.Color('#fff5c0'),
+        fog: '#06070b',
+        lineOpacity: stormMode ? 0.62 : isHome ? 0.44 : 0.22,
+        pointOpacity: stormMode ? 0.72 : isHome ? 0.56 : 0.26,
+      };
+    }
     if (theme === 'light') {
       return {
         valley: new THREE.Color('#cfc6b4'),
         mid: new THREE.Color('#277e16'),
         peak: new THREE.Color('#c43384'),
+        foam: new THREE.Color('#ffffff'),
         fog: '#f5f1e8',
-        lineOpacity: isHome ? 0.34 : 0.16,
-        pointOpacity: isHome ? 0.5 : 0.22,
+        lineOpacity: stormMode ? 0.52 : isHome ? 0.34 : 0.16,
+        pointOpacity: stormMode ? 0.65 : isHome ? 0.5 : 0.22,
       };
     }
     return {
       valley: new THREE.Color('#221c2c'),
       mid: new THREE.Color('#6be140'),
       peak: new THREE.Color('#eb77ba'),
+      foam: new THREE.Color('#f3efe6'),
       fog: '#110e15',
-      lineOpacity: isHome ? 0.42 : 0.18,
-      pointOpacity: isHome ? 0.58 : 0.24,
+      lineOpacity: stormMode ? 0.64 : isHome ? 0.42 : 0.18,
+      pointOpacity: stormMode ? 0.78 : isHome ? 0.58 : 0.24,
     };
-  }, [theme, isHome]);
+  }, [theme, isHome, stormMode]);
 
   const geometry = useMemo(() => {
     const segX = isMobile ? 36 : 68;
@@ -121,24 +144,27 @@ function TopoWave({ theme, isHome, isHiddenRoute, isMobile }) {
   useEffect(() => {
     const geo = meshRef.current?.geometry;
     if (!geo) return;
-    updateWaveGeometry(geo, 0, palette, tempColorRef.current);
-  }, [palette, geometry]);
+    updateWaveGeometry(geo, 0, palette, tempColorRef.current, stormMode);
+  }, [palette, geometry, stormMode]);
 
   useFrame((state) => {
     if (reducedMotionRef.current || hiddenRef.current || isHiddenRoute) {
       return;
     }
 
+    const t = state.clock.getElapsedTime();
     const geo = meshRef.current?.geometry;
     if (geo) {
-      const t = state.clock.getElapsedTime();
-      updateWaveGeometry(geo, t, palette, tempColorRef.current);
+      updateWaveGeometry(geo, t, palette, tempColorRef.current, stormMode);
     }
 
     if (groupRef.current) {
       const scrollFactor = Math.min(scrollRef.current / 1800, 1);
-      const targetRotX = -Math.PI / 2.62 + state.pointer.y * 0.08 + scrollFactor * 0.14;
-      const targetRotZ = state.pointer.x * 0.09;
+      const stormRoll = stormMode ? Math.sin(t * 0.65) * 0.065 : 0;
+      const stormPitch = stormMode ? Math.cos(t * 0.45) * 0.04 : 0;
+      const targetRotX =
+        -Math.PI / 2.62 + state.pointer.y * 0.08 + scrollFactor * 0.14 + stormPitch;
+      const targetRotZ = state.pointer.x * 0.09 + stormRoll;
       const targetPosY = -2.4 - scrollFactor * 1.1;
 
       groupRef.current.rotation.x = THREE.MathUtils.lerp(
@@ -190,6 +216,7 @@ function TopoWave({ theme, isHome, isHiddenRoute, isMobile }) {
 export default function Background3D() {
   const location = useLocation();
   const { theme } = useTheme();
+  const { stormMode } = useEasterEggs();
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
@@ -228,6 +255,7 @@ export default function Background3D() {
       >
         <TopoWave
           theme={theme}
+          stormMode={stormMode}
           isHome={isHome}
           isHiddenRoute={isHiddenRoute}
           isMobile={isMobile}
@@ -237,9 +265,11 @@ export default function Background3D() {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            theme === 'light'
-              ? 'radial-gradient(ellipse at 75% 15%, rgba(196,51,132,0.06), transparent 52%), radial-gradient(ellipse at 18% 82%, rgba(39,126,22,0.06), transparent 52%)'
-              : 'radial-gradient(ellipse at 75% 15%, rgba(235,119,186,0.09), transparent 50%), radial-gradient(ellipse at 18% 82%, rgba(107,225,64,0.07), transparent 52%)',
+            theme === 'gotham'
+              ? 'radial-gradient(ellipse at 82% 16%, rgba(245,197,24,0.12), transparent 48%), radial-gradient(ellipse at 18% 82%, rgba(91,164,229,0.09), transparent 52%)'
+              : theme === 'light'
+                ? 'radial-gradient(ellipse at 75% 15%, rgba(196,51,132,0.06), transparent 52%), radial-gradient(ellipse at 18% 82%, rgba(39,126,22,0.06), transparent 52%)'
+                : 'radial-gradient(ellipse at 75% 15%, rgba(235,119,186,0.09), transparent 50%), radial-gradient(ellipse at 18% 82%, rgba(107,225,64,0.07), transparent 52%)',
         }}
       />
     </div>

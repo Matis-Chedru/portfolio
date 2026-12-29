@@ -3,10 +3,15 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { ReactLenis } from 'lenis/react';
 import { ThemeProvider } from './context/ThemeContext';
+import { EasterEggProvider } from './context/EasterEggContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import CommandPalette from './components/CommandPalette';
+import GothamOverlay from './components/GothamOverlay';
+import SecretTerminalModal from './components/SecretTerminalModal';
+import RougailModal from './components/RougailModal';
+import SecretsModal, { SecretToast, StormPill } from './components/SecretsModal';
 import Home from './pages/Home';
 
 const Background3D = lazy(() => import('./components/Background3D'));
@@ -53,47 +58,55 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
-        <ReactLenis root options={{ lerp: 0.08, duration: 1.2, smoothTouch: false }}>
-          <Router>
-            <ScrollToTop />
-            <div className="min-h-screen relative flex flex-col text-inkPrimary print:min-h-0 print:bg-white">
-              <a
-                href="#main-content"
-                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-accentGreen focus:text-onAccentGreen focus:font-semibold focus:text-sm focus:shadow-lg print:hidden"
-              >
-                Aller au contenu principal
-              </a>
-              <div className="grain-overlay" aria-hidden="true" />
-              <Suspense fallback={null}>
-                <Background3D />
-              </Suspense>
-              <Navbar onOpenCommandPalette={() => setCommandOpen(true)} />
-              <CommandPalette isOpen={commandOpen} onClose={() => setCommandOpen(false)} />
-              <main
-                id="main-content"
-                tabIndex={-1}
-                className="w-full flex-grow flex flex-col items-center px-4 sm:px-6 z-10 focus:outline-none print:p-0 print:w-full"
-              >
-                <Suspense fallback={<RouteFallback />}>
-                  <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/projets" element={<Projects />} />
-                    <Route path="/projets/:slug" element={<ProjectDetail />} />
-                    <Route path="/portfolio-apprentissage" element={<LearningPortfolio />} />
-                    <Route path="/cv" element={<CVPage />} />
-                    <Route path="/contact" element={<Contact />} />
-                    <Route path="/photographie" element={<Photos />} />
-                    <Route path="/jeux" element={<Sandbox />} />
-                    <Route path="/jeux/iut-guessr" element={<IutGuessr />} />
-                    <Route path="/admin" element={<Admin />} />
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
+        <EasterEggProvider>
+          <ReactLenis root options={{ lerp: 0.08, duration: 1.2, smoothTouch: false }}>
+            <Router>
+              <ScrollToTop />
+              <div className="min-h-screen relative flex flex-col text-inkPrimary print:min-h-0 print:bg-white">
+                <a
+                  href="#main-content"
+                  className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-accentGreen focus:text-onAccentGreen focus:font-semibold focus:text-sm focus:shadow-lg print:hidden"
+                >
+                  Aller au contenu principal
+                </a>
+                <div className="grain-overlay" aria-hidden="true" />
+                <GothamOverlay />
+                <Suspense fallback={null}>
+                  <Background3D />
                 </Suspense>
-              </main>
-              <Footer />
-            </div>
-          </Router>
-        </ReactLenis>
+                <Navbar onOpenCommandPalette={() => setCommandOpen(true)} />
+                <CommandPalette isOpen={commandOpen} onClose={() => setCommandOpen(false)} />
+                <SecretTerminalModal />
+                <RougailModal />
+                <SecretsModal />
+                <SecretToast />
+                <StormPill />
+                <main
+                  id="main-content"
+                  tabIndex={-1}
+                  className="w-full flex-grow flex flex-col items-center px-4 sm:px-6 z-10 focus:outline-none print:p-0 print:w-full"
+                >
+                  <Suspense fallback={<RouteFallback />}>
+                    <Routes>
+                      <Route path="/" element={<Home />} />
+                      <Route path="/projets" element={<Projects />} />
+                      <Route path="/projets/:slug" element={<ProjectDetail />} />
+                      <Route path="/portfolio-apprentissage" element={<LearningPortfolio />} />
+                      <Route path="/cv" element={<CVPage />} />
+                      <Route path="/contact" element={<Contact />} />
+                      <Route path="/photographie" element={<Photos />} />
+                      <Route path="/jeux" element={<Sandbox />} />
+                      <Route path="/jeux/iut-guessr" element={<IutGuessr />} />
+                      <Route path="/admin" element={<Admin />} />
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </Suspense>
+                </main>
+                <Footer />
+              </div>
+            </Router>
+          </ReactLenis>
+        </EasterEggProvider>
       </ThemeProvider>
     </MotionConfig>
   );
