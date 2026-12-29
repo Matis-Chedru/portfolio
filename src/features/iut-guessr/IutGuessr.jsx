@@ -74,8 +74,11 @@ export default function IutGuessr() {
   const [gameLocations, setGameLocations] = useState([]);
 
   const [isSatellite, setIsSatellite] = useState(false);
-  const [isMapExpanded, setIsMapExpanded] = useState(false);
+  const [mapMode, setMapMode] = useState('auto'); // 'auto' | 'expanded' | 'collapsed'
+  const [isMapHovered, setIsMapHovered] = useState(false);
   const [isPanoReady, setIsPanoReady] = useState(false);
+
+  const isMapLarge = mapMode === 'expanded' || (mapMode === 'auto' && isMapHovered);
 
   const resetRound = useCallback(() => {
     setHasGuessed(false);
@@ -84,7 +87,8 @@ export default function IutGuessr() {
     setRoundDistance(0);
     setRoundScore(0);
     setIsPanoReady(false);
-    setIsMapExpanded(false);
+    setMapMode('auto');
+    setIsMapHovered(false);
   }, []);
 
   const startSolo = useCallback(() => {
@@ -304,10 +308,15 @@ export default function IutGuessr() {
             </div>
 
             <div
+              onMouseEnter={() => setIsMapHovered(true)}
+              onMouseLeave={() => {
+                setIsMapHovered(false);
+                if (mapMode === 'collapsed') setMapMode('auto');
+              }}
               className={`absolute bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 max-w-[calc(100vw-2rem)] transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] glass-card p-2 rounded-2xl overflow-hidden flex flex-col gap-2 ${
-                isMapExpanded
+                isMapLarge
                   ? 'w-[calc(100vw-2rem)] sm:w-[580px] h-[56vh] sm:h-[460px]'
-                  : 'w-[280px] sm:w-[320px] h-[250px] sm:h-[260px] md:hover:w-[560px] md:hover:h-[460px]'
+                  : 'w-[280px] sm:w-[320px] h-[250px] sm:h-[260px]'
               }`}
             >
               <div className="absolute top-3.5 right-3.5 z-[1000] flex items-center gap-1.5">
@@ -321,12 +330,12 @@ export default function IutGuessr() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setIsMapExpanded((prev) => !prev)}
-                  aria-label={isMapExpanded ? 'Réduire la carte' : 'Agrandir la carte'}
-                  title={isMapExpanded ? 'Réduire la carte' : 'Agrandir la carte'}
+                  onClick={() => setMapMode(isMapLarge ? 'collapsed' : 'expanded')}
+                  aria-label={isMapLarge ? 'Réduire la carte' : 'Agrandir la carte'}
+                  title={isMapLarge ? 'Réduire la carte' : 'Agrandir la carte'}
                   className="bg-[#161b22]/85 hover:bg-[#30363d] border border-[#30363d] p-1.5 rounded-lg backdrop-blur-md transition-colors cursor-pointer"
                 >
-                  {isMapExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                  {isMapLarge ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
                 </button>
               </div>
 

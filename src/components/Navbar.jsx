@@ -138,10 +138,10 @@ export default function Navbar({ onOpenCommandPalette }) {
               onClick={handleOpenSearch}
               aria-label="Rechercher sur le site (Ctrl+K)"
               title="Rechercher (Ctrl+K)"
-              className="ml-2 inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-borderSubtle bg-bgElevated/70 text-inkSecondary hover:text-inkPrimary hover:border-borderStrong transition-colors cursor-pointer"
+              className="ml-2 inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-borderSubtle bg-bgElevated/70 text-inkSecondary hover:text-inkPrimary hover:border-borderStrong transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Search size={14} />
-              <kbd className="font-mono text-[11px] text-inkMuted leading-none">Ctrl K</kbd>
+              <Search size={14} className="shrink-0" />
+              <kbd className="font-mono text-[11px] text-inkMuted leading-none whitespace-nowrap">Ctrl K</kbd>
             </button>
 
             <button

@@ -214,7 +214,7 @@ export default function JourneyMap() {
 
   return (
     <section className="space-y-6" aria-label="Carte interactive du parcours">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="surface-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <p className="font-mono text-xs uppercase tracking-widest text-accentPink">
             Itinéraire
@@ -345,7 +345,7 @@ export default function JourneyMap() {
                   key={pin.key}
                   transform={`translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`}
                   onClick={() => handlePinClick(pin)}
-                  className="cursor-pointer"
+                  className="cursor-pointer focus:outline-none"
                   role="button"
                   tabIndex={0}
                   aria-label={`Voir l'étape ${pin.label}`}

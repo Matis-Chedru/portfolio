@@ -13,7 +13,7 @@ export function SecretToast() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-5 left-5 z-[95] max-w-xs surface-card-solid border border-accentPink/55 shadow-2xl px-4 py-3 flex items-start gap-3 print:hidden"
+      className="fixed top-20 right-4 z-[95] max-w-xs surface-card-solid border border-accentPink/55 shadow-2xl px-4 py-3 flex items-start gap-3 print:hidden"
     >
       <Sparkles size={16} className="text-accentPink shrink-0 mt-0.5" />
       <div className="space-y-1 min-w-0">
@@ -49,7 +49,7 @@ export function StormPill() {
   if (!stormMode) return null;
 
   return (
-    <div className="fixed bottom-5 left-5 z-[44] flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-accentGreen/55 bg-bgBase/90 backdrop-blur-md shadow-xl print:hidden">
+    <div className="fixed top-20 left-4 z-[44] flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-accentGreen/55 bg-bgBase/90 backdrop-blur-md shadow-xl print:hidden">
       <Waves size={14} className="text-accentGreen animate-pulse" />
       <span className="font-mono text-[11px] text-inkPrimary">Houle tempête active</span>
       <button

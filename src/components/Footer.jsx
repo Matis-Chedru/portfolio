@@ -22,7 +22,7 @@ const STACK_ITEMS = [
   'React 19 & Vite',
   'Tailwind CSS',
   'Three.js (R3F)',
-  'Express 5 (Node 20)',
+  'Express 5 (Node.js)',
   'SQLite (sql.js) & Sharp',
   'Docker & GitHub Actions',
   'Cloudflare Tunnel',
