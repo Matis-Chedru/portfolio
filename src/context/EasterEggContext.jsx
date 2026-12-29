@@ -6,45 +6,38 @@ const STORAGE_KEY = 'portfolio_secrets_v1';
 export const SECRET_CATALOG = [
   {
     id: 'gotham',
-    title: 'Protocole Gotham',
-    description: 'Thème sombre jaune et bleu nuit avec Bat-Signal dans le ciel.',
-    hint: 'Essayez de cliquer 5 fois sur "Matis Chedru" dans la barre du haut.',
+    title: 'Gotham',
+    hint: '5 clics sur mon nom dans la barre du haut.',
   },
   {
     id: 'terminal',
-    title: 'Enquête sur pi-matis',
-    description: 'Mini-terminal interactif et petite enquête cachée dans le faux shell.',
-    hint: 'Ouvrez Ctrl+K et tapez une commande Linux un peu dangereuse.',
+    title: 'Terminal pi-matis',
+    hint: 'Une commande Linux risquée dans Ctrl+K.',
   },
   {
     id: 'safelight',
-    title: 'Lampe inactinique 35mm',
-    description: 'Ambiance chambre noire rouge sur la galerie photo.',
-    hint: 'Sur la page Photos, tapez un mot de pellicule argentique ou double-cliquez le surtitre.',
+    title: 'Lampe inactinique',
+    hint: 'Sur la page Photos, côté 35mm.',
   },
   {
     id: 'overheat',
-    title: 'Surchauffe du Raspberry Pi',
-    description: 'Vous avez fait grimper le CPU du Pi beaucoup trop haut (pour de faux).',
-    hint: 'La pastille de statut du Pi en bas de page résiste mal au spam de clics.',
+    title: 'Surchauffe du Pi',
+    hint: 'La pastille serveur tout en bas.',
   },
   {
     id: 'rougail',
-    title: 'Recette du rougail saucisse',
-    description: 'Ma vraie recette réunionnaise avec saucisses fumées créoles, curcuma et thym.',
-    hint: 'Cherchez un plat ou un code postal de La Réunion dans Ctrl+K.',
+    title: 'Rougail saucisse',
+    hint: '974 dans Ctrl+K.',
   },
   {
     id: 'storm',
     title: 'Houle tempête',
-    description: 'La vague 3D en arrière-plan passe en mode grosse houle.',
-    hint: 'Le code classique des vieilles manettes (haut, haut, bas, bas...).',
+    hint: 'Le Konami Code au clavier.',
   },
   {
     id: 'tiphaine',
-    title: 'Private joke Tiphaine',
-    description: 'Un clin d’œil bien caché dans la recherche.',
-    hint: 'Tapez le prénom de ma binôme de Java dans Ctrl+K.',
+    title: 'Clin d’œil binôme',
+    hint: 'Le prénom de ma binôme sur le Blackjack dans Ctrl+K.',
   },
 ];
 

@@ -87,8 +87,8 @@ const TIPHAINE_EASTER_EGG = {
   id: 'easter-egg-tiphaine',
   group: 'Easter egg',
   type: 'easter-egg',
-  title: 'Tiphaine',
-  subtitle: 'Une petite surprise...',
+  title: 'Clin d’œil binôme',
+  subtitle: 'Ouvrir le lien',
   externalUrl:
     'https://youtu.be/dQw4w9WgXcQ?si=nwu_7WadMMPl0IwJ',
 };
@@ -264,11 +264,11 @@ function CommandPaletteDialog({ onClose }) {
         group: 'Easter egg',
         type: 'easter-egg',
         actionId: 'toggle-gotham',
-        title: theme === 'gotham' ? 'Quitter le mode Gotham' : 'Activer le protocole Gotham',
+        title: theme === 'gotham' ? 'Quitter Gotham' : 'Gotham',
         subtitle:
           theme === 'gotham'
             ? 'Revenir au thème habituel'
-            : 'Le Raspberry Pi veille sur la ville (thème Batman).',
+            : 'Activer le thème',
       });
     }
 
@@ -279,7 +279,9 @@ function CommandPaletteDialog({ onClose }) {
       trimmed === 'ssh' ||
       trimmed === 'terminal' ||
       trimmed === 'ctf' ||
-      trimmed === 'help'
+      trimmed === 'help' ||
+      trimmed === 'duck' ||
+      trimmed === 'canard'
     ) {
       secretMatches.push({
         id: 'easter-egg-terminal',
@@ -288,10 +290,7 @@ function CommandPaletteDialog({ onClose }) {
         actionId: 'open-terminal',
         terminalCmd: query.trim(),
         title: `Exécuter "${query.trim()}" dans le mini-terminal`,
-        subtitle:
-          trimmed.startsWith('sudo rm')
-            ? 'Ouvrir le shell pi-matis (à vos risques et périls)'
-            : 'Ouvrir le terminal bac à sable de pi-matis',
+        subtitle: 'Ouvrir le shell bac à sable',
       });
     }
 
@@ -302,7 +301,7 @@ function CommandPaletteDialog({ onClose }) {
         type: 'rougail',
         actionId: 'open-rougail',
         title: 'Recette du rougail saucisse (974)',
-        subtitle: 'Saucisses fumées créoles, curcuma, thym frais et tomates compotées.',
+        subtitle: 'La recette maison',
       });
     }
 
@@ -313,7 +312,7 @@ function CommandPaletteDialog({ onClose }) {
         type: 'easter-egg',
         to: '/',
         title: 'Souvenir de Saint-Georges (Québec)',
-        subtitle: 'Un an de DEC Info, des jobs étudiants et beaucoup de neige.',
+        subtitle: 'Un an de DEC Info',
       });
     }
 
@@ -324,7 +323,7 @@ function CommandPaletteDialog({ onClose }) {
         type: 'safelight',
         to: '/photographie?safelight=1',
         title: 'Chambre Noire · Lampe inactinique',
-        subtitle: 'Passer la galerie photo sous lumière rouge de labo argentique.',
+        subtitle: 'Mode labo rouge',
       });
     }
 
@@ -335,7 +334,7 @@ function CommandPaletteDialog({ onClose }) {
         type: 'storm',
         actionId: 'toggle-storm',
         title: 'Houle tempête 3D',
-        subtitle: 'Basculer la vague d’arrière-plan en grosse houle.',
+        subtitle: 'Basculer la vague 3D',
       });
     }
 

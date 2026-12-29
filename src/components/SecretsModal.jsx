@@ -183,9 +183,11 @@ function SecretsDialog({ onClose }) {
                     >
                       {isFound ? egg.title : 'Secret verrouillé'}
                     </p>
-                    <p className="text-xs text-inkMuted leading-relaxed">
-                      {isFound ? egg.description : `Indice : ${egg.hint}`}
-                    </p>
+                    {(!isFound || egg.description) && (
+                      <p className="text-xs text-inkMuted leading-relaxed">
+                        {isFound ? egg.description : `Indice : ${egg.hint}`}
+                      </p>
+                    )}
                   </div>
                 </div>
 

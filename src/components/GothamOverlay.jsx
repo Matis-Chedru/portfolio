@@ -25,20 +25,12 @@ export default function GothamOverlay() {
         className="w-full h-full opacity-90"
       >
         <defs>
-          <linearGradient id="gothamBeam" x1="12%" y1="100%" x2="78%" y2="12%">
-            <stop offset="0%" stopColor="#f5c518" stopOpacity="0.16" />
-            <stop offset="45%" stopColor="#f5c518" stopOpacity="0.09" />
-            <stop offset="100%" stopColor="#f5c518" stopOpacity="0.02" />
-          </linearGradient>
           <radialGradient id="gothamCloudGlow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#f5c518" stopOpacity="0.46" />
             <stop offset="52%" stopColor="#f5c518" stopOpacity="0.16" />
             <stop offset="100%" stopColor="#06070b" stopOpacity="0" />
           </radialGradient>
         </defs>
-
-        {/* Diagonal spotlight beam from bottom-left roof toward upper-right sky */}
-        <polygon points="180,960 250,960 1335,235 1085,78" fill="url(#gothamBeam)" />
 
         {/* Glowing projected Bat-Signal */}
         <g className="gotham-signal-drift" transform="translate(1205, 165) rotate(-14)">

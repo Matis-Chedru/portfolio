@@ -28,6 +28,13 @@ const ASCII_TROPHY = [
   '     `"""""""`     ',
 ];
 
+const ASCII_DUCK = [
+  '     __      ',
+  '   <(o )___  ',
+  '    ( ._> /  ',
+  "     `---'   ",
+];
+
 function downloadCertificate() {
   const dateStr = new Date().toLocaleDateString('fr-FR');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
@@ -113,23 +120,14 @@ function TerminalDialog({ initialCmd, onClose }) {
         pushLines([
           { type: 'info', text: 'Commandes connues :' },
           { type: 'out', text: '  ls, ls -a, cat <fichier>, unlock <code>' },
-          { type: 'out', text: '  neofetch, whoami, pwd, uname -a, uptime, ping, coffee' },
+          { type: 'out', text: '  neofetch, whoami, pwd, uname -a, uptime, ping, duck, coffee' },
           { type: 'out', text: '  gotham, storm, rougail, clear, exit' },
         ]);
         return;
       }
 
       if (lower.startsWith('sudo rm') || lower.includes('rm -rf')) {
-        pushLines([
-          {
-            type: 'warn',
-            text: "Bien essayé mais... la carte SD du Raspberry Pi n'a pas prévu de s'auto-détruire aujourd'hui.",
-          },
-          {
-            type: 'info',
-            text: "Par contre, vous venez de réveiller une petite trace cachée dans ce dossier. Tapez 'ls -a' pour jeter un œil.",
-          },
-        ]);
+        pushLines([{ type: 'warn', text: 'Bien essayé !' }]);
         return;
       }
 
@@ -232,7 +230,7 @@ function TerminalDialog({ initialCmd, onClose }) {
       }
 
       if (lower === 'whoami') {
-        pushLines([{ type: 'out', text: 'visiteur@matis-chedru.fr (curieux certifié)' }]);
+        pushLines([{ type: 'out', text: 'visiteur@matis-chedru.fr' }]);
         return;
       }
 
@@ -266,8 +264,13 @@ function TerminalDialog({ initialCmd, onClose }) {
       if (lower === 'ping' || lower.startsWith('ping ')) {
         pushLines([
           { type: 'out', text: 'PING matis-chedru.fr (tunnel cloudflare) : 56 octets.' },
-          { type: 'success', text: '64 octets reçus : temps=12.4 ms (0 % perte, la box tient bon)' },
+          { type: 'success', text: '64 octets reçus : temps=12.4 ms (0 % perte)' },
         ]);
+        return;
+      }
+
+      if (lower === 'duck' || lower === 'canard') {
+        pushLines(ASCII_DUCK.map((line) => ({ type: 'gold', text: line })));
         return;
       }
 
@@ -291,7 +294,7 @@ function TerminalDialog({ initialCmd, onClose }) {
             type: 'gold',
             text:
               nextTheme === 'gotham'
-                ? 'Protocole Gotham activé. Le Raspberry Pi veille sur la ville.'
+                ? 'Mode Gotham activé.'
                 : 'Retour au thème normal.',
           },
         ]);
@@ -506,9 +509,8 @@ function TerminalDialog({ initialCmd, onClose }) {
             onKeyDown={handleKeyDown}
             autoComplete="off"
             spellCheck={false}
-            placeholder="help, ls -a, neofetch..."
             aria-label="Commande du terminal"
-            className="w-full bg-transparent text-white placeholder:text-white/30 focus:outline-none"
+            className="w-full bg-transparent text-white focus:outline-none"
           />
         </form>
       </div>
