@@ -605,10 +605,10 @@ export const projectsData = [
     duration: '1 semestre',
     team: 'Binôme (avec Tiphaine Greze)',
     client: 'IUT de Montpellier-Sète',
-    stack: ['Java 17', 'POO', 'Probabilités', 'Simulation Monte-Carlo', 'CLI'],
+    stack: ['Java 17', 'TeaVM', 'POO', 'Probabilités', 'Simulation Monte-Carlo', 'CLI'],
     featured: false,
     summary:
-        "Un jeu de Blackjack complet en console (sabot de 1 à 8 paquets et règles de casino), développé en binôme. Le dépôt conserve volontairement la première version procédurale à côté de la refonte en orienté objet, accompagnée d'une IA probabiliste.",
+        "Un jeu de Blackjack complet en console (sabot de 1 à 8 paquets et règles de casino), développé en binôme. Le dépôt conserve volontairement la première version procédurale à côté de la refonte en orienté objet, accompagnée d'une IA probabiliste. Le moteur Java tourne désormais aussi directement dans le navigateur grâce à TeaVM.",
     context:
         "Premier vrai projet de développement et de probabilités en BUT 1. On a laissé l'ancien code procédural (src/legacy) dans le dépôt à côté de la version finale en POO (src/oop) pour rendre visible l'évolution de notre façon de structurer un programme sur un semestre.",
     objectives: [
@@ -688,7 +688,7 @@ export const projectsData = [
     links: {
       github: 'https://github.com/Matis-Chedru/blackjack-java-engine',
       live: null,
-      play: null,
+      play: '/jeux/blackjack',
       note: null,
     },
   },

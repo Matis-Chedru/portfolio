@@ -1,9 +1,24 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, FileText, MapPin, Play } from 'lucide-react';
+import { ArrowRight, FileText, MapPin, Play, Spade } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const sandboxItems = [
+  {
+    id: 'blackjack-java',
+    title: 'Blackjack & IA Monte-Carlo',
+    status: 'Jouable · Moteur Java (TeaVM)',
+    statusTone: 'green',
+    description:
+      "Notre moteur Java de première année (sabot de 1 à 8 paquets, règles complètes et IA Monte-Carlo à 100 000 simulations) compilé en JavaScript via TeaVM pour tourner directement dans le navigateur.",
+    tags: ['Java 17', 'TeaVM', 'POO', 'Monte-Carlo'],
+    actionLabel: 'Jouer au Blackjack',
+    actionIcon: Play,
+    link: '/jeux/blackjack',
+    secondaryLink: '/projets/blackjack-java-engine',
+    secondaryLabel: 'Voir la fiche projet',
+    icon: Spade,
+  },
   {
     id: 'iut-guessr',
     title: 'IUT Guessr',
