@@ -20,8 +20,10 @@ import {
   getCounts,
   getDatabaseBuffer,
   getPhotoById,
+  getTelemetryHistory,
   initDb,
   listMessages,
+  recordTelemetrySample,
   reorderPhotos,
   updateMessageStatus,
   updatePhoto,
@@ -415,6 +417,29 @@ function invalidateStatusCache() {
   statusCache.payload = null;
 }
 
+function findPiPhoto() {
+  const photos = getAllPhotos();
+  const matched = photos.find((p) => {
+    const normTitle = String(p.title || '')
+      .toLowerCase()
+      .replace(/[_-]+/g, ' ')
+      .trim();
+    const normSrc = String(p.src || '').toLowerCase();
+    return (
+      normTitle === 'raspberry pi' ||
+      normTitle.includes('raspberry pi') ||
+      normSrc.includes('raspberry-pi')
+    );
+  });
+  if (!matched) return null;
+  return {
+    src: matched.src,
+    title: matched.title,
+    camera: matched.camera || '',
+    description: matched.description || '',
+  };
+}
+
 function getStatusPayload() {
   const now = Date.now();
   if (statusCache.payload && now < statusCache.expiresAt) {
@@ -438,6 +463,8 @@ function getStatusPayload() {
     nodeVersion: process.version,
     platform: process.platform,
     isPi: detectIsPi(cpuTempC),
+    history: getTelemetryHistory(now - 24 * 60 * 60 * 1000),
+    piPhoto: findPiPhoto(),
   };
 
   statusCache = {
@@ -446,6 +473,23 @@ function getStatusPayload() {
   };
 
   return payload;
+}
+
+async function sampleTelemetry() {
+  try {
+    const cpuTempC = readCpuTempC();
+    const totalBytes = os.totalmem();
+    const freeBytes = os.freemem();
+    await recordTelemetrySample({
+      cpuTempC,
+      memoryUsedMb: Math.round((totalBytes - freeBytes) / (1024 * 1024)),
+      memoryTotalMb: Math.round(totalBytes / (1024 * 1024)),
+      uptimeSec: Math.floor(os.uptime()),
+    });
+    invalidateStatusCache();
+  } catch (err) {
+    console.warn('[telemetry] Échantillon ignoré :', err?.message || err);
+  }
 }
 
 function notifyContactWebhook(entry) {
@@ -677,6 +721,7 @@ app.put('/api/photos/:id', requireAuth, handleSingleUpload, async (req, res, nex
         safeRemoveUploadedSrc(existing.src);
       }
 
+      invalidateStatusCache();
       return res.json({ photo: updated });
     } catch (dbErr) {
       if (newlySavedSrc) {
@@ -894,6 +939,10 @@ app.use((err, _req, res, _next) => {
 
 async function start() {
   await initDb();
+  await sampleTelemetry();
+  setInterval(() => {
+    sampleTelemetry();
+  }, 10 * 60 * 1000).unref();
   if (process.env.NODE_ENV === 'production' && USING_DEFAULT_PASSWORD) {
     console.warn(
       '[portfolio] ATTENTION : ADMIN_PASSWORD utilise une valeur par défaut. Configure un mot de passe fort dans .env !'

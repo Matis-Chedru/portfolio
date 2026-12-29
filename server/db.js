@@ -79,11 +79,18 @@ function maintainDailyBackup(data) {
   }
 }
 
-function persistDatabase() {
+function persistDatabase({ skipBackup = false } = {}) {
   if (!db) return;
   ensureDirectories();
   const data = Buffer.from(db.export());
   writeFileAtomic(DB_PATH, data);
+  if (skipBackup) {
+    const todayBackup = path.join(BACKUPS_DIR, `portfolio-backup-${formatDateStamp()}.sqlite`);
+    if (!fs.existsSync(todayBackup)) {
+      maintainDailyBackup(data);
+    }
+    return;
+  }
   maintainDailyBackup(data);
 }
 
@@ -186,6 +193,22 @@ export async function initDb() {
       status TEXT DEFAULT 'unread',
       created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS telemetry_history (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      recorded_at INTEGER NOT NULL,
+      cpu_temp_c REAL,
+      memory_used_mb INTEGER,
+      memory_total_mb INTEGER,
+      uptime_sec INTEGER
+    )
+  `);
+
+  db.run(`
+    CREATE INDEX IF NOT EXISTS idx_telemetry_recorded_at
+    ON telemetry_history (recorded_at)
   `);
 
   let needsPersist = !dbExisted;
@@ -469,4 +492,61 @@ export function getDatabaseBuffer() {
     throw new Error('Base de données non initialisée.');
   }
   return Buffer.from(db.export());
+}
+
+export function recordTelemetrySample({
+  cpuTempC = null,
+  memoryUsedMb = null,
+  memoryTotalMb = null,
+  uptimeSec = null,
+}) {
+  return withWriteLock(() => {
+    const now = Date.now();
+    const cutoff = now - 24 * 60 * 60 * 1000;
+
+    const insertStmt = db.prepare(`
+      INSERT INTO telemetry_history (recorded_at, cpu_temp_c, memory_used_mb, memory_total_mb, uptime_sec)
+      VALUES (?, ?, ?, ?, ?)
+    `);
+    try {
+      insertStmt.run([
+        now,
+        cpuTempC === null ? null : Number(cpuTempC),
+        memoryUsedMb === null ? null : Number(memoryUsedMb),
+        memoryTotalMb === null ? null : Number(memoryTotalMb),
+        uptimeSec === null ? null : Number(uptimeSec),
+      ]);
+    } finally {
+      insertStmt.free();
+    }
+
+    const pruneStmt = db.prepare('DELETE FROM telemetry_history WHERE recorded_at < ?');
+    try {
+      pruneStmt.run([cutoff]);
+    } finally {
+      pruneStmt.free();
+    }
+
+    persistDatabase({ skipBackup: true });
+    return now;
+  });
+}
+
+export function getTelemetryHistory(sinceMs = Date.now() - 24 * 60 * 60 * 1000) {
+  return queryAll(
+    `
+      SELECT recorded_at, cpu_temp_c, memory_used_mb, memory_total_mb
+      FROM telemetry_history
+      WHERE recorded_at >= ?
+      ORDER BY recorded_at ASC
+      LIMIT 200
+    `,
+    [Number(sinceMs)],
+    (row) => ({
+      t: Number(row.recorded_at),
+      cpuTempC: row.cpu_temp_c === null || row.cpu_temp_c === undefined ? null : Number(row.cpu_temp_c),
+      memoryUsedMb: row.memory_used_mb === null || row.memory_used_mb === undefined ? null : Number(row.memory_used_mb),
+      memoryTotalMb: row.memory_total_mb === null || row.memory_total_mb === undefined ? null : Number(row.memory_total_mb),
+    })
+  );
 }

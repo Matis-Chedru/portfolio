@@ -51,6 +51,104 @@ function formatNodeShort(nodeVersion) {
   return match ? `Node ${match[1]}` : String(nodeVersion);
 }
 
+function TelemetryChart({ history }) {
+  if (!Array.isArray(history) || history.length === 0) return null;
+
+  const hasTemp = history.some((pt) => typeof pt.cpuTempC === 'number' && Number.isFinite(pt.cpuTempC));
+  const series = history
+    .map((pt) => ({
+      t: Number(pt.t),
+      val: hasTemp ? pt.cpuTempC : pt.memoryUsedMb,
+    }))
+    .filter((pt) => Number.isFinite(pt.t) && typeof pt.val === 'number' && Number.isFinite(pt.val));
+
+  if (series.length === 0) return null;
+
+  const unit = hasTemp ? '°C' : ' Mo';
+  const label = hasTemp ? 'Température CPU (24h)' : 'Mémoire utilisée (24h)';
+  const vals = series.map((p) => p.val);
+  const rawMin = Math.min(...vals);
+  const rawMax = Math.max(...vals);
+  const spread = Math.max(hasTemp ? 4 : 60, rawMax - rawMin);
+  const minVal = Math.max(0, rawMin - spread * 0.25);
+  const maxVal = rawMax + spread * 0.25;
+  const range = Math.max(1, maxVal - minVal);
+
+  const W = 380;
+  const H = 88;
+  const padX = 8;
+  const padY = 12;
+  const innerW = W - padX * 2;
+  const innerH = H - padY * 2;
+
+  const coords = series.map((pt, idx) => {
+    const x = series.length === 1 ? W / 2 : padX + (idx / (series.length - 1)) * innerW;
+    const y = padY + (1 - (pt.val - minVal) / range) * innerH;
+    return { x, y, val: pt.val };
+  });
+
+  const linePath =
+    coords.length === 1
+      ? `M ${padX} ${coords[0].y.toFixed(1)} L ${W - padX} ${coords[0].y.toFixed(1)}`
+      : coords.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+
+  const areaPath =
+    coords.length === 1
+      ? `M ${padX} ${coords[0].y.toFixed(1)} L ${W - padX} ${coords[0].y.toFixed(1)} L ${W - padX} ${H - 2} L ${padX} ${H - 2} Z`
+      : `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${H - 2} L ${coords[0].x.toFixed(1)} ${H - 2} Z`;
+
+  const last = coords[coords.length - 1];
+  const fmt = (n) => (hasTemp ? Number(n).toFixed(1) : Math.round(n));
+
+  return (
+    <div className="p-3.5 rounded-xl border border-borderSubtle bg-bgElevated/50 space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-mono text-[11px] uppercase tracking-wider text-inkMuted flex items-center gap-1.5">
+          <Activity size={13} className="text-accentPink" />
+          {label}
+        </p>
+        <div className="font-mono text-[10.5px] text-inkSecondary flex items-center gap-2.5">
+          <span>min {fmt(rawMin)}{unit}</span>
+          <span>max {fmt(rawMax)}{unit}</span>
+          <span className="text-inkPrimary font-semibold">act. {fmt(last.val)}{unit}</span>
+        </div>
+      </div>
+
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="w-full h-[88px] block overflow-visible"
+        role="img"
+        aria-label={`Graphique ${label}`}
+      >
+        <defs>
+          <linearGradient id="telemetryAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--accent-green)" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="var(--accent-green)" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+        <line x1={padX} y1={padY} x2={W - padX} y2={padY} stroke="var(--border-subtle)" strokeDasharray="3 4" />
+        <line x1={padX} y1={H - padY} x2={W - padX} y2={H - padY} stroke="var(--border-subtle)" strokeDasharray="3 4" />
+        <path d={areaPath} fill="url(#telemetryAreaGrad)" />
+        <path
+          d={linePath}
+          fill="none"
+          stroke="var(--accent-green)"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx={last.x} cy={last.y} r="4" fill="var(--accent-pink)" stroke="var(--bg-surface-solid)" strokeWidth="1.5" />
+      </svg>
+
+      {series.length === 1 && (
+        <p className="font-mono text-[10px] text-inkMuted">
+          Premier relevé enregistré. Une mesure est ajoutée toutes les 10 minutes.
+        </p>
+      )}
+    </div>
+  );
+}
+
 function StatusModal({ status, loading, onRefresh, onClose }) {
   const lenis = useLenis();
 
@@ -209,6 +307,26 @@ function StatusModal({ status, loading, onRefresh, onClose }) {
             <div className="p-4 rounded-xl border border-borderSubtle bg-bgElevated/40 text-sm text-inkSecondary leading-relaxed">
               Le front-end tourne actuellement sans le serveur Express associé. En production sur mon Raspberry Pi, cette fenêtre affiche la température CPU, la RAM, l&apos;uptime et le nombre de photos stockées dans SQLite.
             </div>
+          )}
+
+          {status?.ok && <TelemetryChart history={status.history} />}
+
+          {status?.piPhoto?.src && (
+            <figure className="rounded-xl border border-borderSubtle bg-bgElevated/45 overflow-hidden">
+              <div className="aspect-[16/9] w-full overflow-hidden bg-bgBase">
+                <img
+                  src={status.piPhoto.src}
+                  alt={status.piPhoto.title || 'Le Raspberry Pi qui héberge le site'}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <figcaption className="px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] font-mono text-inkMuted">
+                <span className="text-inkPrimary font-medium">Le serveur en vrai</span>
+                <span className="truncate">{status.piPhoto.camera || status.piPhoto.title}</span>
+              </figcaption>
+            </figure>
           )}
 
           <div className="space-y-2.5">
