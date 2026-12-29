@@ -127,7 +127,7 @@ function PlayingCard({ card }) {
     return (
       <div
         aria-label="Carte face cachée"
-        className="w-[74px] h-[108px] sm:w-[88px] sm:h-[126px] rounded-xl border-2 border-accentPink/50 shadow-lg flex items-center justify-center shrink-0 select-none"
+        className="w-[78px] h-[112px] sm:w-[92px] sm:h-[132px] rounded-xl border-2 border-accentPink/50 shadow-lg flex items-center justify-center shrink-0 select-none"
         style={{
           background:
             'repeating-linear-gradient(45deg, rgba(235,119,186,0.16), rgba(235,119,186,0.16) 7px, rgba(17,14,21,0.92) 7px, rgba(17,14,21,0.92) 14px)',
@@ -147,18 +147,18 @@ function PlayingCard({ card }) {
   return (
     <div
       aria-label={`${card.label} de ${suit.label}`}
-      className="w-[74px] h-[108px] sm:w-[88px] sm:h-[126px] rounded-xl bg-[#f7f4ee] border border-black/15 shadow-lg p-2 flex flex-col justify-between shrink-0 select-none"
+      className="relative w-[78px] h-[112px] sm:w-[92px] sm:h-[132px] rounded-xl bg-[#f7f4ee] border border-black/15 shadow-lg shrink-0 select-none overflow-hidden"
     >
-      <div className={`flex flex-col leading-none font-display font-bold ${colorClass}`}>
-        <span className="text-base sm:text-lg">{rank}</span>
-        <span className="text-sm">{suit.symbol}</span>
+      <div className={`absolute top-1.5 left-2 flex flex-col items-center leading-none font-display font-bold ${colorClass}`}>
+        <span className="text-[15px] sm:text-base">{rank}</span>
+        <span className="text-xs sm:text-sm leading-tight">{suit.symbol}</span>
       </div>
-      <div className={`text-center text-2xl sm:text-3xl leading-none ${colorClass}`}>
+      <div className={`absolute inset-0 flex items-center justify-center text-2xl sm:text-3xl leading-none ${colorClass}`}>
         {suit.symbol}
       </div>
-      <div className={`flex flex-col leading-none font-display font-bold rotate-180 ${colorClass}`}>
-        <span className="text-base sm:text-lg">{rank}</span>
-        <span className="text-sm">{suit.symbol}</span>
+      <div className={`absolute bottom-1.5 right-2 flex flex-col items-center leading-none font-display font-bold rotate-180 ${colorClass}`}>
+        <span className="text-[15px] sm:text-base">{rank}</span>
+        <span className="text-xs sm:text-sm leading-tight">{suit.symbol}</span>
       </div>
     </div>
   );
