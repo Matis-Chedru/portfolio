@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" type="text/css" href="css/style.css">
+    <link rel="stylesheet" type="text/css" href="css/contact.css">
+
+    <title>IA au travail | Contact</title>
+    <link rel="icon" href="image/analyseAI.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+
+<body>
+    <header>
+        <div class="burger">
+            <img src="image/burger.png" alt="menu burger">
+            <ul class="mobile-links">
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="ia.html">IA</a></li>
+                <li><a href="travail.html">Travail</a></li>
+                <li><a href="debats.html">Débats</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </div>
+
+        <nav>
+            <ul>
+                <li>
+                    <a href="index.html">Accueil</a>
+                    <ul class="submenu">
+                        <li><a href="index.html#intro">Introduction</a></li>
+                        <li><a href="index.html#details">Aperçu du sujet</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="ia.html">IA</a>
+                    <ul class="submenu">
+                        <li><a href="ia.html">L'Évolution</a></li>
+                        <li><a href="ia.html">Comprendre l'IA</a></li>
+                    </ul>
+                </li>
+                <li><a href="travail.html">Travail</a></li>
+                <li><a href="debats.html">Débats</a></li>
+                <li><a href="contact.html" class="active">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <form action="contact.html" method="get">
+
+            <p class="info-req">Les champs obligatoires sont marqués de <span aria-label="required">*</span></p>
+
+            <fieldset>
+                <legend>Nous contacter</legend>
+
+                <div class="form-group">
+                    <label for="surname">Nom <span aria-label="required">*</span></label>
+                    <input id="surname" name="nom" type="text" autofocus required placeholder="Votre nom">
+                </div>
+
+                <div class="form-group">
+                    <label for="firstname">Prénom <span aria-label="required">*</span></label>
+                    <input id="firstname" name="prenom" type="text" required placeholder="Votre prénom">
+                </div>
+
+                <div>
+                    <label for="sexe">Sexe : </label>
+
+                    <label for="homme">Homme</label>
+                    <input type="radio" name="sexe" id="homme" value="homme">
+
+                    <label for="femme">Femme</label>
+                    <input type="radio" name="sexe" id="femme" value="femme">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email <span aria-label="required">*</span></label>
+                    <input type="email" name="email" id="email" placeholder="exemple@domaine.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="codepostal">Code postal <span aria-label="required">*</span></label>
+                    <input id="codepostal" name="codepostal" type="text" pattern="[0-9]{5}" title="5 chiffres requis" required placeholder="34000">
+                </div>
+
+                <div class="form-group">
+                    <label for="pays">Pays <span aria-label="required">*</span></label>
+                    <select id="pays" name="pays" required>
+                        <option value="">-- Choisissez un pays --</option>
+                        <option value="france">France</option>
+                        <option value="belgique">Belgique</option>
+                        <option value ="luxembourg">Luxembourg</option>
+                        <option value="suisse">Suisse</option>
+                        <option value="canada">Canada</option>
+                        <option value="autre">Autre</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="birthDate">Date de naissance</label>
+                    <input type="date" name="Date_de_naissance" id="birthDate">
+                </div>
+
+                <div class="form-group">
+                    <label>Vous avez entendu parler de nous via :</label>
+                    <select id="source" name="source[]" multiple size="4">
+                        <option value="amis">Amis</option>
+                        <option value="publicite">Publicité</option>
+                        <option value="reseaux_sociaux">Réseaux Sociaux</option>
+                        <option value="internet">Recherche sur Internet</option>
+                        <option value="autre">Autre</option>
+                    </select>
+                    <small>(Maintenez Ctrl pour sélectionner plusieurs options)</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="messageAvis">Votre message <span aria-label="required">*</span></label>
+                    <textarea name="message_avis" id="messageAvis" rows="5" required placeholder="Exprimez-vous ici..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="lu">J'ai lu et accepte les <a href="https://www.cnil.fr/fr/reglement-europeen-protection-donnees">conditions d'utilisation</a><span aria-label="required"> *</span></label> 
+                    <input type="checkbox" name="lu" id="lu" required>
+                </div>
+
+                <input type="submit" value="Envoyer" class="btn-submit">                
+
+            </fieldset>
+        </form>
+    </main>
+
+    <footer>
+        <p>Site créé par des étudiants de BUT Informatique à Montpellier</p>
+        <p>Adresse : <a href="https://www.google.com/maps/place/Informatique+-+IUT+MONTPELLIER/@43.6361977,3.8502426,17z/data=!3m2!4b1!5s0x12b6aec48b3ed1c5:0x640765593d9d21a8!4m6!3m5!1s0x12b6aec48bfd6f25:0xe71ac4369b4c6da2!8m2!3d43.6361938!4d3.8528229!16s%2Fg%2F11fz2m8zj9?entry=ttu&g_ep=EgoyMDI1MTIwOC4wIKXMDSoKLDEwMDc5MjA3MUgBUAM%3D" target="_blank">Plan 4 Seigneurs, 34090 Montpellier</a></p>
+        <p><a href="https://iut-montpellier-sete.edu.umontpellier.fr/" target="_blank">Site de l'IUT</a></p>
+    </footer> 
+    
+</body>
+</html>

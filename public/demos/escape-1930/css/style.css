@@ -1,0 +1,230 @@
+/* J'importe la police d'écriture "Quicksand" depuis Google Fonts pour l'utiliser sur tout le site. */
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&display=swap');
+
+/* Pour la page entière */
+html {
+    /* Ça, c'est pour que le clic sur "Contact" fasse un défilement fluide et pas un saut brusque. */
+    scroll-behavior: smooth;
+    
+    /* Une astuce demandée dans les consignes. Comme mon menu est collant, 
+       ça évite que le footer se cache en dessous quand on clique sur le lien "Contact". */
+    scroll-padding-top: 70px;
+}
+
+body {
+    /* Je définis la police pour tout le site ici. */
+    font-family: 'Quicksand', Arial, sans-serif;
+    
+    /* J'enlève les marges par défaut du navigateur pour pas avoir d'espaces bizarres sur les côtés. */
+    margin: 0;
+    
+    line-height: 1.5; /* Je règle l'espacement entre les lignes de texte. */
+    background-color: #4E342E; /* La couleur de fond de ma page. */
+}
+
+header {
+    background-color: #10091a; /* Fond sombre pour le header. */
+    
+    /* C'est la partie importante pour le menu : "sticky" et "top: 0"
+       permettent au header de rester collé en haut de l'écran quand on descend sur la page. */
+    position: sticky;
+    top: 0;
+    
+    /* Je mets un z-index élevé pour être sûr que le menu passe toujours AU-DESSUS des autres éléments. */
+    z-index: 1000; 
+    
+    height: 50px; /* Je fixe une hauteur pour que ce soit propre. */
+
+    /* J'utilise flexbox pour centrer facilement mon menu horizontalement dans le header. */
+    display: flex; /* Garde le flexbox pour aligner le logo et la nav */
+    /* justify-content: space-between; est supprimé pour que le logo reste à gauche par défaut */
+    align-items: center;
+    padding: 0 20px; /* J'ajoute un peu d'espace sur les côtés */
+}
+
+/* Style pour le logo dans le header */
+.logo {
+    height: 40px; /* Je définis la hauteur du logo */
+    width: auto; /* La largeur s'ajustera automatiquement */
+}
+
+/* --- STYLE DU MENU DE NAVIGATION --- */
+
+/* Pour que le menu prenne toute la place restante et centre son contenu */
+nav {
+    flex-grow: 1; /* Le nav prend tout l'espace disponible */
+    display: flex; /* Devient un conteneur flex pour centrer son contenu */
+    justify-content: center; /* Centre le ul à l'intérieur du nav */
+}
+nav ul {
+    list-style-type: none; /* J'enlève les puces noires moches de la liste. */
+    margin: 0;
+    padding: 0;
+    
+    /* J'utilise flex pour mettre les liens "Accueil", "Nos salles", etc., les uns à côté des autres. */
+    display: flex; 
+}
+
+/* Je cible les éléments principaux du menu */
+nav > ul > li {
+    /* SUPER IMPORTANT : ça dit au sous-menu de se positionner PAR RAPPORT à son parent ("Nos salles"). */
+    position: relative; 
+}
+
+/* Style de base pour tous les liens du menu */
+nav a {
+    display: block; /* Toute la zone du bouton devient cliquable, pas juste le texte. */
+    color: rgb(212, 191, 98); /* Couleur du texte. */
+    text-decoration: none; /* Pour enlever le soulignement bleu des liens. */
+    padding: 15px 20px;
+    font-weight: bold;
+}
+
+/* Petit effet pour que le fond du bouton change de couleur quand on passe la souris dessus. */
+nav > ul > li:hover > a {
+    background-color: #6E0715;
+}
+
+/* Le sous-menu qui apparaît au survol */
+.submenu {
+    display: none; /* Par défaut, je cache le sous-menu. */
+    
+    /* Je le sors du flux normal pour qu'il flotte par-dessus la page sans tout décaler. */
+    position: absolute; 
+    
+    background-color: #10091a; /* Même fond que le menu principal. */
+    
+    /* Ça, c'est la propriété "en plus" que je devais utiliser.
+       Ça ajoute une petite ombre sous le menu déroulant pour lui donner du relief. */
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.4); 
+}
+
+/* ET LÀ, C'EST LA MAGIE ! Quand on survole le "li" parent ("Nos salles")... */
+nav > ul > li:hover > .submenu {
+    display: block; /* ... le sous-menu qui était caché passe en "display: block" et donc il APPARAÎT. */
+}
+
+/* Je remets le texte du sous-menu en police normale, c'est plus joli. */
+.submenu li a {
+    font-weight: normal;
+}
+
+
+/* --- STYLE DU CONTENU PRINCIPAL --- */
+
+main {
+    padding: 20px 0; /* Un peu d'air en haut et en bas du contenu. */
+}
+
+/* Style de base pour toutes mes boîtes de contenu (les sections). */
+.section-container {
+    width: 90%; /* La section prend 90% de la largeur de la page. */
+    max-width: 1200px; /* Mais pas plus de 1200px sur les grands écrans. */
+    margin: 50px auto; /* Pour centrer la section horizontalement et mettre de l'espace entre elles. */
+    padding: 20px; /* De l'espace à l'intérieur de la boîte. */
+    background-color: rgb(212, 191, 98);
+    border: 1px solid black;
+    box-sizing: border-box;
+}
+
+/* Style pour les titres des sections */
+.section-container h2 {
+    text-align: center;
+    color: #10091a;
+    margin-top: 0;
+}
+
+/* La section avec les 3 images */
+.trois-images {
+    /* J'utilise Flexbox pour aligner mes trois images côte à côte. */
+    display: flex;
+    /* Ça répartit l'espace automatiquement entre les images pour que ça soit propre. */
+    justify-content: space-around;
+    gap: 15px; /* Un petit espace entre chaque image. */
+}
+
+.trois-images img {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    border: 2px solid #10091a;
+}
+
+/* Les sections avec une image et du texte */
+.deux-colonnes {
+    /* Encore Flexbox, pour mettre le bloc de texte et le bloc d'image sur la même ligne. */
+    display: flex;
+    align-items: center; /* Pour bien aligner verticalement le texte et l'image. */
+    gap: 20px;
+}
+
+/* Pour le texte et l'image dans les sections à deux colonnes */
+.text-block, .image-block {
+    /* Cette ligne dit que chaque bloc (texte et image) doit prendre la même place (50% chacun). */
+    flex: 1;
+}
+
+.image-block img {
+    width: 100%;
+    height: auto;
+    display: block; /* Empêche qu'il y ait un petit espace sous l'image. */
+}
+
+section p {
+    color: rgb(82, 71, 5);
+    text-align: center;
+}
+
+/* Style général pour les liens de la page */
+a:link, a:visited { 
+    color: rgb(82, 51, 5); 
+}
+
+/* --- STYLE DU PIED DE PAGE --- */
+
+footer {
+    width: 100%;
+    padding: 20px;
+    text-align: center;
+    background-color: #10091a;
+    color: rgb(212, 191, 98);
+    box-sizing: border-box; /* Pour que le padding ne s'ajoute pas à la largeur. */
+}
+
+/* Je m'assure que les liens dans le footer ont la bonne couleur. */
+footer a {
+    color: rgb(212, 191, 98);
+}
+
+@media (max-width: 720px) {
+    header {
+        height: auto;
+        min-height: 50px;
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        gap: 6px;
+    }
+
+    nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    nav a {
+        padding: 8px 12px;
+        font-size: 0.9rem;
+    }
+
+    .trois-images {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .trois-images img {
+        max-width: 100%;
+    }
+
+    .deux-colonnes {
+        flex-direction: column;
+    }
+}

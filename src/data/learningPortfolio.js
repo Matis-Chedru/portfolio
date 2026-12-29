@@ -153,7 +153,7 @@ export const competenciesData = [
           "Après un site vitrine réalisé pour un commerçant en BTS (La Confiserie Payet) et un recueil de besoins par interview en BUT 1 (SAÉ 1.05), la SAÉ Alumni nous a confrontés à un vrai commanditaire. Les échanges avec M. Vignal nous ont permis de clarifier des règles métier précises, comme la différence entre un homonyme et un ancien passé par deux départements.",
         nextStep:
           'Rédiger des critères d’acceptation plus précis sur chaque User Story pour éviter les retours de dernière minute en revue de sprint.',
-        projectSlugs: ['sae-alumni-prea'],
+        projectSlugs: ['sae-alumni-prea', 'escape-1930'],
       },
       {
         id: 'C5-N2-AC3',
@@ -307,7 +307,7 @@ export const competenciesData = [
           "J'essaie déjà de garder mes sites légers : découpage du build React pour ne charger Three.js et le générateur de CV qu'au besoin, conversion des photos en WebP avec Sharp, pause de l'animation 3D quand l'onglet n'est pas actif, et hébergement dans un seul conteneur plafonné à 512 Mo sur un Raspberry Pi basse consommation. En BUT 1 (SAÉ 1.06), j'avais aussi mené une analyse PESTEL sur l'impact de l'IA. Il me manque encore de vraies mesures chiffrées de bout en bout.",
         nextStep:
           'Passer mes pages dans EcoIndex et Lighthouse pour mesurer concrètement leur poids et leur empreinte.',
-        projectSlugs: ['portfolio-auto-heberge'],
+        projectSlugs: ['portfolio-auto-heberge', 'sae-106-ia-travail'],
       },
     ],
   },

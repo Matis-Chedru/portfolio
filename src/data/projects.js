@@ -692,6 +692,155 @@ export const projectsData = [
       note: null,
     },
   },
+  {
+    slug: 'sae-106-ia-travail',
+    title: "L'IA au travail - Dossier web",
+    subtitle: "Site statique multi-pages autour de l'impact de l'intelligence artificielle sur l'emploi, réalisé à 5 en premier semestre de BUT.",
+    category: 'Académique',
+    contextBadge: 'SAÉ 1.06 · BUT 1 S1',
+    coverImage: '/photos/golden-horizon.webp',
+    period: 'Nov. - Déc. 2025',
+    duration: 'Quelques semaines',
+    team: 'Équipe de 5 étudiants',
+    client: 'IUT de Montpellier-Sète',
+    stack: ['HTML5', 'CSS3', 'Responsive', 'GitLab'],
+    featured: false,
+    summary:
+        "Dossier web sur la controverse de l'IA face à l'emploi, réalisé à 5 pour la SAÉ 1.06. On a combiné un travail de recherche documentaire avec un site statique de 5 pages en HTML et CSS purs, hébergé ici en version d'origine.",
+    context:
+        "En première année de BUT, la SAÉ 1.06 demandait de traiter un sujet économique, écologique et sociétal sous forme de dossier documenté. On a choisi de travailler sur l'impact de l'IA sur le travail et de présenter nos parties à travers un vrai site multi-pages plutôt qu'un simple PDF.",
+    objectives: [
+      'Structurer une recherche documentaire sur les transformations du travail liées à l’IA.',
+      'Concevoir un site de 5 pages cohérent avec menu déroulant et version mobile sans JavaScript.',
+      'Intégrer un formulaire de contact avec les validations natives HTML5.',
+      'Travailler en équipe de 5 sur un dépôt GitLab commun.',
+    ],
+    personalContribution: [
+      {
+        title: 'Intégration HTML/CSS et mise en page commune',
+        detail:
+            "J'ai participé à la construction des pages et de la feuille de style partagée (navigation, sous-menus et adaptation mobile avec menu burger en CSS pur) sur le dépôt GitLab du groupe.",
+      },
+      {
+        title: 'Coordination du dépôt et rendu statique',
+        detail:
+            "On a réparti les différentes pages (Accueil, IA, Travail, Débats et Contact) entre les 5 membres de l'équipe afin d'éviter les conflits et garder une navigation homogène.",
+      },
+    ],
+    contributionShare: 'Travail à 5 avec Valentin Boubil, Tiphaine Greze, Nathan Delpuech et Alexandre Belin',
+    technicalHighlights: [
+      {
+        title: 'Navigation responsive sans une ligne de JS',
+        detail:
+            "Le menu déroulant sur ordinateur et le menu burger sur mobile reposent uniquement sur des sélecteurs CSS :hover et des media queries, comme demandé pour ce projet de premier semestre.",
+      },
+    ],
+    proofs: [
+      {
+        type: 'metrics',
+        title: 'Aperçu du rendu',
+        caption: "Une version statique fidèle à l'original est consultable directement depuis le bouton Voir en ligne.",
+        image: null,
+        stats: [
+          { value: '5', label: 'pages HTML liées' },
+          { value: '5', label: 'étudiants dans le groupe' },
+          { value: '6', label: 'feuilles CSS dédiées' },
+          { value: '0', label: 'dépendance JavaScript' },
+        ],
+      },
+    ],
+    learnings: {
+      technical: [
+        'Découper un site multi-pages avec une feuille de style globale et des styles spécifiques par page.',
+        'Mettre en place un formulaire HTML5 complet (types, pattern regex, required) et un menu mobile en CSS.',
+      ],
+      human: [
+        'S’organiser à 5 sur un premier projet web et prendre de la perspective sur les enjeux de l’IA au travail.',
+      ],
+    },
+    competenceRefs: [
+      { comp: 'C2', acId: 'C2-N2-AC4', label: 'C2 · AC4 - Enjeux sociétaux de l’IA' },
+      { comp: 'C1', acId: 'C1-N2-AC2', label: 'C1 · AC2 - Intégration & responsive CSS' },
+      { comp: 'C6', acId: 'C6-N2-AC3', label: 'C6 · AC3 - Travail en équipe de 5' },
+    ],
+    links: {
+      github: null,
+      live: '/demos/sae-106/index.html',
+      play: null,
+      note: 'Version statique d’origine hébergée sur ce portfolio.',
+    },
+  },
+  {
+    slug: 'escape-1930',
+    title: 'Escape 1930 - Enquête Ferdinand',
+    subtitle: "Premier site vitrine en HTML et CSS réalisé en début de BUT 1 pour présenter un concept d'escape game dans les années 1930.",
+    category: 'Académique',
+    contextBadge: 'SAÉ 1.05 · BUT 1 S1',
+    coverImage: '/photos/silhouette-branches.webp',
+    period: 'Automne 2025',
+    duration: 'Premier semestre',
+    team: 'Projet de groupe BUT 1',
+    client: 'IUT de Montpellier-Sète',
+    stack: ['HTML5', 'CSS3', 'Flexbox'],
+    featured: false,
+    summary:
+        "Petit site vitrine one-page réalisé pour présenter notre concept d'escape game « Qui a tué Monsieur Ferdinand ». C'est un de mes tout premiers rendus HTML/CSS à l'IUT, que je garde ici pour montrer le chemin parcouru depuis.",
+    context:
+        "En lien avec le recueil de besoins du premier semestre (SAÉ 1.05), il fallait imaginer un escape game complet et présenter le scénario, les pièces et les informations pratiques sur une page web statique claire.",
+    objectives: [
+      'Présenter le scénario policier de 1930 et les 4 salles du loft de façon lisible.',
+      'Mettre en place un header collant avec navigation par ancres et sous-menu au survol.',
+      'Alterner texte et visuels en deux colonnes grâce à Flexbox.',
+    ],
+    personalContribution: [
+      {
+        title: 'Structure HTML et mise en page Flexbox',
+        detail:
+            "J'ai assemblé la page unique avec son header sticky (et scroll-padding-top pour éviter que les ancres passent sous la barre), le sous-menu déroulant en CSS et l'alternance image/texte sur les quatre salles.",
+      },
+    ],
+    contributionShare: 'Projet de premier semestre BUT 1',
+    technicalHighlights: [
+      {
+        title: 'Un point de départ assumé',
+        detail:
+            "Avec du recul, on voit tout de suite la différence entre ce premier rendu statique et les projets de BUT 2. J'ai simplement optimisé les images en WebP et ajouté un media query mobile pour l'héberger proprement ici.",
+      },
+    ],
+    proofs: [
+      {
+        type: 'metrics',
+        title: 'En bref',
+        caption: "Consultable en direct pour comparer ma base HTML/CSS de S1 avec mes réalisations actuelles.",
+        image: null,
+        stats: [
+          { value: '1', label: 'page vitrine statique' },
+          { value: '4', label: 'salles présentées' },
+          { value: '1930', label: 'thème enquête & mystère' },
+          { value: '100 %', label: 'HTML5 et CSS3 purs' },
+        ],
+      },
+    ],
+    learnings: {
+      technical: [
+        'Comprendre les bases du positionnement CSS (sticky, relative, absolute) et de Flexbox.',
+        'Prendre en main la navigation par ancres fluides (scroll-behavior et scroll-padding-top).',
+      ],
+      human: [
+        'Passer d’un concept d’escape game sur papier à une première vitrine présentable.',
+      ],
+    },
+    competenceRefs: [
+      { comp: 'C5', acId: 'C5-N2-AC2', label: 'C5 · AC2 - Recueil de besoins (SAÉ 1.05)' },
+      { comp: 'C1', acId: 'C1-N2-AC2', label: 'C1 · AC2 - Intégration HTML/CSS' },
+    ],
+    links: {
+      github: null,
+      live: '/demos/escape-1930/index.html',
+      play: null,
+      note: 'Site vitrine statique du premier semestre consultable en direct.',
+    },
+  },
 ];
 
 export const otherProjects = [
