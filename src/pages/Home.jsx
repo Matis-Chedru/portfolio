@@ -14,6 +14,7 @@ import {
 import { profileData } from '../data/profile';
 import { projectsData } from '../data/projects';
 import ProjectCard from '../components/ProjectCard';
+import JourneyMap from '../components/JourneyMap';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const HOME_PHOTO_PREVIEW = [
@@ -117,6 +118,22 @@ export default function Home() {
           transition={{ duration: 0.5, delay: 0.08 }}
           className="lg:col-span-4 flex flex-col gap-6"
         >
+          <figure className="surface-card overflow-hidden">
+            <div className="aspect-[4/5] w-full overflow-hidden bg-bgElevated">
+              <img
+                src="/photos/his-reflection.webp"
+                alt="Portrait de Matis Chedru (His Reflection)"
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
+            <figcaption className="px-4 py-2.5 flex items-center justify-between gap-2 text-[11px] font-mono text-inkMuted border-t border-borderSubtle">
+              <span className="text-inkPrimary font-medium">His Reflection</span>
+              <span>Nikon D5300 · 62mm</span>
+            </figcaption>
+          </figure>
+
           <div className="surface-card p-6 space-y-5">
             <div className="space-y-1">
               <p className="font-mono text-xs uppercase tracking-widest text-accentGreen">
@@ -178,6 +195,8 @@ export default function Home() {
           </div>
         </motion.aside>
       </section>
+
+      <JourneyMap />
 
       <section className="space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">

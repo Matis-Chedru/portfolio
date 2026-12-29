@@ -12,9 +12,15 @@
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:title" content="Matis Chedru - Portfolio BUT 2 Informatique" />
   <meta property="og:description" content="Portfolio de Matis Chedru, étudiant en BUT 2 Informatique à Montpellier. Projets logiciels et web, auto-hébergement Raspberry Pi, photos, CV et portfolio d'apprentissage." />
+  <meta property="og:image" content="https://matis-chedru.fr/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Aperçu du portfolio de Matis Chedru - Développeur logiciel et web, BUT 2 Informatique" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Matis Chedru - Portfolio BUT 2 Informatique" />
   <meta name="twitter:description" content="Portfolio de Matis Chedru, étudiant en BUT 2 Informatique à Montpellier. Projets logiciels et web, auto-hébergement Raspberry Pi, photos, CV et portfolio d'apprentissage." />
+  <meta name="twitter:image" content="https://matis-chedru.fr/og-image.png" />
   <title>Matis Chedru - Portfolio BUT 2 Informatique</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,12 +29,12 @@
     (function () {
       try {
         var saved = localStorage.getItem('portfolio_theme');
-        var theme = saved === 'light' ? 'light' : 'dark';
+        var theme = saved === 'light' || saved === 'gotham' ? saved : 'dark';
         document.documentElement.setAttribute('data-theme', theme);
-        if (theme === 'dark') {
-          document.documentElement.classList.add('dark');
-        } else {
+        if (theme === 'light') {
           document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
         }
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'dark');

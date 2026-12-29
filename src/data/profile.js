@@ -23,9 +23,9 @@ export const profileData = {
     "Étudiant en 2e année de BUT Informatique à l'IUT de Montpellier-Sète. Je développe surtout en Java, PHP et React, et j'auto-héberge mes projets sous Docker sur mon Raspberry Pi. Je cherche un stage dès avril 2027 ou une alternance pour la suite du BUT.",
 
   story: [
-    "J'ai fait une bonne partie du collège et du lycée au CNED pendant que je vivais en Asie du Sud-Est. Travailler seul à distance oblige vite à s'organiser quand on bloque. De retour à La Réunion, j'ai passé un Bac STI2D option SIN (mention Bien), puis commencé un BTS SIO SLAM où j'ai pris mes premières bases en Java, PHP et SQL.",
-    "Ensuite, je suis parti au Québec pour une première année de DEC Informatique au Cégep Beauce-Appalaches. J'y ai découvert le C# et vécu une première expérience seul à l'étranger. Comme des changements administratifs rendaient la reconnaissance du diplôme incertaine en France, je suis rentré pour rejoindre le BUT Informatique à Montpellier, en parcours RACDV.",
-    "Ce que j'aime en informatique, c'est construire des projets complets qui servent vraiment, pas seulement enchaîner des exercices isolés. En dehors des cours, j'héberge mes propres services sous Linux et Docker sur un Raspberry Pi, je participe à des game jams et je fais de la photo. Ces centres d'intérêt se croisent souvent : c'est comme ça que sont nés mon script Python de tri photo et IUT Guessr.",
+    "J'ai commencé le collège à La Réunion en 2016, puis je suis parti en juin 2019 au Cambodge pour faire ma 3e et le début du lycée via le CNED. Travailler seul à distance oblige vite à s'organiser quand on bloque. De retour à La Réunion en 2021, j'ai eu droit à une petite surprise à la rentrée : inscrit au départ en 2nde Pro SN pour faire de l'info, il n'y avait plus de place et l'établissement m'a affecté directement en 1re STI2D SIN sans redoubler. J'ai décroché le bac mention Bien en 2023, puis commencé un BTS SIO en préparant en parallèle un départ au Canada avec la Région Réunion.",
+    "En août 2024, je suis parti au Québec faire une première année de DEC Informatique au Cégep Beauce-Appalaches à Saint-Georges. J'y ai découvert le C# et vécu une vraie année d'autonomie avec plusieurs jobs étudiants. Avec les changements de lois sur l'immigration et le contexte politique nord-américain, j'ai préféré ne pas prendre le risque d'aller au bout de trois ans d'études pour rentrer avec un diplôme incertain en France. Je suis donc revenu rejoindre le BUT Informatique à Montpellier, en parcours RACDV.",
+    "Ce que j'aime en informatique, c'est construire des projets complets qui servent vraiment, pas seulement enchaîner des exercices isolés. En dehors des cours, j'héberge mes propres services sous Linux et Docker sur un Raspberry Pi, je participe à des game jams, je cuisine et je fais de la photo. Ces centres d'intérêt se croisent souvent : c'est comme ça que sont nés mon script Python de tri photo et IUT Guessr.",
   ],
 
   postButGoal:
@@ -76,8 +76,8 @@ export const profileData = {
     {
       degree: 'Baccalauréat STI2D - Mention Bien',
       school: 'Lycée des Trois Bassins, La Réunion',
-      period: '2023',
-      details: 'Option Systèmes d’Information et Numérique (projet IoT chatière connectée Arduino/NFC).',
+      period: '2021 - 2023',
+      details: 'Option Systèmes d’Information et Numérique (projet IoT chatière connectée Arduino/NFC). Affecté directement en 1re à la place d’une 2nde Pro SN complète.',
     },
   ],
 
