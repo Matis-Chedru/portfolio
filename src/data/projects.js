@@ -5,7 +5,7 @@ export const projectsData = [
     subtitle: 'Site React, Express et SQLite hébergé chez moi sur Raspberry Pi, déployé automatiquement depuis GitHub et sauvegardé chaque nuit.',
     category: 'Personnel',
     contextBadge: 'Projet personnel · En ligne',
-    coverImage: '/photos/waves-cliff.webp',
+    coverImage: '/projects/portfolio-home.webp',
     period: '2026',
     duration: 'Continu',
     team: 'Solo',
@@ -75,6 +75,13 @@ export const projectsData = [
       },
     ],
     proofs: [
+      {
+        type: 'image',
+        title: 'Le Raspberry Pi qui héberge le site',
+        caption:
+            'Le serveur installé chez moi dans son boîtier ventilé, branché en Ethernet derrière le tunnel Cloudflare.',
+        image: '/easter-egg/raspberry-pi.webp',
+      },
       {
         type: 'architecture',
         title: 'Chaîne complète de production sur Raspberry Pi',
@@ -161,7 +168,7 @@ export const projectsData = [
     subtitle: 'Application web pour centraliser les anciens diplômés des 8 départements de l’IUT.',
     category: 'Académique',
     contextBadge: 'SAÉ 3.A · BUT 2 S3',
-    coverImage: '/photos/west-coast.webp',
+    coverImage: '/projects/alumni-dashboard.webp',
     period: 'Sept. - Déc. 2026',
     duration: '1 semestre (4 sprints Scrum)',
     team: 'Équipe de 6 étudiants',
@@ -232,10 +239,17 @@ export const projectsData = [
     proofs: [
       {
         type: 'image',
-        title: 'Modèle Entité-Association de la base PostgreSQL',
+        title: 'Tableau de bord administrateur',
         caption:
-            "Structure relationnelle du projet : héritage des comptes utilisateurs et des publications, gestion des doubles diplômes et ciblage par département.",
-        image: '/projects/alumni-ea.png',
+            'Accès centralisé aux candidatures en attente, à l’annuaire des comptes, aux offres et aux événements.',
+        image: '/projects/alumni-dashboard.webp',
+      },
+      {
+        type: 'image',
+        title: 'Page de connexion et accès aux candidatures',
+        caption:
+            'Écran d’authentification protégé contre la force brute, avec lien direct vers le dépôt de candidature spontanée.',
+        image: '/projects/alumni-connexion.webp',
       },
       {
         type: 'architecture',
@@ -325,7 +339,7 @@ export const projectsData = [
     subtitle: 'Jeu de deck-building codé en Java 21 avec son interface JavaFX branchée par WebSockets.',
     category: 'Académique',
     contextBadge: 'SAÉ 2.01 · BUT 1 S2',
-    coverImage: '/photos/ocean-sun.webp',
+    coverImage: '/projects/dominion-seaside.webp',
     period: 'Mars - Juin 2026',
     duration: '1 semestre (2 phases)',
     team: 'Binôme (avec Tiphaine Greze)',
@@ -373,6 +387,13 @@ export const projectsData = [
       },
     ],
     proofs: [
+      {
+        type: 'image',
+        title: 'Plateau d’une partie sous JavaFX',
+        caption:
+            'Client graphique JavaFX connecté en WebSockets au moteur Java : main du joueur, tapis Seaside (Native Village, Island Mat) et cartes Royaume.',
+        image: '/projects/dominion-seaside.webp',
+      },
       {
         type: 'architecture',
         title: 'Séparation moteur et interface',
@@ -447,7 +468,7 @@ export const projectsData = [
     subtitle: 'Jeu 2D de gestion à ambiance horrifique créé en 30 heures pendant la Code Game Jam 2026.',
     category: 'Hackathon',
     contextBadge: 'Code Game Jam 2026',
-    coverImage: '/photos/fire-clouds.webp',
+    coverImage: '/projects/party-on-the-deathfloor.webp',
     period: 'Janv. 2026',
     duration: '30 heures non-stop',
     team: 'Équipe de 8 personnes',
@@ -485,6 +506,20 @@ export const projectsData = [
     ],
     proofs: [
       {
+        type: 'image',
+        title: 'Menu principal du jeu',
+        caption:
+            'Écran d’accueil du prototype réalisé en 30 heures sous Godot avec l’équipe DuckS3 pendant la Code Game Jam 2026.',
+        image: '/projects/party-on-the-deathfloor.webp',
+      },
+      {
+        type: 'image',
+        title: 'Gestion de la salle pendant la première nuit',
+        caption:
+            'Vue en partie avec la jauge d’ambiance, le pad sonore et l’alerte de police à surveiller.',
+        image: '/projects/party-on-the-deathfloor-ingame.webp',
+      },
+      {
         type: 'metrics',
         title: 'En bref',
         caption: "Un sprint court où il faut aller à l'essentiel pour rendre un jeu qui tourne.",
@@ -514,7 +549,8 @@ export const projectsData = [
       github: null,
       live: null,
       play: null,
-      note: 'Prototype livré à la clôture des 30h de la Code Game Jam 2026 (dépôt d’équipe privé).',
+      download: 'https://drive.google.com/file/d/1YyGlA7zdqEj6Nx-oYVB5Nb9HqkNWs0_k/view?usp=sharing',
+      note: 'Archive jouable du prototype disponible en téléchargement sur Google Drive.',
     },
   },
   {
@@ -523,7 +559,7 @@ export const projectsData = [
     subtitle: 'Application web ludique réalisée en une nuit pour la Nuit de l’Info 2025.',
     category: 'Hackathon',
     contextBadge: 'Nuit de l’Info 2025',
-    coverImage: '/photos/hill-dusk.webp',
+    coverImage: '/projects/ndi-village.webp',
     period: 'Déc. 2025',
     duration: '1 nuit (~15 heures)',
     team: 'Équipe étudiante',
@@ -560,6 +596,20 @@ export const projectsData = [
       },
     ],
     proofs: [
+      {
+        type: 'image',
+        title: 'Interface du Village Numérique Résistant',
+        caption:
+            'Page principale sous Next.js avec la jauge collective d’outils libérés, les partages d’alternatives libres et le classement des contributeurs.',
+        image: '/projects/ndi-village.webp',
+      },
+      {
+        type: 'image',
+        title: 'Mini-jeu Snake intégré autour de Tux',
+        caption:
+            'Petit jeu caché accessible depuis l’interface pour renforcer le côté ludique demandé pendant la Nuit de l’Info.',
+        image: '/projects/ndi-snake.webp',
+      },
       {
         type: 'metrics',
         title: 'Le format du défi',
@@ -600,7 +650,7 @@ export const projectsData = [
     subtitle: 'Moteur de Blackjack en Java passé du procédural à la POO, avec une IA basée sur Monte-Carlo.',
     category: 'Académique',
     contextBadge: 'SAÉ 1.01 & 1.02 · BUT 1 S1',
-    coverImage: '/photos/palm-twilight.webp',
+    coverImage: '/projects/blackjack-web.webp',
     period: 'Oct. 2025 - Janv. 2026',
     duration: '1 semestre',
     team: 'Binôme (avec Tiphaine Greze)',
@@ -642,6 +692,20 @@ export const projectsData = [
       },
     ],
     proofs: [
+      {
+        type: 'image',
+        title: 'Table jouable dans le navigateur (TeaVM)',
+        caption:
+            'Notre moteur Java compilé en JavaScript avec l’affichage en direct des probabilités et de l’espérance de gain calculées par IA.java.',
+        image: '/projects/blackjack-web.webp',
+      },
+      {
+        type: 'image',
+        title: 'Version console Java d’origine',
+        caption:
+            'Configuration d’une session multi-joueurs (humain et IA) sur un sabot de 6 paquets dans le terminal.',
+        image: '/projects/blackjack-cli.webp',
+      },
       {
         type: 'architecture',
         title: 'Passage de src/legacy à src/oop',
@@ -698,7 +762,7 @@ export const projectsData = [
     subtitle: "Site statique multi-pages autour de l'impact de l'intelligence artificielle sur l'emploi, réalisé à 5 en premier semestre de BUT.",
     category: 'Académique',
     contextBadge: 'SAÉ 1.06 · BUT 1 S1',
-    coverImage: '/photos/golden-horizon.webp',
+    coverImage: '/projects/sae-106.webp',
     period: 'Nov. - Déc. 2025',
     duration: 'Quelques semaines',
     team: 'Équipe de 5 étudiants',
@@ -736,6 +800,13 @@ export const projectsData = [
       },
     ],
     proofs: [
+      {
+        type: 'image',
+        title: 'Page d’accueil du site SAÉ 1.06',
+        caption:
+            'Présentation des trois axes du dossier (histoire de l’IA, transformations des métiers et débats éthiques).',
+        image: '/projects/sae-106.webp',
+      },
       {
         type: 'metrics',
         title: 'Aperçu du rendu',
@@ -776,7 +847,7 @@ export const projectsData = [
     subtitle: "Premier site vitrine en HTML et CSS réalisé en début de BUT 1 pour présenter un concept d'escape game dans les années 1930.",
     category: 'Académique',
     contextBadge: 'SAÉ 1.05 · BUT 1 S1',
-    coverImage: '/photos/silhouette-branches.webp',
+    coverImage: '/projects/escape-1930.webp',
     period: 'Automne 2025',
     duration: 'Premier semestre',
     team: 'Projet de groupe BUT 1',
@@ -808,6 +879,13 @@ export const projectsData = [
       },
     ],
     proofs: [
+      {
+        type: 'image',
+        title: 'Aperçu du site vitrine Escape 1930',
+        caption:
+            'Mise en scène de l’enquête de 1930 et navigation vers les quatre pièces de l’appartement.',
+        image: '/projects/escape-1930.webp',
+      },
       {
         type: 'metrics',
         title: 'En bref',

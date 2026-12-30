@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
+  Download,
   ExternalLink,
   Layers,
   Play,
@@ -130,7 +131,7 @@ function ProofArtifact({ proof, onZoomImage }) {
           <button
             type="button"
             onClick={() => onZoomImage({ src: proof.image, title: proof.title, caption: proof.caption })}
-            className="w-full block overflow-hidden rounded-xl border border-borderSubtle bg-[#f4f4f2] group relative cursor-zoom-in text-left"
+            className="w-full block overflow-hidden rounded-xl border border-borderSubtle bg-bgBase/90 group relative cursor-zoom-in text-left"
             aria-label={`Agrandir ${proof.title}`}
           >
             <img
@@ -308,6 +309,16 @@ export default function ProjectDetail() {
               >
                 <Play size={15} /> Jouer
               </Link>
+            )}
+            {project.links.download && (
+              <a
+                href={project.links.download}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accentGreen text-onAccentGreen font-semibold text-sm hover:opacity-90 transition-opacity"
+              >
+                <Download size={15} /> Télécharger le jeu <ExternalLink size={13} />
+              </a>
             )}
             {project.links.github && (
               <a
@@ -536,7 +547,7 @@ export default function ProjectDetail() {
                 <X size={18} />
               </button>
             </div>
-            <div className="p-3 sm:p-5 overflow-auto bg-[#f4f4f2] flex items-center justify-center">
+            <div className="p-3 sm:p-5 overflow-auto bg-bgBase/90 flex items-center justify-center">
               <img
                 src={lightboxImage.src}
                 alt={lightboxImage.title}

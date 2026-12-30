@@ -431,13 +431,26 @@ function findPiPhoto() {
       normSrc.includes('raspberry-pi')
     );
   });
-  if (!matched) return null;
-  return {
-    src: matched.src,
-    title: matched.title,
-    camera: matched.camera || '',
-    description: matched.description || '',
-  };
+  if (matched) {
+    return {
+      src: matched.src,
+      title: matched.title,
+      camera: matched.camera || '',
+      description: matched.description || '',
+    };
+  }
+  const hasStaticPi =
+    fs.existsSync(path.join(DIST_DIR, 'easter-egg', 'raspberry-pi.webp')) ||
+    fs.existsSync(path.join(ROOT_DIR, 'public', 'easter-egg', 'raspberry-pi.webp'));
+  if (hasStaticPi) {
+    return {
+      src: '/easter-egg/raspberry-pi.webp',
+      title: 'Raspberry Pi en production',
+      camera: 'Boîtier Labists ventilé',
+      description: '',
+    };
+  }
+  return null;
 }
 
 function getStatusPayload() {

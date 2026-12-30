@@ -191,6 +191,13 @@ function StatusModal({ status, loading, onRefresh, onClose, onOverheat }) {
       : null;
 
   const uptimeLabel = formatUptime(status?.uptimeSec);
+  const piPhoto = status?.piPhoto?.src
+    ? status.piPhoto
+    : {
+        src: '/easter-egg/raspberry-pi.webp',
+        title: 'Raspberry Pi en production',
+        camera: 'Boîtier Labists ventilé',
+      };
 
   return (
     <div
@@ -333,23 +340,21 @@ function StatusModal({ status, loading, onRefresh, onClose, onOverheat }) {
 
           {status?.ok && <TelemetryChart history={status.history} />}
 
-          {status?.piPhoto?.src && (
-            <figure className="rounded-xl border border-borderSubtle bg-bgElevated/45 overflow-hidden">
-              <div className="aspect-[16/9] w-full overflow-hidden bg-bgBase">
-                <img
-                  src={status.piPhoto.src}
-                  alt={status.piPhoto.title || 'Le Raspberry Pi qui héberge le site'}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <figcaption className="px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] font-mono text-inkMuted">
-                <span className="text-inkPrimary font-medium">Le serveur en vrai</span>
-                <span className="truncate">{status.piPhoto.camera || status.piPhoto.title}</span>
-              </figcaption>
-            </figure>
-          )}
+          <figure className="rounded-xl border border-borderSubtle bg-bgElevated/45 overflow-hidden">
+            <div className="w-full max-h-72 bg-bgBase flex items-center justify-center p-2">
+              <img
+                src={piPhoto.src}
+                alt={piPhoto.title || 'Le Raspberry Pi qui héberge le site'}
+                loading="lazy"
+                decoding="async"
+                className="max-h-64 w-auto object-contain rounded-lg"
+              />
+            </div>
+            <figcaption className="px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] font-mono text-inkMuted">
+              <span className="text-inkPrimary font-medium">Le serveur en vrai</span>
+              <span className="truncate">{piPhoto.camera || piPhoto.title}</span>
+            </figcaption>
+          </figure>
 
           <div className="space-y-2.5">
             <p className="font-mono text-[11px] uppercase tracking-wider text-inkMuted flex items-center gap-1.5">
