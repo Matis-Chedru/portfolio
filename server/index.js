@@ -546,7 +546,7 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", 'https://static.cloudflareinsights.com'],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
         imgSrc: [
@@ -560,6 +560,7 @@ app.use(
         ],
         connectSrc: [
           "'self'",
+          'https://cloudflareinsights.com',
           'https://tile.openstreetmap.org',
           'https://*.tile.openstreetmap.org',
           'https://server.arcgisonline.com',
@@ -939,6 +940,9 @@ if (fs.existsSync(DIST_DIR)) {
   app.use((req, res, next) => {
     if (req.method !== 'GET') return next();
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
+    if (/\.(xml|gz|txt|json|ico|png|jpe?g|webp|svg|woff2?|css|js|map)$/i.test(req.path)) {
+      return res.status(404).type('text/plain').send('Not Found');
+    }
     res.setHeader('Cache-Control', 'no-cache');
     return res.sendFile(path.join(DIST_DIR, 'index.html'));
   });

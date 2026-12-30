@@ -18,13 +18,13 @@ import JourneyMap from '../components/JourneyMap';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const HOME_PHOTO_PREVIEW = [
-  { src: '/photos/paragliding-sunset.webp', alt: 'Parapente au coucher du soleil à La Réunion' },
-  { src: '/photos/sea-turtle-blue.webp', alt: 'Tortue marine dans le lagon' },
-  { src: '/photos/waves-cliff.webp', alt: 'Vagues sur les falaises côtières' },
+  { src: '/photos/thumbs/paragliding-sunset.webp', alt: 'Parapente au coucher du soleil à La Réunion' },
+  { src: '/photos/thumbs/sea-turtle-blue.webp', alt: 'Tortue marine dans le lagon' },
+  { src: '/photos/thumbs/waves-cliff.webp', alt: 'Vagues sur les falaises côtières' },
 ];
 
 export default function Home() {
-  useDocumentTitle('Accueil');
+  useDocumentTitle('');
   const featuredProjects = projectsData.filter((p) => p.featured);
 
   return (

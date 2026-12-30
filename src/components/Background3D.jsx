@@ -5,6 +5,19 @@ import * as THREE from 'three';
 import { useTheme } from '../context/ThemeContext';
 import { useEasterEggs } from '../context/EasterEggContext';
 
+function supportsWebGL() {
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    if (!gl) return false;
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function sampleWave(x, y, t, storm) {
   if (storm) {
     const swell1 = Math.sin(x * 0.28 + t * 1.15) * Math.cos(y * 0.22 - t * 0.65) * 2.55;
@@ -220,6 +233,7 @@ export default function Background3D() {
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
+  const [webglReady] = useState(() => supportsWebGL());
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
@@ -247,20 +261,22 @@ export default function Background3D() {
       }`}
       style={{ backgroundColor: 'var(--bg-base)' }}
     >
-      <Canvas
-        frameloop={isHiddenRoute ? 'never' : 'always'}
-        camera={{ position: [0, 3.2, 12.5], fov: 44 }}
-        dpr={[1, 1.5]}
-        gl={{ antialias: true, alpha: true }}
-      >
-        <TopoWave
-          theme={theme}
-          stormMode={stormMode}
-          isHome={isHome}
-          isHiddenRoute={isHiddenRoute}
-          isMobile={isMobile}
-        />
-      </Canvas>
+      {webglReady ? (
+        <Canvas
+          frameloop={isHiddenRoute ? 'never' : 'always'}
+          camera={{ position: [0, 3.2, 12.5], fov: 44 }}
+          dpr={[1, 1.5]}
+          gl={{ antialias: true, alpha: true }}
+        >
+          <TopoWave
+            theme={theme}
+            stormMode={stormMode}
+            isHome={isHome}
+            isHiddenRoute={isHiddenRoute}
+            isMobile={isMobile}
+          />
+        </Canvas>
+      ) : null}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
