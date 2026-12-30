@@ -10,6 +10,9 @@ export default function ProjectCard({ project, compact = false }) {
         : 'text-inkPrimary border-borderStrong bg-bgElevated/90';
 
   const uniqueComps = Array.from(new Set(project.competenceRefs.map((r) => r.comp)));
+  const cardImage = project.coverImage?.startsWith('/projects/')
+    ? project.coverImage.replace('/projects/', '/projects/thumbs/')
+    : project.coverImage;
 
   return (
     <Link
@@ -31,8 +34,10 @@ export default function ProjectCard({ project, compact = false }) {
           }`}
         >
           <img
-            src={project.coverImage}
+            src={cardImage}
             alt={`Aperçu du projet ${project.title}`}
+            width={800}
+            height={450}
             loading="lazy"
             decoding="async"
             className={`w-full h-full transition-transform duration-300 group-hover:scale-[1.02] ${

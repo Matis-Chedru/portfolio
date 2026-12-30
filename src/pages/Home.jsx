@@ -121,8 +121,10 @@ export default function Home() {
           <figure className="surface-card overflow-hidden">
             <div className="aspect-[4/5] w-full overflow-hidden bg-bgElevated">
               <img
-                src="/photos/his-reflection.webp"
+                src="/photos/thumbs/his-reflection.webp"
                 alt="Portrait de Matis Chedru (His Reflection)"
+                width={740}
+                height={925}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover object-center"
@@ -145,26 +147,26 @@ export default function Home() {
             </div>
 
             <dl className="space-y-3 text-sm">
-              <div className="flex items-start gap-2.5">
-                <MapPin size={16} className="text-accentPink mt-0.5 shrink-0" />
-                <div>
-                  <dt className="text-xs text-inkMuted font-mono uppercase">Localisation</dt>
-                  <dd className="text-inkPrimary font-medium">{profileData.identity.location} · {profileData.identity.license}</dd>
-                </div>
+              <div className="relative pl-[26px]">
+                <dt className="text-xs text-inkMuted font-mono uppercase">
+                  <MapPin size={16} aria-hidden="true" className="text-accentPink absolute left-0 top-0.5" />
+                  Localisation
+                </dt>
+                <dd className="text-inkPrimary font-medium">{profileData.identity.location} · {profileData.identity.license}</dd>
               </div>
-              <div className="flex items-start gap-2.5">
-                <GraduationCap size={16} className="text-accentGreen mt-0.5 shrink-0" />
-                <div>
-                  <dt className="text-xs text-inkMuted font-mono uppercase">Formation</dt>
-                  <dd className="text-inkPrimary font-medium">BUT 2 Informatique - RACDV<br /><span className="text-inkSecondary font-normal">IUT de Montpellier-Sète</span></dd>
-                </div>
+              <div className="relative pl-[26px]">
+                <dt className="text-xs text-inkMuted font-mono uppercase">
+                  <GraduationCap size={16} aria-hidden="true" className="text-accentGreen absolute left-0 top-0.5" />
+                  Formation
+                </dt>
+                <dd className="text-inkPrimary font-medium">BUT 2 Informatique - RACDV<br /><span className="text-inkSecondary font-normal">IUT de Montpellier-Sète</span></dd>
               </div>
-              <div className="flex items-start gap-2.5">
-                <Server size={16} className="text-accentPink mt-0.5 shrink-0" />
-                <div>
-                  <dt className="text-xs text-inkMuted font-mono uppercase">Infrastructure</dt>
-                  <dd className="text-inkPrimary font-medium">Raspberry Pi · Docker · Cloudflare Tunnel</dd>
-                </div>
+              <div className="relative pl-[26px]">
+                <dt className="text-xs text-inkMuted font-mono uppercase">
+                  <Server size={16} aria-hidden="true" className="text-accentPink absolute left-0 top-0.5" />
+                  Infrastructure
+                </dt>
+                <dd className="text-inkPrimary font-medium">Raspberry Pi · Docker · Cloudflare Tunnel</dd>
               </div>
             </dl>
 
@@ -336,6 +338,8 @@ export default function Home() {
                 <img
                   src={photo.src}
                   alt={photo.alt}
+                  width={800}
+                  height={600}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

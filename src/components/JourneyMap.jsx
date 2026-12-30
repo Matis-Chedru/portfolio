@@ -97,7 +97,7 @@ const JOURNEY_STOPS = [
     tag: 'Collège',
     title: 'Début du collège sur l’île',
     text: "J'ai commencé le collège à La Réunion en 2016, avant de préparer le départ pour l'Asie en fin de 4e.",
-    photo: '/photos/west-coast.webp',
+    photo: '/photos/thumbs/west-coast.webp',
     photoAlt: 'Côte ouest de La Réunion',
   },
   {
@@ -111,7 +111,7 @@ const JOURNEY_STOPS = [
     tag: 'CNED & boulangerie',
     title: '3e et début du lycée à distance',
     text: "Départ en juin 2019 au Cambodge. J'ai suivi la 3e et le début du lycée via le CNED, ce qui m'a vite appris à m'organiser seul. J'y ai aussi travaillé en boulangerie à Kampot en 2021.",
-    photo: '/photos/golden-horizon.webp',
+    photo: '/photos/thumbs/golden-horizon.webp',
     photoAlt: 'Horizon doré au coucher du soleil',
   },
   {
@@ -125,7 +125,7 @@ const JOURNEY_STOPS = [
     tag: 'Bac STI2D & BTS SIO',
     title: 'Retour à l’île et anecdote de rentrée',
     text: "À la base, j'étais inscrit en 2nde Pro SN pour faire de l'info. À la rentrée, l'école s'est trompée (plus de place) et m'a placé directement en 1re STI2D SIN : j'ai donc sauté une classe sans redoubler. Bac mention Bien en 2023, puis un semestre de BTS SIO pendant que je préparais mon départ au Canada avec la Région Réunion.",
-    photo: '/photos/paragliding-sunset.webp',
+    photo: '/photos/thumbs/paragliding-sunset.webp',
     photoAlt: 'Parapente au coucher du soleil à La Réunion',
   },
   {
@@ -139,7 +139,7 @@ const JOURNEY_STOPS = [
     tag: 'DEC Informatique',
     title: 'Un an au Cégep Beauce-Appalaches',
     text: "Arrivée en août 2024 pour une première année de DEC Informatique (C#, bases de données) en parallèle de plusieurs jobs étudiants. Entre les changements des lois d'immigration et le contexte politique nord-américain, j'ai préféré ne pas risquer 3 ans pour un diplôme incertain en France.",
-    photo: '/photos/silhouette-branches.webp',
+    photo: '/photos/thumbs/silhouette-branches.webp',
     photoAlt: 'Silhouettes de branches au crépuscule',
   },
   {
@@ -153,7 +153,7 @@ const JOURNEY_STOPS = [
     tag: 'BUT Informatique',
     title: 'IUT de Montpellier-Sète (RACDV)',
     text: "Rentrée 2025 en BUT Informatique parcours RACDV. Je suis aujourd'hui en 2e année, j'héberge mes projets sous Docker sur un Raspberry Pi et je cherche un stage dès avril 2027.",
-    photo: '/photos/waves-cliff.webp',
+    photo: '/photos/thumbs/waves-cliff.webp',
     photoAlt: 'Vagues contre les falaises côtières',
   },
 ];
@@ -425,6 +425,8 @@ export default function JourneyMap() {
                 <img
                   src={activeStop.photo}
                   alt={activeStop.photoAlt}
+                  width={800}
+                  height={450}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover"

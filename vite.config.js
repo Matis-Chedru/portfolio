@@ -17,12 +17,6 @@ export default defineConfig({
             return 'vendor-three';
           }
           if (
-            normalized.includes('/node_modules/leaflet/') ||
-            normalized.includes('/node_modules/react-leaflet/')
-          ) {
-            return 'vendor-leaflet';
-          }
-          if (
             normalized.includes('/node_modules/framer-motion/') ||
             normalized.includes('/node_modules/motion-')
           ) {

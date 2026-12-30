@@ -927,6 +927,28 @@ if (fs.existsSync(DIST_DIR)) {
     );
   }
 
+  const projectsDir = path.join(DIST_DIR, 'projects');
+  if (fs.existsSync(projectsDir)) {
+    app.use(
+      '/projects',
+      express.static(projectsDir, {
+        maxAge: '7d',
+        fallthrough: true,
+      })
+    );
+  }
+
+  const easterEggDir = path.join(DIST_DIR, 'easter-egg');
+  if (fs.existsSync(easterEggDir)) {
+    app.use(
+      '/easter-egg',
+      express.static(easterEggDir, {
+        maxAge: '7d',
+        fallthrough: true,
+      })
+    );
+  }
+
   app.use(
     express.static(DIST_DIR, {
       setHeaders: (res, filePath) => {
