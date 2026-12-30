@@ -35,6 +35,12 @@ const targetIcon = L.divIcon({
 
 const ROUNDS_PER_GAME = 5;
 
+const PLAN_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const PLAN_ATTRIBUTION = '&copy; OpenStreetMap contributors';
+const SAT_TILE_URL =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const SAT_ATTRIBUTION = '&copy; Esri';
+
 function calculateDistance(lat1, lon1, lat2, lon2) {
   const R = 6371e3;
   const p1 = (lat1 * Math.PI) / 180;
@@ -267,7 +273,7 @@ export default function IutGuessr() {
               <div className="absolute inset-0 z-30 pointer-events-none flex items-center justify-center">
                 <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#110e15]/85 border border-white/15 backdrop-blur-md font-mono text-xs text-white">
                   <Loader2 size={14} className="animate-spin text-accentPink" />
-                  <span>Chargement du panorama 360°...</span>
+                  <span>Chargement du panorama...</span>
                 </div>
               </div>
             )}
@@ -347,16 +353,10 @@ export default function IutGuessr() {
                   style={{ height: '100%', width: '100%' }}
                 >
                   <TileLayer
-                    attribution={
-                      isSatellite
-                        ? '&copy; Esri - Esri, DeLorme, NAVTEQ'
-                        : '&copy; OpenStreetMap contributors'
-                    }
-                    url={
-                      isSatellite
-                        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-                        : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-                    }
+                    key={isSatellite ? 'sat' : 'plan'}
+                    attribution={isSatellite ? SAT_ATTRIBUTION : PLAN_ATTRIBUTION}
+                    url={isSatellite ? SAT_TILE_URL : PLAN_TILE_URL}
+                    maxZoom={19}
                   />
                   <MapController
                     guessPosition={guessPosition}
@@ -406,8 +406,10 @@ export default function IutGuessr() {
                 style={{ height: '100%', width: '100%' }}
               >
                 <TileLayer
-                  attribution="&copy; OSM"
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  key={isSatellite ? 'sat-res' : 'plan-res'}
+                  attribution={isSatellite ? SAT_ATTRIBUTION : PLAN_ATTRIBUTION}
+                  url={isSatellite ? SAT_TILE_URL : PLAN_TILE_URL}
+                  maxZoom={19}
                 />
                 <Marker position={[currentLocation.lat, currentLocation.lng]} icon={targetIcon} />
                 {guessPosition && <Marker position={guessPosition} />}

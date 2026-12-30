@@ -1,7 +1,14 @@
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+const CYL_RADIUS = 500;
+const VAOV_DEG = 84;
+const VAOV_RAD = THREE.MathUtils.degToRad(VAOV_DEG);
+const CYL_HEIGHT = 2 * CYL_RADIUS * Math.tan(VAOV_RAD / 2);
+const DEFAULT_ASPECT = 2.78;
+const MIN_FOV_DEG = 24;
 
 function getPreviewUrl(imageUrl) {
   if (!imageUrl || typeof imageUrl !== 'string') return null;
@@ -15,8 +22,9 @@ function buildTextureFromImage(img, maxTexSize) {
   let source = img;
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
+  const aspect = w / Math.max(1, h);
 
-  // Downscale ONLY if GPU maxTextureSize is smaller than the original 360 image
+  // Downscale ONLY if GPU maxTextureSize is smaller than the original panorama
   if (maxTexSize && w > maxTexSize) {
     const scale = maxTexSize / w;
     const canvas = document.createElement('canvas');
@@ -34,31 +42,61 @@ function buildTextureFromImage(img, maxTexSize) {
   texture.generateMipmaps = false;
   texture.minFilter = THREE.LinearFilter;
   texture.magFilter = THREE.LinearFilter;
-  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapS = THREE.ClampToEdgeWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
   texture.needsUpdate = true;
-  return texture;
+  return { texture, aspect };
 }
 
-function Sphere({ image, onReady }) {
+function CylinderScreen({ image, onReady, onAspect }) {
   const { gl } = useThree();
   const [texture, setTexture] = useState(null);
+  const [imageAspect, setImageAspect] = useState(DEFAULT_ASPECT);
   const currentTexRef = useRef(null);
   const readySentRef = useRef('');
+
+  const haovRad = useMemo(() => {
+    const haovDeg = THREE.MathUtils.clamp(imageAspect * VAOV_DEG, 170, 330);
+    return THREE.MathUtils.degToRad(haovDeg);
+  }, [imageAspect]);
+
+  const geometry = useMemo(() => {
+    return new THREE.CylinderGeometry(
+      CYL_RADIUS,
+      CYL_RADIUS,
+      CYL_HEIGHT,
+      96,
+      1,
+      true,
+      Math.PI - haovRad / 2,
+      haovRad
+    );
+  }, [haovRad]);
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+    };
+  }, [geometry]);
 
   useEffect(() => {
     let active = true;
     const maxTexSize = gl?.capabilities?.maxTextureSize || 8192;
     const previewUrl = getPreviewUrl(image);
 
-    const mountTexture = (nextTex, markReady) => {
+    const mountTexture = (result, markReady) => {
       if (!active) {
-        nextTex.dispose();
+        result.texture.dispose();
         return;
       }
       const prev = currentTexRef.current;
-      currentTexRef.current = nextTex;
-      setTexture(nextTex);
-      if (prev && prev !== nextTex) {
+      currentTexRef.current = result.texture;
+      setTexture(result.texture);
+      if (Number.isFinite(result.aspect) && result.aspect > 0) {
+        setImageAspect(result.aspect);
+        onAspect?.(result.aspect);
+      }
+      if (prev && prev !== result.texture) {
         prev.dispose();
       }
       if (markReady && readySentRef.current !== image) {
@@ -72,8 +110,8 @@ function Sphere({ image, onReady }) {
       fullImg.decoding = 'async';
       fullImg.onload = () => {
         if (!active) return;
-        const tex = buildTextureFromImage(fullImg, maxTexSize);
-        mountTexture(tex, true);
+        const result = buildTextureFromImage(fullImg, maxTexSize);
+        mountTexture(result, true);
       };
       fullImg.onerror = () => {
         if (active && readySentRef.current !== image) {
@@ -89,8 +127,8 @@ function Sphere({ image, onReady }) {
       previewImg.decoding = 'async';
       previewImg.onload = () => {
         if (!active) return;
-        const prevTex = buildTextureFromImage(previewImg, maxTexSize);
-        mountTexture(prevTex, true);
+        const prevResult = buildTextureFromImage(previewImg, maxTexSize);
+        mountTexture(prevResult, true);
       };
       previewImg.onerror = () => {
         // Fallback smoothly to full-res if preview missing
@@ -103,7 +141,7 @@ function Sphere({ image, onReady }) {
     return () => {
       active = false;
     };
-  }, [image, gl, onReady]);
+  }, [image, gl, onReady, onAspect]);
 
   useEffect(() => {
     return () => {
@@ -117,31 +155,71 @@ function Sphere({ image, onReady }) {
   if (!texture) return null;
 
   return (
-    <mesh scale={[-1, 1, 1]}>
-      <sphereGeometry args={[500, 60, 40]} />
+    <mesh scale={[-1, 1, 1]} geometry={geometry}>
       <meshBasicMaterial side={THREE.BackSide} map={texture} />
     </mesh>
   );
 }
 
-function CameraController({ controlsRef }) {
-  const { camera, gl } = useThree();
+function CameraController({ controlsRef, haovRad, vaovRad }) {
+  const { gl, size } = useThree();
   const pinchDistRef = useRef(null);
 
   useEffect(() => {
     const dom = gl.domElement;
 
-    const applyFov = (nextFov) => {
-      camera.fov = Math.max(22, Math.min(nextFov, 100));
-      camera.updateProjectionMatrix();
-      if (controlsRef.current) {
-        controlsRef.current.rotateSpeed = (camera.fov / 80) * -0.5;
+    const syncCameraAndLimits = (desiredFov) => {
+      const controls = controlsRef.current;
+      const cam = controls?.object;
+      if (!controls || !cam) return;
+
+      const screenAspect = Math.max(
+        0.3,
+        (size.width || 1) / Math.max(1, size.height || 1)
+      );
+
+      const maxTanHalfVByH =
+        Math.tan(Math.max(0.2, (haovRad - 0.12) / 2)) / screenAspect;
+      const maxVByH = 2 * Math.atan(maxTanHalfVByH);
+      const maxVByV = vaovRad - 0.08;
+      const maxFovDeg = THREE.MathUtils.clamp(
+        THREE.MathUtils.radToDeg(Math.min(maxVByH, maxVByV)),
+        30,
+        76
+      );
+
+      const targetFov = desiredFov ?? cam.fov;
+      const nextFov = THREE.MathUtils.clamp(targetFov, MIN_FOV_DEG, maxFovDeg);
+      if (Math.abs(cam.fov - nextFov) > 0.001) {
+        cam.fov = nextFov;
+        cam.updateProjectionMatrix();
       }
+
+      const vfovRad = THREE.MathUtils.degToRad(cam.fov);
+      const tanHalfV = Math.tan(vfovRad / 2);
+      const maxPolarOffset = Math.max(0.005, vaovRad / 2 - vfovRad / 2 - 0.015);
+      const denom = Math.max(
+        0.25,
+        Math.cos(maxPolarOffset) - tanHalfV * Math.sin(maxPolarOffset)
+      );
+      const cornerHalfH = Math.atan((screenAspect * tanHalfV) / denom);
+      const maxAzimuthOffset = Math.max(0.01, haovRad / 2 - cornerHalfH - 0.015);
+
+      controls.minPolarAngle = Math.PI / 2 - maxPolarOffset;
+      controls.maxPolarAngle = Math.PI / 2 + maxPolarOffset;
+      controls.minAzimuthAngle = -maxAzimuthOffset;
+      controls.maxAzimuthAngle = maxAzimuthOffset;
+      controls.rotateSpeed = (cam.fov / 75) * -0.45;
+      controls.update();
     };
+
+    syncCameraAndLimits();
 
     const handleWheel = (e) => {
       e.preventDefault();
-      applyFov(camera.fov + e.deltaY * 0.05);
+      const cam = controlsRef.current?.object;
+      if (!cam) return;
+      syncCameraAndLimits(cam.fov + e.deltaY * 0.045);
     };
 
     const getTouchDist = (t1, t2) =>
@@ -155,10 +233,12 @@ function CameraController({ controlsRef }) {
 
     const handleTouchMove = (e) => {
       if (e.touches.length === 2 && pinchDistRef.current !== null) {
+        const cam = controlsRef.current?.object;
+        if (!cam) return;
         const dist = getTouchDist(e.touches[0], e.touches[1]);
         const delta = pinchDistRef.current - dist;
         pinchDistRef.current = dist;
-        applyFov(camera.fov + delta * 0.14);
+        syncCameraAndLimits(cam.fov + delta * 0.14);
       }
     };
 
@@ -181,13 +261,23 @@ function CameraController({ controlsRef }) {
       dom.removeEventListener('touchend', handleTouchEnd);
       dom.removeEventListener('touchcancel', handleTouchEnd);
     };
-  }, [camera, gl, controlsRef]);
+  }, [gl, controlsRef, haovRad, vaovRad, size.width, size.height]);
 
   return null;
 }
 
 export default function PanoramaViewer({ image, nextImage = null, onReady }) {
   const controlsRef = useRef(null);
+  const [imageAspect, setImageAspect] = useState(DEFAULT_ASPECT);
+
+  const haovRad = useMemo(() => {
+    const haovDeg = THREE.MathUtils.clamp(imageAspect * VAOV_DEG, 170, 330);
+    return THREE.MathUtils.degToRad(haovDeg);
+  }, [imageAspect]);
+
+  const handleAspect = useCallback((aspect) => {
+    setImageAspect(aspect);
+  }, []);
 
   useEffect(() => {
     if (!nextImage) return;
@@ -202,18 +292,28 @@ export default function PanoramaViewer({ image, nextImage = null, onReady }) {
 
   return (
     <Canvas
-      camera={{ position: [0, 0, 0.1], fov: 80 }}
+      camera={{ position: [0, 0, 0.01], fov: 62 }}
       dpr={[1, 1.5]}
       className="w-full h-full cursor-grab active:cursor-grabbing"
     >
-      <CameraController controlsRef={controlsRef} />
+      <CameraController
+        controlsRef={controlsRef}
+        haovRad={haovRad}
+        vaovRad={VAOV_RAD}
+      />
       <OrbitControls
         ref={controlsRef}
         enableZoom={false}
         enablePan={false}
-        rotateSpeed={-0.5}
+        enableDamping
+        dampingFactor={0.09}
+        rotateSpeed={-0.45}
       />
-      <Sphere image={image} onReady={onReady} />
+      <CylinderScreen
+        image={image}
+        onReady={onReady}
+        onAspect={handleAspect}
+      />
     </Canvas>
   );
 }

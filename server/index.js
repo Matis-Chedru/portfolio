@@ -542,6 +542,7 @@ app.use(compression());
 app.use(
   helmet({
     crossOriginEmbedderPolicy: false,
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
@@ -552,12 +553,14 @@ app.use(
           "'self'",
           'data:',
           'blob:',
+          'https://tile.openstreetmap.org',
           'https://*.tile.openstreetmap.org',
           'https://server.arcgisonline.com',
           'https://*.basemaps.cartocdn.com',
         ],
         connectSrc: [
           "'self'",
+          'https://tile.openstreetmap.org',
           'https://*.tile.openstreetmap.org',
           'https://server.arcgisonline.com',
           'https://*.basemaps.cartocdn.com',
