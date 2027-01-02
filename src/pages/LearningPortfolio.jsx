@@ -24,6 +24,8 @@ const SHORT_PROJECT_LABELS = {
   'party-on-the-deathfloor': 'Game Jam',
   'village-numerique-resistant': 'Nuit Info',
   'blackjack-java-engine': 'Blackjack',
+  'sae-106-ia-travail': 'SAÉ 1.06',
+  'escape-1930': 'Escape 1930',
 };
 
 export default function LearningPortfolio() {

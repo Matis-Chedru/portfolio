@@ -365,7 +365,7 @@ export default function Home() {
           <div>
             <h3 className="font-display text-2xl font-bold text-inkPrimary">Bac à sable</h3>
             <p className="text-sm text-inkSecondary mt-1.5 leading-relaxed">
-              IUT Guessr (34 panoramas 360° du campus) et CV Studio pour générer mon CV en PDF A4.
+              Blackjack Java (TeaVM), IUT Guessr (34 panoramas 360° du campus) et CV Studio pour générer mon CV en PDF A4.
             </p>
           </div>
         </Link>

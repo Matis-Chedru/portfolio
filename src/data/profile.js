@@ -149,10 +149,10 @@ export const profileData = {
       title: 'Blackjack Engine & IA Monte-Carlo',
       period: '2025 - 2026',
       context: 'IUT de Montpellier-Sète | Binôme (SAÉ 1.01 & 1.02)',
-      stack: ['Java 17', 'POO', 'Probabilités', 'CLI'],
+      stack: ['Java 17', 'POO', 'TeaVM', 'Monte-Carlo'],
       highlights: [
         'Refonte d’un moteur procédural vers une architecture POO modulaire avec les règles complètes de casino.',
-        'IA décisionnelle basée sur 100 000 simulations Monte-Carlo pour choisir l’action la plus rentable.',
+        'IA décisionnelle basée sur 100 000 simulations Monte-Carlo, compilée en JavaScript via TeaVM pour être jouable directement sur le portfolio.',
       ],
     },
     gamejam: {

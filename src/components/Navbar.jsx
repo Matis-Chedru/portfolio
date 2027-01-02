@@ -22,6 +22,18 @@ export default function Navbar({ onOpenCommandPalette }) {
   const logoClicksRef = useRef([]);
 
   const mobileOpen = openPath === location.pathname;
+  const themeAriaLabel =
+    theme === 'gotham'
+      ? 'Quitter le mode Gotham'
+      : theme === 'dark'
+        ? 'Passer en mode clair Papier'
+        : 'Passer en mode sombre Nuit';
+  const themeTitle =
+    theme === 'gotham'
+      ? 'Quitter le mode Gotham'
+      : theme === 'dark'
+        ? 'Mode clair (Papier)'
+        : 'Mode sombre (Nuit)';
 
   const handleLogoClick = (e) => {
     closeMobile();
@@ -147,8 +159,8 @@ export default function Navbar({ onOpenCommandPalette }) {
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Passer en mode clair Papier' : 'Passer en mode sombre Nuit'}
-              title={theme === 'dark' ? 'Mode clair (Papier)' : 'Mode sombre (Nuit)'}
+              aria-label={themeAriaLabel}
+              title={themeTitle}
               className="p-2 rounded-lg border border-borderSubtle bg-bgElevated/70 text-inkSecondary hover:text-inkPrimary hover:border-borderStrong transition-colors cursor-pointer"
             >
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
@@ -167,7 +179,8 @@ export default function Navbar({ onOpenCommandPalette }) {
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Passer en mode clair Papier' : 'Passer en mode sombre Nuit'}
+              aria-label={themeAriaLabel}
+              title={themeTitle}
               className="p-2 rounded-lg border border-borderSubtle bg-bgElevated/70 text-inkSecondary hover:text-inkPrimary transition-colors cursor-pointer"
             >
               {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
