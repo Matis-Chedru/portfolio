@@ -468,7 +468,11 @@ export default function Contact() {
               </div>
 
               <p className="text-[11px] text-inkMuted leading-relaxed pt-1 border-t border-borderSubtle">
-                Les informations servent uniquement à vous répondre. Elles ne sont ni partagées ni réutilisées ailleurs.
+                Les informations servent uniquement à vous répondre. Elles ne sont ni partagées ni réutilisées ailleurs. En savoir plus dans les{' '}
+                <Link to="/mentions-legales" className="underline hover:text-inkPrimary">
+                  mentions légales et confidentialité
+                </Link>
+                .
               </p>
             </form>
           )}

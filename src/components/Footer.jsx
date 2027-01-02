@@ -628,6 +628,9 @@ export default function Footer() {
             <Link to="/contact" className="hover:text-inkPrimary transition-colors">
               Contact
             </Link>
+            <Link to="/mentions-legales" className="hover:text-inkPrimary transition-colors">
+              Mentions légales
+            </Link>
           </nav>
 
           <div className="flex items-center gap-2">

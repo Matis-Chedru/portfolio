@@ -24,6 +24,7 @@ const Photos = lazy(() => import('./pages/Photos'));
 const Sandbox = lazy(() => import('./pages/Sandbox'));
 const IutGuessr = lazy(() => import('./features/iut-guessr/IutGuessr'));
 const BlackjackWeb = lazy(() => import('./features/blackjack/BlackjackWeb'));
+const Legal = lazy(() => import('./pages/Legal'));
 const Admin = lazy(() => import('./pages/Admin'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -99,6 +100,7 @@ function App() {
                       <Route path="/jeux" element={<Sandbox />} />
                       <Route path="/jeux/iut-guessr" element={<IutGuessr />} />
                       <Route path="/jeux/blackjack" element={<BlackjackWeb />} />
+                      <Route path="/mentions-legales" element={<Legal />} />
                       <Route path="/admin" element={<Admin />} />
                       <Route path="*" element={<NotFound />} />
                     </Routes>
