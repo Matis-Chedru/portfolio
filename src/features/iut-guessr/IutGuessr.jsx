@@ -7,6 +7,7 @@ import {
   Loader2,
   Maximize2,
   Minimize2,
+  Trophy,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Polyline } from 'react-leaflet';
@@ -16,7 +17,10 @@ import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 import PanoramaViewer from './components/PanoramaViewer';
 import MapController from './components/MapController';
+import GameLeaderboard from '../../components/GameLeaderboard';
 import { allLocations } from './data/locations';
+import { trackEvent } from '../../utils/analytics';
+import { getSavedPseudo, savePlayerPseudo } from '../../utils/playerIdentity';
 
 const DefaultIcon = L.icon({
   iconUrl: icon,
@@ -65,10 +69,11 @@ const shuffleArray = (array) => {
 
 export default function IutGuessr() {
   const [gameState, setGameState] = useState('MENU');
-  const [pseudo, setPseudo] = useState(() => localStorage.getItem('iut_guessr_pseudo') || '');
+  const [pseudo, setPseudo] = useState(() => getSavedPseudo());
   const [bestScore, setBestScore] = useState(() =>
     parseInt(localStorage.getItem('iut_guessr_best') || '0', 10)
   );
+  const [showMenuLeaderboard, setShowMenuLeaderboard] = useState(false);
 
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
@@ -78,6 +83,7 @@ export default function IutGuessr() {
   const [roundDistance, setRoundDistance] = useState(0);
   const [roundScore, setRoundScore] = useState(0);
   const [gameLocations, setGameLocations] = useState([]);
+  const [roundHistory, setRoundHistory] = useState([]);
 
   const [isSatellite, setIsSatellite] = useState(false);
   const [mapMode, setMapMode] = useState('auto'); // 'auto' | 'expanded' | 'collapsed'
@@ -100,10 +106,12 @@ export default function IutGuessr() {
   const startSolo = useCallback(() => {
     const currentPseudo = pseudo.trim() || 'Joueur';
     setPseudo(currentPseudo);
-    localStorage.setItem('iut_guessr_pseudo', currentPseudo);
+    savePlayerPseudo(currentPseudo);
+    trackEvent('game_start_iut_guessr', '/jeux/iut-guessr');
 
     const randomizedLocations = shuffleArray(allLocations);
     setGameLocations(randomizedLocations.slice(0, ROUNDS_PER_GAME));
+    setRoundHistory([]);
     setGameState('PLAYING');
     setRound(1);
     setScore(0);
@@ -142,6 +150,14 @@ export default function IutGuessr() {
     }
 
     setRoundScore(pts);
+    setRoundHistory((prev) => [
+      ...prev,
+      {
+        locationId: currentLocation.id,
+        guessLat: guessPosition ? guessPosition.lat : null,
+        guessLng: guessPosition ? guessPosition.lng : null,
+      },
+    ]);
 
     const newTotalScore = score + pts;
     setScore(newTotalScore);
@@ -249,7 +265,20 @@ export default function IutGuessr() {
                 <Crosshair size={18} className="group-hover:scale-110 transition-transform" />{' '}
                 Jouer en Solo
               </button>
+              <button
+                type="button"
+                onClick={() => setShowMenuLeaderboard((prev) => !prev)}
+                className="w-full p-2.5 rounded-lg border border-[#30363d] bg-[#0d1117]/80 text-gray-200 font-mono text-xs uppercase tracking-wider hover:border-accentPink/60 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Trophy size={14} className="text-accentPink" />
+                {showMenuLeaderboard ? 'Masquer le classement' : 'Voir le classement'}
+              </button>
             </div>
+            {showMenuLeaderboard && (
+              <div className="w-full mt-4 max-h-64 overflow-y-auto">
+                <GameLeaderboard game="iut-guessr" unit="pts" canSubmit={false} compact />
+              </div>
+            )}
           </motion.div>
         )}
 
@@ -443,35 +472,48 @@ export default function IutGuessr() {
             key="end"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col items-center z-10 w-full max-w-md mx-4 px-6 glass-card py-12"
+            className="flex flex-col items-center z-10 w-full max-w-lg mx-4 px-5 sm:px-6 glass-card py-8 sm:py-10 max-h-[90vh] overflow-y-auto"
           >
-            <h2 className="text-4xl sm:text-5xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-accentGreen to-emerald-400">
+            <h2 className="text-4xl sm:text-5xl font-bold mb-3 text-transparent bg-clip-text bg-gradient-to-r from-accentGreen to-emerald-400">
               Terminé !
             </h2>
             <p className="text-gray-300 font-mono mb-2">Score final de {pseudo}</p>
 
             {score >= bestScore && score > 0 && (
-              <span className="mb-6 font-mono text-xs text-accentPink bg-accentPink/10 border border-accentPink/30 px-3 py-1 rounded-full animate-pulse">
+              <span className="mb-4 font-mono text-xs text-accentPink bg-accentPink/10 border border-accentPink/30 px-3 py-1 rounded-full animate-pulse">
                 Nouveau record !
               </span>
             )}
 
-            <div className="text-5xl sm:text-6xl font-bold text-white mb-10">
+            <div className="text-4xl sm:text-5xl font-bold text-white mb-6">
               {score}{' '}
               <span className="text-xl text-gray-400">/ {gameLocations.length * 5000}</span>
             </div>
 
-            <div className="flex flex-col gap-3 w-full">
+            <div className="w-full mb-6">
+              <GameLeaderboard
+                game="iut-guessr"
+                unit="pts"
+                canSubmit={roundHistory.length > 0 && score > 0}
+                currentScore={score}
+                submitPayload={{ rounds: roundHistory }}
+                defaultPseudo={pseudo}
+                onPseudoChange={setPseudo}
+                compact
+              />
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3 w-full">
               <button
                 type="button"
                 onClick={startSolo}
-                className="w-full p-4 rounded-lg bg-white text-black font-bold uppercase tracking-wider hover:bg-accentGreen transition-all cursor-pointer"
+                className="flex-1 p-3.5 rounded-lg bg-white text-black font-bold uppercase tracking-wider text-sm hover:bg-accentGreen transition-all cursor-pointer"
               >
                 Rejouer
               </button>
               <Link
                 to="/jeux"
-                className="w-full p-4 rounded-lg bg-[#161b22] border border-[#30363d] text-white font-bold uppercase tracking-wider hover:border-accentPink transition-colors text-center"
+                className="flex-1 p-3.5 rounded-lg bg-[#161b22] border border-[#30363d] text-white font-bold uppercase tracking-wider text-sm hover:border-accentPink transition-colors text-center"
               >
                 Retour au Bac à sable
               </Link>

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
+import { trackPageView } from '../utils/analytics';
 
 const SITE_ORIGIN = 'https://matis-chedru.fr';
 
@@ -17,6 +18,7 @@ export default function ScrollToTop() {
       document.head.appendChild(link);
     }
     link.setAttribute('href', canonicalHref);
+    trackPageView(pathname);
   }, [pathname]);
 
   useEffect(() => {

@@ -150,3 +150,50 @@ export async function downloadDatabaseBackup() {
   const filename = match ? match[1] : `portfolio-backup-${today}.sqlite`;
   return { ok: true, status: res.status, unauthorized: false, blob, filename, error: '' };
 }
+
+export async function fetchAnalyticsSummary(days = 30) {
+  const res = await fetch(`/api/analytics/summary?days=${encodeURIComponent(days)}`, {
+    headers: { ...getAuthHeaders(), Accept: 'application/json' },
+  });
+  const { isJson, data } = await parseJsonSafe(res);
+  return buildResult(res, data, isJson, 'Impossible de charger les statistiques.');
+}
+
+export async function fetchLeaderboard(game) {
+  const res = await fetch(`/api/leaderboard/${encodeURIComponent(game)}`, {
+    headers: { Accept: 'application/json' },
+  });
+  const { isJson, data } = await parseJsonSafe(res);
+  return buildResult(res, data, isJson, 'Impossible de charger le classement.');
+}
+
+export async function submitLeaderboardScore(game, payload) {
+  const res = await fetch(`/api/leaderboard/${encodeURIComponent(game)}/score`, {
+    method: 'POST',
+    headers: {
+      ...getAuthHeaders(),
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+  const { isJson, data } = await parseJsonSafe(res);
+  return buildResult(res, data, isJson, 'Impossible d’enregistrer le score.');
+}
+
+export async function fetchAdminLeaderboard() {
+  const res = await fetch('/api/admin/leaderboard', {
+    headers: { ...getAuthHeaders(), Accept: 'application/json' },
+  });
+  const { isJson, data } = await parseJsonSafe(res);
+  return buildResult(res, data, isJson, 'Impossible de charger les joueurs.');
+}
+
+export async function deleteAdminLeaderboardPlayer(id) {
+  const res = await fetch(`/api/admin/leaderboard/players/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  const { isJson, data } = await parseJsonSafe(res);
+  return buildResult(res, data, isJson, 'Suppression impossible.');
+}

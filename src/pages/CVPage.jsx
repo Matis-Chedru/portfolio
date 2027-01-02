@@ -5,6 +5,7 @@ import { profileData } from '../data/profile';
 import { cvConfigs } from '../features/cv-studio/cvConfigs';
 import CVDocument from '../features/cv-studio/CVDocument';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { trackEvent } from '../utils/analytics';
 
 const ALL_PROJECTS = Object.values(profileData.projects);
 const MAX_PROJECTS = 3;
@@ -117,7 +118,10 @@ export default function CVPage() {
 
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={() => {
+                  trackEvent('cv_print', '/cv');
+                  window.print();
+                }}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-accentGreen text-onAccentGreen font-semibold text-sm hover:opacity-90 transition-opacity cursor-pointer"
               >
                 <Printer size={16} />

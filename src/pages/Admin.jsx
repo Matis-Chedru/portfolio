@@ -3,11 +3,13 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
+  BarChart3,
   ExternalLink,
   Image as ImageIcon,
   Inbox,
   LogOut,
   Server,
+  Trophy,
   X,
 } from 'lucide-react';
 import useDocumentTitle from '../hooks/useDocumentTitle';
@@ -18,6 +20,8 @@ import { isUnreadStatus } from '../features/admin/adminFormatters';
 import AdminLoginView, { AdminAuthChecking } from '../features/admin/components/AdminLoginView';
 import AdminPhotosTab from '../features/admin/components/AdminPhotosTab';
 import AdminMessagesTab from '../features/admin/components/AdminMessagesTab';
+import AdminAnalyticsTab from '../features/admin/components/AdminAnalyticsTab';
+import AdminLeaderboardTab from '../features/admin/components/AdminLeaderboardTab';
 import AdminSystemTab from '../features/admin/components/AdminSystemTab';
 
 export default function Admin() {
@@ -59,6 +63,16 @@ export default function Admin() {
   const [statusError, setStatusError] = useState('');
   const [backupLoading, setBackupLoading] = useState(false);
   const [backupError, setBackupError] = useState('');
+
+  const [analyticsData, setAnalyticsData] = useState(null);
+  const [analyticsDays, setAnalyticsDays] = useState(30);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+  const [analyticsError, setAnalyticsError] = useState('');
+
+  const [leaderboardPlayers, setLeaderboardPlayers] = useState([]);
+  const [leaderboardLoading, setLeaderboardLoading] = useState(false);
+  const [confirmDeletePlayerId, setConfirmDeletePlayerId] = useState(null);
+  const [deletingPlayerId, setDeletingPlayerId] = useState(null);
 
   const showNotice = useCallback((msg) => setNotice(msg), []);
 
@@ -133,11 +147,52 @@ export default function Admin() {
     }
   }, []);
 
+  const loadAnalytics = useCallback(
+    async (days = analyticsDays) => {
+      setAnalyticsLoading(true);
+      setAnalyticsError('');
+      try {
+        const res = await api.fetchAnalyticsSummary(days);
+        if (res.unauthorized) {
+          handleSessionExpired();
+          return;
+        }
+        if (!res.ok) throw new Error(res.error);
+        setAnalyticsData(res.data);
+      } catch {
+        setAnalyticsError('Impossible de charger les statistiques.');
+      } finally {
+        setAnalyticsLoading(false);
+      }
+    },
+    [analyticsDays, handleSessionExpired]
+  );
+
+  const loadLeaderboardPlayers = useCallback(async () => {
+    setLeaderboardLoading(true);
+    try {
+      const res = await api.fetchAdminLeaderboard();
+      if (res.unauthorized) {
+        handleSessionExpired();
+        return;
+      }
+      if (res.ok && Array.isArray(res.data.players)) {
+        setLeaderboardPlayers(res.data.players);
+      }
+    } catch {
+      // Ignore transient errors
+    } finally {
+      setLeaderboardLoading(false);
+    }
+  }, [handleSessionExpired]);
+
   const loadAllDashboardData = useCallback(() => {
     loadPhotos();
     loadMessages();
     loadSystemStatus();
-  }, [loadPhotos, loadMessages, loadSystemStatus]);
+    loadAnalytics(30);
+    loadLeaderboardPlayers();
+  }, [loadPhotos, loadMessages, loadSystemStatus, loadAnalytics, loadLeaderboardPlayers]);
 
   useEffect(() => {
     let active = true;
@@ -208,8 +263,37 @@ export default function Admin() {
     setPhotos([]);
     setMessages([]);
     setStatusData(null);
+    setAnalyticsData(null);
+    setLeaderboardPlayers([]);
     clearQueuePreviews();
     setUploadQueue([]);
+  };
+
+  const handleChangeAnalyticsDays = (nextDays) => {
+    setAnalyticsDays(nextDays);
+    loadAnalytics(nextDays);
+  };
+
+  const handleDeletePlayer = async (player) => {
+    setDeletingPlayerId(player.id);
+    try {
+      const res = await api.deleteAdminLeaderboardPlayer(player.id);
+      if (res.unauthorized) {
+        handleSessionExpired();
+        return;
+      }
+      if (res.ok) {
+        setLeaderboardPlayers((prev) => prev.filter((item) => item.id !== player.id));
+        setConfirmDeletePlayerId(null);
+        showNotice(`Joueur « ${player.pseudo} » supprimé.`);
+      } else {
+        showNotice(res.error || 'Suppression impossible.');
+      }
+    } catch {
+      showNotice('Erreur réseau lors de la suppression.');
+    } finally {
+      setDeletingPlayerId(null);
+    }
   };
 
   const handleSelectFiles = async (e) => {
@@ -610,6 +694,37 @@ export default function Admin() {
         <button
           type="button"
           role="tab"
+          aria-selected={activeTab === 'analytics'}
+          onClick={() => setActiveTab('analytics')}
+          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+            activeTab === 'analytics'
+              ? 'bg-accentGreen text-onAccentGreen font-semibold'
+              : 'bg-bgElevated/70 text-inkSecondary hover:text-inkPrimary'
+          }`}
+        >
+          <BarChart3 size={15} />
+          Statistiques
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'leaderboard'}
+          onClick={() => setActiveTab('leaderboard')}
+          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+            activeTab === 'leaderboard'
+              ? 'bg-accentPink text-onAccentPink font-semibold'
+              : 'bg-bgElevated/70 text-inkSecondary hover:text-inkPrimary'
+          }`}
+        >
+          <Trophy size={15} />
+          Classements
+          <span className="font-mono text-[11px] opacity-85">({leaderboardPlayers.length})</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
           aria-selected={activeTab === 'system'}
           onClick={() => setActiveTab('system')}
           className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
@@ -666,6 +781,30 @@ export default function Admin() {
           onRequestDelete={setConfirmDeleteMsgId}
           onCancelDelete={() => setConfirmDeleteMsgId(null)}
           onConfirmDelete={handleDeleteMessage}
+        />
+      )}
+
+      {activeTab === 'analytics' && (
+        <AdminAnalyticsTab
+          data={analyticsData}
+          days={analyticsDays}
+          loading={analyticsLoading}
+          error={analyticsError}
+          onChangeDays={handleChangeAnalyticsDays}
+          onRefresh={() => loadAnalytics(analyticsDays)}
+        />
+      )}
+
+      {activeTab === 'leaderboard' && (
+        <AdminLeaderboardTab
+          players={leaderboardPlayers}
+          loading={leaderboardLoading}
+          confirmDeleteId={confirmDeletePlayerId}
+          deletingId={deletingPlayerId}
+          onRefresh={loadLeaderboardPlayers}
+          onRequestDelete={setConfirmDeletePlayerId}
+          onCancelDelete={() => setConfirmDeletePlayerId(null)}
+          onConfirmDelete={handleDeletePlayer}
         />
       )}
 

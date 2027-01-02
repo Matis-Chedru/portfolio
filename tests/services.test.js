@@ -17,6 +17,23 @@ const {
   parsePositiveIntId,
   sanitizeText,
 } = await import('../server/utils/validation.js');
+const {
+  computeDailyVisitorHash,
+  extractReferrerHost,
+  isBotUserAgent,
+  normalizeCountry,
+  normalizePath,
+  parseBrowser,
+  parseDevice,
+} = await import('../server/services/analyticsService.js');
+const {
+  haversineMeters,
+  isReservedPseudo,
+  normalizePin,
+  normalizePseudo,
+  scoreIutGuessrRounds,
+  validateBlackjackScore,
+} = await import('../server/services/leaderboardService.js');
 
 describe('authService', () => {
   it('verifies matching and non-matching passwords', () => {
@@ -87,5 +104,84 @@ describe('validation utils', () => {
     assert.equal(parsePositiveIntId('0'), null);
     assert.equal(parsePositiveIntId('-3'), null);
     assert.equal(parsePositiveIntId('abc'), null);
+  });
+});
+
+describe('analyticsService', () => {
+  it('filters bots and parses devices and browsers', () => {
+    assert.equal(isBotUserAgent('Googlebot/2.1'), true);
+    assert.equal(isBotUserAgent('Chrome-Lighthouse'), true);
+    assert.equal(isBotUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Safari/604.1'), false);
+
+    assert.equal(parseDevice('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)'), 'mobile');
+    assert.equal(parseDevice('Mozilla/5.0 (iPad; CPU OS 17_0)'), 'tablet');
+    assert.equal(parseDevice('Mozilla/5.0 (Windows NT 10.0; Win64; x64)'), 'desktop');
+
+    assert.equal(parseBrowser('Mozilla/5.0 Edg/130.0'), 'Edge');
+    assert.equal(parseBrowser('Mozilla/5.0 Chrome/130.0 Safari/537.36'), 'Chrome');
+    assert.equal(parseBrowser('Mozilla/5.0 Firefox/131.0'), 'Firefox');
+    assert.equal(parseBrowser('Mozilla/5.0 Version/17.0 Safari/605.1.15'), 'Safari');
+  });
+
+  it('normalizes paths, referrers, countries and rotates visitor hashes daily', () => {
+    assert.equal(normalizePath('/projets/?foo=bar#top'), '/projets');
+    assert.equal(normalizePath('/'), '/');
+    assert.equal(normalizePath('/admin'), null);
+    assert.equal(normalizePath('/api/health'), null);
+
+    assert.equal(extractReferrerHost('https://www.linkedin.com/feed/'), 'linkedin.com');
+    assert.equal(extractReferrerHost('https://matis-chedru.fr/projets'), 'direct');
+    assert.equal(extractReferrerHost(''), 'direct');
+
+    assert.equal(normalizeCountry('fr'), 'FR');
+    assert.equal(normalizeCountry('invalid'), 'XX');
+
+    const h1 = computeDailyVisitorHash('1.2.3.4', 'UA', '2027-01-01');
+    const h2 = computeDailyVisitorHash('1.2.3.4', 'UA', '2027-01-01');
+    const h3 = computeDailyVisitorHash('1.2.3.4', 'UA', '2027-01-02');
+    assert.equal(h1, h2);
+    assert.notEqual(h1, h3);
+  });
+});
+
+describe('leaderboardService', () => {
+  it('normalizes pseudos, blocks reserved ones, and validates optional PINs', () => {
+    const p = normalizePseudo('  Léo  974 ');
+    assert.equal(p?.pseudo, 'Léo 974');
+    assert.equal(p?.pseudoKey, 'leo974');
+    assert.equal(normalizePseudo('a'), null);
+    assert.equal(normalizePseudo('x'.repeat(20)), null);
+
+    assert.equal(isReservedPseudo('matis'), true);
+    assert.equal(isReservedPseudo('matischedru'), true);
+    assert.equal(isReservedPseudo('admin123'), true);
+    assert.equal(isReservedPseudo('leo974'), false);
+
+    assert.equal(normalizePin(''), '');
+    assert.equal(normalizePin('1234'), '1234');
+    assert.equal(normalizePin('12a4'), null);
+    assert.equal(normalizePin('123'), null);
+  });
+
+  it('scores IUT Guessr rounds server-side and validates Blackjack scores', () => {
+    const dist = haversineMeters(43.635586, 3.850377, 43.635586, 3.850377);
+    assert.equal(dist, 0);
+
+    const exact = scoreIutGuessrRounds([
+      { locationId: 1, guessLat: 43.63558608333335, guessLng: 3.8503777777777826 },
+      { locationId: 2, guessLat: 48.8566, guessLng: 2.3522 },
+    ]);
+    assert.equal(exact?.totalScore, 5000);
+    assert.equal(exact?.roundsCount, 2);
+    assert.equal(scoreIutGuessrRounds([{ locationId: 999, guessLat: 43.6, guessLng: 3.8 }]), null);
+    assert.equal(scoreIutGuessrRounds([
+      { locationId: 1, guessLat: 43.6, guessLng: 3.8 },
+      { locationId: 1, guessLat: 43.6, guessLng: 3.8 },
+    ]), null);
+
+    assert.deepEqual(validateBlackjackScore(250, 4), { score: 250, handsPlayed: 4 });
+    assert.equal(validateBlackjackScore(100, 1), null);
+    assert.equal(validateBlackjackScore(999999, 1), null);
+    assert.equal(validateBlackjackScore(250, 0), null);
   });
 });

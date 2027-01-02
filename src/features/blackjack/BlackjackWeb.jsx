@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -9,8 +9,11 @@ import {
   ShieldAlert,
   Shuffle,
   Spade,
+  Trophy,
 } from 'lucide-react';
 import useDocumentTitle from '../../hooks/useDocumentTitle';
+import GameLeaderboard from '../../components/GameLeaderboard';
+import { trackEvent } from '../../utils/analytics';
 
 const SUITS = [
   { symbol: '♠', label: 'Pique', isRed: false },
@@ -192,7 +195,11 @@ export default function BlackjackWeb() {
   const [loading, setLoading] = useState(true);
   const [betDraft, setBetDraft] = useState(10);
   const [showAiPanel, setShowAiPanel] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [aiComputing, setAiComputing] = useState(false);
+  const [handsPlayed, setHandsPlayed] = useState(0);
+  const [peakBalance, setPeakBalance] = useState(100);
+  const trackedStartRef = useRef(false);
 
   const sendCommand = useCallback((action, value = 0) => {
     if (typeof window.__blackjackJavaDispatch !== 'function') return null;
@@ -200,6 +207,9 @@ export default function BlackjackWeb() {
       const raw = window.__blackjackJavaDispatch(action, value);
       const parsed = JSON.parse(raw);
       setGame(parsed);
+      if (typeof parsed.balance === 'number' && Number.isFinite(parsed.balance)) {
+        setPeakBalance((prev) => Math.max(prev, parsed.balance));
+      }
       return parsed;
     } catch (err) {
       setError(err?.message || 'Erreur du moteur Java.');
@@ -250,6 +260,11 @@ export default function BlackjackWeb() {
 
   const handleDeal = () => {
     if (!canBet || effectiveBet <= 0) return;
+    if (!trackedStartRef.current) {
+      trackedStartRef.current = true;
+      trackEvent('game_start_blackjack', '/jeux/blackjack');
+    }
+    setHandsPlayed((prev) => prev + 1);
     sendCommand('deal', effectiveBet);
   };
 
@@ -309,6 +324,20 @@ export default function BlackjackWeb() {
           >
             <Brain size={14} className="text-accentPink" />
             Conseiller IA
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowLeaderboard((prev) => !prev)}
+            aria-pressed={showLeaderboard}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono transition-colors cursor-pointer ${
+              showLeaderboard
+                ? 'border-accentGreen bg-accentGreen/15 text-inkPrimary'
+                : 'border-borderSubtle bg-bgElevated text-inkSecondary hover:text-inkPrimary hover:border-borderStrong'
+            }`}
+          >
+            <Trophy size={14} className="text-accentGreen" />
+            Classement
           </button>
 
           <Link
@@ -629,6 +658,19 @@ export default function BlackjackWeb() {
                 <p className="text-base font-bold text-accentPink">{game.stats.blackjacks}</p>
               </div>
             </div>
+
+            {showLeaderboard && (
+              <GameLeaderboard
+                game="blackjack"
+                unit="€"
+                canSubmit={handsPlayed > 0 && Math.round(peakBalance) > 100}
+                currentScore={Math.round(peakBalance)}
+                submitPayload={{
+                  score: Math.round(peakBalance),
+                  handsPlayed: Math.max(1, handsPlayed),
+                }}
+              />
+            )}
           </div>
 
           {/* Monte-Carlo AI Advisor */}

@@ -211,6 +211,55 @@ export async function initDb() {
     ON telemetry_history (recorded_at)
   `);
 
+  db.run(`
+    CREATE TABLE IF NOT EXISTS analytics_hits (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at INTEGER NOT NULL,
+      day TEXT NOT NULL,
+      event_type TEXT NOT NULL DEFAULT 'pageview',
+      path TEXT NOT NULL,
+      referrer_host TEXT DEFAULT 'direct',
+      country TEXT DEFAULT 'XX',
+      device TEXT DEFAULT 'desktop',
+      browser TEXT DEFAULT 'Autre',
+      visitor_hash TEXT NOT NULL
+    )
+  `);
+
+  db.run(`
+    CREATE INDEX IF NOT EXISTS idx_analytics_day
+    ON analytics_hits (day, event_type)
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS leaderboard_players (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      pseudo TEXT NOT NULL,
+      pseudo_key TEXT NOT NULL UNIQUE,
+      token_hash TEXT NOT NULL,
+      pin_hash TEXT DEFAULT '',
+      is_verified INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS leaderboard_scores (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      game TEXT NOT NULL,
+      player_id INTEGER NOT NULL,
+      score INTEGER NOT NULL,
+      meta_json TEXT DEFAULT '{}',
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  db.run(`
+    CREATE INDEX IF NOT EXISTS idx_leaderboard_game_score
+    ON leaderboard_scores (game, score DESC)
+  `);
+
   let needsPersist = !dbExisted;
 
   const countRow = queryOne('SELECT COUNT(*) AS count FROM photos');
@@ -549,4 +598,421 @@ export function getTelemetryHistory(sinceMs = Date.now() - 24 * 60 * 60 * 1000) 
       memoryTotalMb: row.memory_total_mb === null || row.memory_total_mb === undefined ? null : Number(row.memory_total_mb),
     })
   );
+}
+
+export function recordAnalyticsHit({
+  createdAt,
+  day,
+  eventType = 'pageview',
+  path: hitPath,
+  referrerHost = 'direct',
+  country = 'XX',
+  device = 'desktop',
+  browser = 'Autre',
+  visitorHash,
+}) {
+  return withWriteLock(() => {
+    const cutoff = Number(createdAt) - 90 * 24 * 60 * 60 * 1000;
+    const insertStmt = db.prepare(`
+      INSERT INTO analytics_hits (created_at, day, event_type, path, referrer_host, country, device, browser, visitor_hash)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    try {
+      insertStmt.run([
+        Number(createdAt),
+        String(day),
+        String(eventType),
+        String(hitPath),
+        String(referrerHost || 'direct'),
+        String(country || 'XX'),
+        String(device || 'desktop'),
+        String(browser || 'Autre'),
+        String(visitorHash),
+      ]);
+    } finally {
+      insertStmt.free();
+    }
+
+    const pruneStmt = db.prepare('DELETE FROM analytics_hits WHERE created_at < ?');
+    try {
+      pruneStmt.run([cutoff]);
+    } finally {
+      pruneStmt.free();
+    }
+
+    persistDatabase({ skipBackup: true });
+    return true;
+  });
+}
+
+export function getAnalyticsSummary(rawDays = 30) {
+  const days = Math.min(90, Math.max(7, Number(rawDays) || 30));
+  const now = new Date();
+  const dayKeys = [];
+  for (let i = days - 1; i >= 0; i -= 1) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i));
+    dayKeys.push(formatDateStamp(d));
+  }
+  const startDay = dayKeys[0];
+
+  const totalsRow = queryOne(
+    `
+      SELECT
+        SUM(CASE WHEN event_type = 'pageview' THEN 1 ELSE 0 END) AS pageviews,
+        COUNT(DISTINCT CASE WHEN event_type = 'pageview' THEN visitor_hash END) AS unique_visitors,
+        SUM(CASE WHEN event_type != 'pageview' THEN 1 ELSE 0 END) AS events,
+        SUM(CASE WHEN event_type = 'pageview' AND device IN ('mobile', 'tablet') THEN 1 ELSE 0 END) AS mobile_views
+      FROM analytics_hits
+      WHERE day >= ?
+    `,
+    [startDay]
+  );
+
+  const pageviews = Number(totalsRow?.pageviews || 0);
+  const uniqueVisitors = Number(totalsRow?.unique_visitors || 0);
+  const eventsCount = Number(totalsRow?.events || 0);
+  const mobileViews = Number(totalsRow?.mobile_views || 0);
+  const mobileShare = pageviews > 0 ? Math.round((mobileViews / pageviews) * 100) : 0;
+
+  const dailyRows = queryAll(
+    `
+      SELECT
+        day,
+        COUNT(*) AS pageviews,
+        COUNT(DISTINCT visitor_hash) AS visitors
+      FROM analytics_hits
+      WHERE day >= ? AND event_type = 'pageview'
+      GROUP BY day
+      ORDER BY day ASC
+    `,
+    [startDay]
+  );
+  const dailyMap = new Map(dailyRows.map((r) => [String(r.day), r]));
+  const daily = dayKeys.map((day) => {
+    const match = dailyMap.get(day);
+    return {
+      day,
+      pageviews: Number(match?.pageviews || 0),
+      visitors: Number(match?.visitors || 0),
+    };
+  });
+
+  const topPages = queryAll(
+    `
+      SELECT
+        path,
+        COUNT(*) AS views,
+        COUNT(DISTINCT visitor_hash) AS visitors
+      FROM analytics_hits
+      WHERE day >= ? AND event_type = 'pageview'
+      GROUP BY path
+      ORDER BY views DESC, path ASC
+      LIMIT 10
+    `,
+    [startDay],
+    (row) => ({
+      path: String(row.path),
+      views: Number(row.views || 0),
+      visitors: Number(row.visitors || 0),
+    })
+  );
+
+  const topReferrers = queryAll(
+    `
+      SELECT referrer_host, COUNT(*) AS views
+      FROM analytics_hits
+      WHERE day >= ? AND event_type = 'pageview'
+      GROUP BY referrer_host
+      ORDER BY views DESC, referrer_host ASC
+      LIMIT 8
+    `,
+    [startDay],
+    (row) => ({
+      referrer: String(row.referrer_host || 'direct'),
+      views: Number(row.views || 0),
+    })
+  );
+
+  const countries = queryAll(
+    `
+      SELECT country, COUNT(*) AS views
+      FROM analytics_hits
+      WHERE day >= ? AND event_type = 'pageview'
+      GROUP BY country
+      ORDER BY views DESC, country ASC
+      LIMIT 8
+    `,
+    [startDay],
+    (row) => ({
+      country: String(row.country || 'XX'),
+      views: Number(row.views || 0),
+    })
+  );
+
+  const devices = queryAll(
+    `
+      SELECT device, COUNT(*) AS views
+      FROM analytics_hits
+      WHERE day >= ? AND event_type = 'pageview'
+      GROUP BY device
+      ORDER BY views DESC
+    `,
+    [startDay],
+    (row) => ({
+      device: String(row.device || 'desktop'),
+      views: Number(row.views || 0),
+    })
+  );
+
+  const browsers = queryAll(
+    `
+      SELECT browser, COUNT(*) AS views
+      FROM analytics_hits
+      WHERE day >= ? AND event_type = 'pageview'
+      GROUP BY browser
+      ORDER BY views DESC
+    `,
+    [startDay],
+    (row) => ({
+      browser: String(row.browser || 'Autre'),
+      views: Number(row.views || 0),
+    })
+  );
+
+  const events = queryAll(
+    `
+      SELECT event_type, COUNT(*) AS count
+      FROM analytics_hits
+      WHERE day >= ? AND event_type != 'pageview'
+      GROUP BY event_type
+      ORDER BY count DESC
+    `,
+    [startDay],
+    (row) => ({
+      eventType: String(row.event_type),
+      count: Number(row.count || 0),
+    })
+  );
+
+  const recent = queryAll(
+    `
+      SELECT created_at, event_type, path, referrer_host, country, device, browser
+      FROM analytics_hits
+      ORDER BY created_at DESC, id DESC
+      LIMIT 15
+    `,
+    [],
+    (row) => ({
+      created_at: Number(row.created_at),
+      event_type: String(row.event_type),
+      path: String(row.path),
+      referrer_host: String(row.referrer_host || 'direct'),
+      country: String(row.country || 'XX'),
+      device: String(row.device || 'desktop'),
+      browser: String(row.browser || 'Autre'),
+    })
+  );
+
+  return {
+    days,
+    totals: {
+      pageviews,
+      uniqueVisitors,
+      events: eventsCount,
+      mobileShare,
+    },
+    daily,
+    topPages,
+    topReferrers,
+    countries,
+    devices,
+    browsers,
+    events,
+    recent,
+  };
+}
+
+function mapPlayerRow(row) {
+  return {
+    id: Number(row.id),
+    pseudo: String(row.pseudo ?? ''),
+    pseudo_key: String(row.pseudo_key ?? ''),
+    token_hash: String(row.token_hash ?? ''),
+    pin_hash: String(row.pin_hash ?? ''),
+    is_verified: Number(row.is_verified ?? 0),
+    created_at: String(row.created_at ?? ''),
+    updated_at: String(row.updated_at ?? ''),
+  };
+}
+
+export function findPlayerByPseudoKey(pseudoKey) {
+  return queryOne(
+    'SELECT id, pseudo, pseudo_key, token_hash, pin_hash, is_verified, created_at, updated_at FROM leaderboard_players WHERE pseudo_key = ?',
+    [String(pseudoKey)],
+    mapPlayerRow
+  );
+}
+
+export function findPlayerById(id) {
+  return queryOne(
+    'SELECT id, pseudo, pseudo_key, token_hash, pin_hash, is_verified, created_at, updated_at FROM leaderboard_players WHERE id = ?',
+    [Number(id)],
+    mapPlayerRow
+  );
+}
+
+export function createLeaderboardPlayer({
+  pseudo,
+  pseudoKey,
+  tokenHash,
+  pinHash = '',
+  isVerified = 0,
+}) {
+  return withWriteLock(() => {
+    const stmt = db.prepare(`
+      INSERT INTO leaderboard_players (pseudo, pseudo_key, token_hash, pin_hash, is_verified)
+      VALUES (?, ?, ?, ?, ?)
+    `);
+    try {
+      stmt.run([pseudo, pseudoKey, tokenHash, pinHash, isVerified ? 1 : 0]);
+    } finally {
+      stmt.free();
+    }
+
+    const insertedId = getLastInsertId();
+    persistDatabase();
+    return findPlayerById(insertedId);
+  });
+}
+
+export function updatePlayerTokenHash(id, tokenHash) {
+  return withWriteLock(() => {
+    const stmt = db.prepare(`
+      UPDATE leaderboard_players
+      SET token_hash = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `);
+    try {
+      stmt.run([String(tokenHash), Number(id)]);
+    } finally {
+      stmt.free();
+    }
+
+    persistDatabase();
+    return findPlayerById(id);
+  });
+}
+
+export function recordLeaderboardScore({ game, playerId, score, metaJson = '{}' }) {
+  return withWriteLock(() => {
+    const stmt = db.prepare(`
+      INSERT INTO leaderboard_scores (game, player_id, score, meta_json)
+      VALUES (?, ?, ?, ?)
+    `);
+    try {
+      stmt.run([String(game), Number(playerId), Number(score), String(metaJson)]);
+    } finally {
+      stmt.free();
+    }
+
+    const insertedId = getLastInsertId();
+    persistDatabase();
+    return insertedId;
+  });
+}
+
+export function getLeaderboard(game, limit = 15) {
+  return queryAll(
+    `
+      SELECT
+        p.id AS player_id,
+        p.pseudo,
+        p.is_verified,
+        MAX(s.score) AS score,
+        COUNT(s.id) AS games_played,
+        MAX(s.created_at) AS updated_at
+      FROM leaderboard_scores s
+      INNER JOIN leaderboard_players p ON p.id = s.player_id
+      WHERE s.game = ?
+      GROUP BY p.id, p.pseudo, p.is_verified
+      ORDER BY score DESC, updated_at ASC
+      LIMIT ?
+    `,
+    [String(game), Number(limit)],
+    (row) => ({
+      player_id: Number(row.player_id),
+      pseudo: String(row.pseudo),
+      is_verified: Boolean(Number(row.is_verified)),
+      score: Number(row.score),
+      games_played: Number(row.games_played),
+      updated_at: String(row.updated_at || ''),
+    })
+  );
+}
+
+export function listLeaderboardPlayers() {
+  return queryAll(
+    `
+      SELECT
+        p.id,
+        p.pseudo,
+        p.is_verified,
+        p.created_at,
+        MAX(CASE WHEN s.game = 'iut-guessr' THEN s.score END) AS iut_guessr_best,
+        MAX(CASE WHEN s.game = 'blackjack' THEN s.score END) AS blackjack_best,
+        COUNT(s.id) AS total_games
+      FROM leaderboard_players p
+      LEFT JOIN leaderboard_scores s ON s.player_id = p.id
+      GROUP BY p.id, p.pseudo, p.is_verified, p.created_at
+      ORDER BY p.is_verified DESC, p.created_at DESC
+    `,
+    [],
+    (row) => ({
+      id: Number(row.id),
+      pseudo: String(row.pseudo),
+      is_verified: Boolean(Number(row.is_verified)),
+      created_at: String(row.created_at || ''),
+      iut_guessr_best:
+        row.iut_guessr_best === null || row.iut_guessr_best === undefined
+          ? null
+          : Number(row.iut_guessr_best),
+      blackjack_best:
+        row.blackjack_best === null || row.blackjack_best === undefined
+          ? null
+          : Number(row.blackjack_best),
+      total_games: Number(row.total_games || 0),
+    })
+  );
+}
+
+export function deleteLeaderboardPlayer(playerId) {
+  return withWriteLock(() => {
+    const existing = findPlayerById(playerId);
+    if (!existing) return false;
+
+    db.run('BEGIN TRANSACTION');
+    try {
+      const scoreStmt = db.prepare('DELETE FROM leaderboard_scores WHERE player_id = ?');
+      try {
+        scoreStmt.run([Number(playerId)]);
+      } finally {
+        scoreStmt.free();
+      }
+
+      const playerStmt = db.prepare('DELETE FROM leaderboard_players WHERE id = ?');
+      try {
+        playerStmt.run([Number(playerId)]);
+      } finally {
+        playerStmt.free();
+      }
+
+      db.run('COMMIT');
+    } catch (err) {
+      db.run('ROLLBACK');
+      throw err;
+    }
+
+    persistDatabase();
+    return true;
+  });
 }

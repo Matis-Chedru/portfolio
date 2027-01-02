@@ -1,5 +1,7 @@
 import express from 'express';
+import * as analyticsController from '../controllers/analyticsController.js';
 import * as authController from '../controllers/authController.js';
+import * as leaderboardController from '../controllers/leaderboardController.js';
 import * as messageController from '../controllers/messageController.js';
 import * as photoController from '../controllers/photoController.js';
 import * as systemController from '../controllers/systemController.js';
@@ -27,6 +29,14 @@ export function createApiRouter() {
   router.delete('/messages/:id', requireAuth, messageController.remove);
 
   router.get('/admin/backup', requireAuth, systemController.downloadBackup);
+
+  router.post('/analytics/hit', analyticsController.trackHit);
+  router.get('/analytics/summary', requireAuth, analyticsController.getSummary);
+
+  router.get('/leaderboard/:game', leaderboardController.getPublicLeaderboard);
+  router.post('/leaderboard/:game/score', leaderboardController.submitScore);
+  router.get('/admin/leaderboard', requireAuth, leaderboardController.listAdminLeaderboard);
+  router.delete('/admin/leaderboard/players/:id', requireAuth, leaderboardController.deleteAdminPlayer);
 
   router.use((_req, res) => {
     res.status(404).json({ error: 'Route introuvable.' });

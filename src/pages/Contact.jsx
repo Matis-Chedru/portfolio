@@ -16,6 +16,7 @@ import {
 import { GithubIcon, LinkedinIcon } from '../components/BrandIcons';
 import { profileData } from '../data/profile';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { trackEvent } from '../utils/analytics';
 
 const INITIAL_FORM = {
   name: '',
@@ -254,6 +255,7 @@ export default function Contact() {
                 href={profileData.identity.linkedinUrl}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => trackEvent('outbound_linkedin', '/contact')}
                 className="p-3.5 rounded-xl bg-bgElevated/75 border border-borderSubtle hover:border-accentPink/60 transition-colors flex items-center gap-3"
               >
                 <LinkedinIcon size={18} className="text-accentPink shrink-0" />
@@ -269,6 +271,7 @@ export default function Contact() {
                 href={profileData.identity.githubUrl}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => trackEvent('outbound_github', '/contact')}
                 className="p-3.5 rounded-xl bg-bgElevated/75 border border-borderSubtle hover:border-accentGreen/60 transition-colors flex items-center gap-3"
               >
                 <GithubIcon size={18} className="text-accentGreen shrink-0" />

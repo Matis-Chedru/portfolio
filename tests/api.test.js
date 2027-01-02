@@ -176,4 +176,144 @@ describe('API integration', () => {
     const res = await fetch(`${baseUrl}/sitemap-index.xml`);
     assert.equal(res.status, 404);
   });
+
+  it('tracks analytics hits, ignores bots/admin, and serves summary only when authed', async () => {
+    const unauthSummary = await fetch(`${baseUrl}/api/analytics/summary`);
+    assert.equal(unauthSummary.status, 401);
+
+    const botHit = await fetch(`${baseUrl}/api/analytics/hit`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'Googlebot/2.1',
+      },
+      body: JSON.stringify({ eventType: 'pageview', path: '/projets' }),
+    });
+    assert.equal(botHit.status, 200);
+    assert.equal((await botHit.json()).ignored, 'bot');
+
+    const adminHit = await fetch(`${baseUrl}/api/analytics/hit`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${authToken}`,
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+      },
+      body: JSON.stringify({ eventType: 'pageview', path: '/cv' }),
+    });
+    assert.equal(adminHit.status, 200);
+    assert.equal((await adminHit.json()).ignored, 'admin');
+
+    const realHit = await fetch(`${baseUrl}/api/analytics/hit`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Safari/604.1',
+        'CF-IPCountry': 'FR',
+      },
+      body: JSON.stringify({
+        eventType: 'pageview',
+        path: '/projets',
+        referrer: 'https://www.linkedin.com/feed/',
+      }),
+    });
+    assert.equal(realHit.status, 201);
+
+    const eventHit = await fetch(`${baseUrl}/api/analytics/hit`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Safari/604.1',
+      },
+      body: JSON.stringify({ eventType: 'cv_print', path: '/cv' }),
+    });
+    assert.equal(eventHit.status, 201);
+
+    const summaryRes = await fetch(`${baseUrl}/api/analytics/summary?days=7`, {
+      headers: { Authorization: `Bearer ${authToken}` },
+    });
+    assert.equal(summaryRes.status, 200);
+    const summary = await summaryRes.json();
+    assert.equal(summary.days, 7);
+    assert.equal(summary.totals.pageviews, 1);
+    assert.equal(summary.totals.uniqueVisitors, 1);
+    assert.equal(summary.totals.events, 1);
+    assert.equal(summary.totals.mobileShare, 100);
+    assert.equal(summary.topPages[0].path, '/projets');
+    assert.equal(summary.topReferrers[0].referrer, 'linkedin.com');
+    assert.equal(summary.countries[0].country, 'FR');
+  });
+
+  it('protects reserved pseudos, verifies scores server-side, supports PIN recovery and admin moderation', async () => {
+    const exactRounds = [
+      { locationId: 1, guessLat: 43.63558608333335, guessLng: 3.8503777777777826 },
+    ];
+
+    const impersonate = await fetch(`${baseUrl}/api/leaderboard/iut-guessr/score`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pseudo: 'Matis', rounds: exactRounds }),
+    });
+    assert.equal(impersonate.status, 403);
+
+    const adminSubmit = await fetch(`${baseUrl}/api/leaderboard/iut-guessr/score`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${authToken}`,
+      },
+      body: JSON.stringify({ pseudo: 'Matis', rounds: exactRounds }),
+    });
+    assert.equal(adminSubmit.status, 201);
+    const adminData = await adminSubmit.json();
+    assert.equal(adminData.score, 5000);
+    assert.equal(adminData.isVerified, true);
+
+    const playerCreate = await fetch(`${baseUrl}/api/leaderboard/iut-guessr/score`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pseudo: 'Alex34', pin: '4321', rounds: exactRounds }),
+    });
+    assert.equal(playerCreate.status, 201);
+    const createdPlayer = await playerCreate.json();
+    assert.ok(createdPlayer.playerToken);
+
+    const stolenAttempt = await fetch(`${baseUrl}/api/leaderboard/iut-guessr/score`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pseudo: 'Alex34', rounds: exactRounds }),
+    });
+    assert.equal(stolenAttempt.status, 409);
+
+    const pinRecovery = await fetch(`${baseUrl}/api/leaderboard/iut-guessr/score`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pseudo: 'Alex34', pin: '4321', rounds: exactRounds }),
+    });
+    assert.equal(pinRecovery.status, 201);
+
+    const publicBoard = await fetch(`${baseUrl}/api/leaderboard/iut-guessr`);
+    assert.equal(publicBoard.status, 200);
+    const boardData = await publicBoard.json();
+    assert.equal(boardData.entries.length, 2);
+
+    const adminList = await fetch(`${baseUrl}/api/admin/leaderboard`, {
+      headers: { Authorization: `Bearer ${authToken}` },
+    });
+    assert.equal(adminList.status, 200);
+    const { players } = await adminList.json();
+    const alex = players.find((p) => p.pseudo === 'Alex34');
+    assert.ok(alex);
+
+    const delAlex = await fetch(`${baseUrl}/api/admin/leaderboard/players/${alex.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${authToken}` },
+    });
+    assert.equal(delAlex.status, 200);
+
+    const afterBoard = await fetch(`${baseUrl}/api/leaderboard/iut-guessr`);
+    const afterData = await afterBoard.json();
+    assert.equal(afterData.entries.length, 1);
+    assert.equal(afterData.entries[0].pseudo, 'Matis');
+  });
 });

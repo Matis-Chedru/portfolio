@@ -17,6 +17,7 @@ import {
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
 import { profileData } from '../data/profile';
 import { useEasterEggs } from '../context/EasterEggContext';
+import { trackEvent } from '../utils/analytics';
 
 const STACK_ITEMS = [
   'React 19 & Vite',
@@ -638,6 +639,7 @@ export default function Footer() {
               href={profileData.identity.githubUrl}
               target="_blank"
               rel="noreferrer"
+              onClick={() => trackEvent('outbound_github', location.pathname)}
               aria-label="Profil GitHub"
               className="p-2 rounded-lg border border-borderSubtle bg-bgElevated/60 text-inkSecondary hover:text-inkPrimary hover:border-borderStrong transition-colors"
             >
@@ -647,6 +649,7 @@ export default function Footer() {
               href={profileData.identity.linkedinUrl}
               target="_blank"
               rel="noreferrer"
+              onClick={() => trackEvent('outbound_linkedin', location.pathname)}
               aria-label="Profil LinkedIn"
               className="p-2 rounded-lg border border-borderSubtle bg-bgElevated/60 text-inkSecondary hover:text-inkPrimary hover:border-borderStrong transition-colors"
             >

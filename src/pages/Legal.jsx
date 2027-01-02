@@ -108,6 +108,24 @@ export default function Legal() {
 
           <div className="space-y-1.5">
             <h3 className="font-display text-lg font-bold text-inkPrimary">
+              Mesure d’audience sans cookie
+            </h3>
+            <p className="text-sm sm:text-[15px] text-inkSecondary leading-relaxed">
+              Le site mesure sa fréquentation en interne (pages vues, provenance, pays transmis par Cloudflare, type d’appareil et navigateur) sans déposer de cookie ni faire appel à une régie publicitaire. Les visiteurs uniques quotidiens sont estimés via un hachage HMAC renouvelé chaque jour : l’adresse IP n’est jamais enregistrée en base. Ces statistiques sont purgées automatiquement au bout de 90 jours.
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <h3 className="font-display text-lg font-bold text-inkPrimary">
+              Classement des mini-jeux
+            </h3>
+            <p className="text-sm sm:text-[15px] text-inkSecondary leading-relaxed">
+              Pour enregistrer un score dans IUT Guessr ou Blackjack, seul un pseudo libre est demandé (aucun email ni mot de passe obligatoire). Un jeton aléatoire est stocké dans le navigateur pour protéger ce pseudo, avec un code PIN à 4 chiffres optionnel (haché en base) pour le retrouver sur un autre appareil. Tout pseudo ou score peut être supprimé sur simple demande.
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <h3 className="font-display text-lg font-bold text-inkPrimary">
               Sécurité & métadonnées photo
             </h3>
             <p className="text-sm sm:text-[15px] text-inkSecondary leading-relaxed">
